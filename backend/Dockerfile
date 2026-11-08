@@ -6,6 +6,7 @@
 FROM python:3.11-slim
 
 ARG WITH_LIBREOFFICE=false
+ARG WITH_PADDLE_OCR=false
 
 ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -33,6 +34,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ARG PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
 COPY requirements.txt ./
 RUN pip install --no-cache-dir --index-url "$PIP_INDEX_URL" -r requirements.txt
+RUN if [ "$WITH_PADDLE_OCR" = "true" ]; then \
+        pip install --no-cache-dir --index-url "$PIP_INDEX_URL" -r requirements-ocr-paddle.txt; \
+    fi
 
 # --- 应用代码 ---
 COPY app ./app
