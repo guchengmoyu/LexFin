@@ -143,6 +143,10 @@ docker compose logs -f backend
 > 前端 `frontend/` 尚未创建时，`docker compose up -d --build backend` 只构建部署后端，
 > 接口联调可直接使用 Swagger（http://localhost:8000/docs）或 Apifox。
 
+> **更省事的做法**：直接双击仓库根目录的 `启动LexFin.cmd`（全栈一键：探 Docker → 起容器 → 等 healthy → 开浏览器）。
+> 后端源码通过 `deploy/docker-compose.yml` 的 `../backend/app:/app/app:ro` 挂载进容器，
+> **改后端代码不需要重建镜像**，`docker compose -f deploy/docker-compose.yml restart backend` 即生效。
+
 | 入口 | 地址 |
 | --- | --- |
 | 系统界面 | http://localhost:8080 |
@@ -153,6 +157,7 @@ docker compose logs -f backend
 默认管理员 `admin / Admin@123`（由 `.env` 的 `SEED_ADMIN_PASSWORD` 决定，创建于后端首次启动）。
 
 **首次部署耗时**：拉镜像 5~15 分钟 + 构建 3~5 分钟 + 下载嵌入模型 1~3 分钟 ≈ **15~25 分钟**。
+启动时自动预热 BGE / jieba / LLM（约 20~40s），之后**首次提问约 1.5~2s、重复问题命中缓存约 0.1~0.2s、寒暄即时回复**。
 完整部署说明与排障手册见 [docs/08](docs/08-部署与运维设计.md)。
 
 ## 七、目录规划（开发时目标结构）
@@ -160,7 +165,7 @@ docker compose logs -f backend
 ```
 创新实践3/
 ├── backend/          # FastAPI 应用（app/ tests/ scripts/ Dockerfile）✅ 已交付
-├── frontend/         # Vue 3 应用（src/ Dockerfile nginx.conf）· 待开发
+├── frontend/         # Vue 3 + TypeScript 应用（src/ Dockerfile nginx.conf）✅ 已交付
 ├── deploy/           # Docker 编排、初始化 SQL、环境变量
 ├── apifox/           # Apifox 接口集合、环境与使用指南
 ├── scripts/          # 评测与压测脚本（eval_rag / bench_api / smoke）

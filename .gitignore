@@ -38,6 +38,14 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 data/eval/*.xlsx
+# pytest 的 basetemp（本项目在 backend/ 下生成）
+pytest-of-*/
+backend/pytest-of-*/
+
+# ---- 本地工具缓存 ----
+.uv-cache/
+pip-*/
+backend/pip-*/
 
 # ---- Python ----
 __pycache__/

@@ -6,7 +6,7 @@
     默认（-Mode stack）：
       1) 检测 Docker 引擎；未启动则自动拉起 Docker Desktop 并等待就绪
       2) 若基础设施工况（infra 栈）占用了容器名，先将其停掉（数据卷保留）
-      3) docker compose up -d（镜像缺失或传 -Build 时自动构建）
+      3) docker compose up -d（镜像缺失或传 -Build 时自动构建；后端源码已挂载，改代码只需 restart backend）
       4) 等待 backend healthy，探活 /api/v1/health，打印数据规模
       5) 打开浏览器 http://localhost:8080
 
@@ -22,7 +22,7 @@
 .EXAMPLE
     powershell -File scripts/start.ps1                  # 全栈，自动开浏览器
     powershell -File scripts/start.ps1 -Mode dev        # 开发模式
-    powershell -File scripts/start.ps1 -Build           # 强制重建镜像
+    powershell -File scripts/start.ps1 -Build           # 强制重建镜像（仅依赖/基础镜像变化时需要）
     powershell -File scripts/start.ps1 -NoOpen          # 只起服务，不开浏览器
 #>
 [CmdletBinding()]
@@ -247,14 +247,24 @@ if ($Mode -eq 'stack') {
     }
 
     if ($needBuild) {
-        Invoke-Compose 'docker-compose.yml' @('up', '-d', '--build')
+        # 后端源码通过 ../backend/app:/app/app:ro 挂载进容器，日常改代码不需要重建镜像，
+        # 执行 docker compose restart backend 即生效；只有依赖或基础镜像变化时才需要 -Build。
+        try {
+            Invoke-Compose 'docker-compose.yml' @('up', '-d', '--build')
+        }
+        catch {
+            Write-Warn "镜像构建失败。后端源码已挂载，改代码不需要重建："
+            Write-Host "    docker compose -f deploy/docker-compose.yml restart backend" -ForegroundColor DarkGray
+            Write-Host "    若报拉取基础镜像失败（registry 镜像源 DNS 不通），先 docker pull python:3.11-slim 再重试 -Build" -ForegroundColor DarkGray
+            throw
+        }
     }
     else {
         Invoke-Compose 'docker-compose.yml' @('up', '-d')
     }
     Write-Ok "compose 已下发"
 
-    Write-Host "    等待 backend 就绪（首次启动需加载 BGE 权重，约 1~2 分钟）…" -ForegroundColor DarkGray
+    Write-Host "    等待 backend 就绪（启动时预热 BGE / jieba / LLM，约 20~40 秒）…" -ForegroundColor DarkGray
     if (-not (Wait-ContainerHealthy 'finrag-backend' 420)) {
         Write-Fail "backend 未在 7 分钟内变为 healthy，最近日志："
         Push-Location $deployDir
@@ -297,8 +307,9 @@ if ($Mode -eq 'stack') {
     Write-Host "  MinIO 控制台 http://localhost:9001   （minioadmin / minioadmin）"
     Write-Host ""
     Write-Host "  查看日志    docker compose -f deploy/docker-compose.yml logs -f backend" -ForegroundColor DarkGray
+    Write-Host "  改代码      后端源码已挂载，改完执行 docker compose -f deploy/docker-compose.yml restart backend 生效" -ForegroundColor DarkGray
     Write-Host "  停止服务    双击 停止LexFin.cmd" -ForegroundColor DarkGray
-    Write-Host "  提示        首次提问约 10~20 秒（冷启动加载模型），之后 1~3 秒" -ForegroundColor DarkGray
+    Write-Host "  提示        启动已预热：首次提问约 1.5~2 秒；重复问题命中缓存约 0.1~0.2 秒；寒暄即时回复" -ForegroundColor DarkGray
     Write-Host "==========================================" -ForegroundColor Green
 
     Open-Browser "http://localhost:$frontendPort/"
