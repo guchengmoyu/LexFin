@@ -174,6 +174,11 @@ class Settings(BaseSettings):
     # P0 一致性：扩展式持久化缓存（SQLite，重启不丢）。同一问题的证据集因此稳定；
     # 原实现只有进程内 OrderedDict，重启/淘汰后会重新生成，导致引用条文漂移。
     query_expansion_cache_ttl_hours: int = 720
+    # 首 token 优化 ②（竞速）：只等扩展式 race_ms 毫秒，超时就用原问题单路检索先出答案，
+    # 扩展继续在后台跑并写入上面的持久化缓存，下一次同问即可命中。代价是首答证据可能少 1~3 条。
+    # race_enabled=false 时退回「等扩展完再检索」的旧行为。
+    query_expansion_race_enabled: bool = True
+    query_expansion_race_ms: int = 350
 
     # P0 一致性：答案级缓存（SQLite）。同键（问题+库+参数+Prompt 版本+模型+索引指纹）
     # 直接回放答案与引用，不再调用 LLM/检索，重复提问首字≈0；只缓存自包含问题。

@@ -59,6 +59,15 @@ _CITATION_KEYS = (
 )
 
 
+def _consume_expansion_task(task: asyncio.Future) -> None:
+    """后台扩展任务的异常只记日志，避免「Task exception was never retrieved」。"""
+    if task.cancelled():
+        return
+    exc = task.exception()
+    if exc is not None:
+        logger.debug("后台检索式扩展失败: {}", exc)
+
+
 class QaService:
     # ================================================================ 对外
     async def ask(self, db: Session, user: User, payload: dict) -> dict:
@@ -102,6 +111,33 @@ class QaService:
             "suggestions": done.get("suggestions", []),
         }
         return result
+
+    @staticmethod
+    async def _race_expansions(question: str) -> Optional[List[str]]:
+        """检索式扩展竞速（首 token 优化 ②）。
+
+        返回扩展式列表；返回 None 表示「扩展到点没回来，本问按原问题单路检索」——
+        后台任务不取消，跑完后仍会写入 `app.rag.cache` 的持久化表，供下一次复用。
+        开关 `query_expansion_race_enabled=false` 时退回旧行为（等扩展完）。
+        """
+        llm = llm_factory.get_llm()
+        if not settings.query_expansion_race_enabled:
+            try:
+                return await expand_queries(question, llm)
+            except Exception as exc:  # pragma: no cover - 兜底，绝不阻断问答
+                logger.debug("检索式扩展跳过: {}", exc)
+                return []
+        race_ms = max(0, settings.query_expansion_race_ms)
+        task = asyncio.ensure_future(expand_queries(question, llm))
+        try:
+            return await asyncio.wait_for(asyncio.shield(task), race_ms / 1000)
+        except asyncio.TimeoutError:
+            logger.info("检索式扩展超时 {}ms：先按原问题检索，扩展结果后台补缓存", race_ms)
+            task.add_done_callback(_consume_expansion_task)
+            return None
+        except Exception as exc:  # pragma: no cover - 兜底
+            logger.debug("检索式扩展跳过: {}", exc)
+            return []
 
     async def ask_stream(
         self, db: Session, user: User, payload: dict
@@ -164,18 +200,21 @@ class QaService:
             llm = llm_factory.get_llm()
             rewritten = await rewrite(question, history, llm)
             query_info.rewritten = rewritten
-        # ②' 检索式扩展（docs/05 §2.4）：口语提问 → 制度原文式检索式。
-        # 只在短问题、无条号/文号线索时触发；失败/超时降级为单查询，不影响可用性。
+        # ②' 检索式扩展竞速（首 token 优化 ②）：默认只等 query_expansion_race_ms，
+        # 超时就用原问题单路检索先把答案吐出来；扩展在后台继续跑并写进 L2 持久化缓存，
+        # 下一次同问/相近问题即可命中。代价是首答证据可能少 1~3 条（evidence_incomplete）。
         query_infos = [query_info]
+        expansion_timeout = False
         if should_expand(question) and not query_info.has_structured_clue:
-            try:
-                variants = await expand_queries(question, llm_factory.get_llm())
-            except Exception as exc:  # pragma: no cover - 兜底，绝不阻断问答
-                logger.debug("检索式扩展跳过: {}", exc)
-                variants = []
-            for variant in variants:
-                query_infos.append(analyze(variant))
+            variants = await self._race_expansions(question)
+            if variants is None:
+                expansion_timeout = True
+            else:
+                for variant in variants:
+                    query_infos.append(analyze(variant))
         latency["rewrite"] = int((time.perf_counter() - t_rewrite) * 1000)
+        if expansion_timeout:
+            latency["expansion"] = "timeout"
 
         # ③ 检索（向量 + 关键词并行 + RRF + 去重；扩展式走加权多路融合）
         t_retrieve = time.perf_counter()
@@ -226,6 +265,8 @@ class QaService:
                     "session_no": session.session_no,
                     "citations": [c.to_dict() for c in citations],
                     "answer_type_pending": True,
+                    # 扩展竞速超时：本问只做了原问题单路检索，证据可能不全（前端可提示）
+                    "evidence_incomplete": expansion_timeout,
                 },
             )
 

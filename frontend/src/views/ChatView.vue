@@ -106,6 +106,7 @@ function latencyTitle(done: any): string {
   const d = done?.latency_detail || {}
   const parts: string[] = []
   if (d.cache === 'hit') parts.push('命中答案缓存（同键直接回放，未调用模型）')
+  if (d.expansion === 'timeout') parts.push('快速检索：检索式扩展没等到，本次只用原问题证据（可能少 1~3 条）')
   parts.push(`完整回答 ${((done?.latency_ms || 0) / 1000).toFixed(1)}s`)
   if (d.otps) parts.push(`输出速度 ${d.otps} tok/s`)
   if (d.answer_chars) parts.push(`含引用共 ${d.answer_chars} 字`)
@@ -521,6 +522,11 @@ onMounted(() => {
                 </span>
                 <span v-else-if="msg.done.latency_ms != null" class="metric-item">耗时 {{ (msg.done.latency_ms / 1000).toFixed(1) }}s</span>
                 <span v-if="msg.done.latency_detail?.retrieve != null" class="metric-item">检索 {{ msg.done.latency_detail.retrieve }}ms</span>
+                <span
+                  v-if="msg.done.latency_detail?.expansion === 'timeout'"
+                  class="metric-item metric-muted"
+                  title="检索式扩展在竞速窗口内没返回，本次先用原问题证据作答；扩展结果已进缓存，下次同问可用"
+                >快速检索</span>
                 <span v-if="msg.done.model_name" class="metric-item">{{ msg.done.model_name }}</span>
               </div>
 
@@ -1042,6 +1048,12 @@ onMounted(() => {
 .metric-item {
   font-size: 12px;
   color: var(--text-3);
+}
+
+.metric-muted {
+  opacity: 0.75;
+  border-bottom: 1px dashed currentColor;
+  cursor: help;
 }
 
 /* ---------------- 输入区 ---------------- */

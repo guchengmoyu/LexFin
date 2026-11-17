@@ -696,6 +696,10 @@ MULTI_TURN_HISTORY_SIZE=3
 QUERY_REWRITE_TIMEOUT_MS=1200
 QUERY_EXPANSION_ENABLED=true
 QUERY_EXPANSION_TIMEOUT_MS=1200
+# 首 token 优化 ②：扩展式竞速。只等 RACE_MS 就先用原问题单路检索出答案，
+# 扩展在后台继续跑并写入持久化缓存（下一次同问即可命中）；false 退回「等扩展完」。
+QUERY_EXPANSION_RACE_ENABLED=true
+QUERY_EXPANSION_RACE_MS=350
 
 # 观测口径与回答风格（两个独立开关，可分别开关后对比）
 # ① latency_detail 补 streamed_chars/gen_ms/otps，前端显示「首字 · 生成 · 字数」
