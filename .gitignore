@@ -76,3 +76,7 @@ desktop.ini
 *.tmp
 *.bak
 *~
+# 本地临时工作目录 / 探针脚本（整合、压测、诊断用，不入库）
+.tmp_*/
+.tmp_*.py
+.tmp_*.txt
