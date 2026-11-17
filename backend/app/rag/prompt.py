@@ -14,6 +14,16 @@ from app.rag.types import RetrievedItem
 
 PROMPT_VERSION = "v1.2"
 
+# 结论先行 / 精简回答（开关 settings.answer_style_enabled，默认关闭）
+# 目的：长回答的总时长 ≈ 首字 + 生成 token 数 / 输出速度，压缩正文能直接缩短
+# 用户感知的「回复时间」；条号引用与数值原文一致的要求不变，合规信息不丢。
+ANSWER_STYLE_PROMPT = """【精简回答要求】（优先于上文第 6 条的结构要求）
+6'. 第一句直接给结论（不超过 80 字），并在句末标注来源编号，让用户先看到答案。
+7'. 结论之后用 3~5 条要点展开：每条一句话，说明适用条件、例外或处罚幅度，均标注来源编号。
+8'. 正文（含要点，不含引用标记）控制在 {max_chars} 字以内；不逐字复述条文原文，直接用条号 [n] 引用。
+9'. 数值、比例、金额、期限、日期仍必须与原文完全一致，关键限定条件（适用范围、时效）不得省略。
+"""
+
 # --------------------------------------------------------------------------- #
 #  6.1 系统提示（System）
 # --------------------------------------------------------------------------- #
@@ -119,11 +129,29 @@ def build_messages(
     items: Sequence[RetrievedItem],
     max_chars: Optional[int] = None,
 ) -> list[dict]:
-    """构造 ChatOpenAI 消息列表（system + user）。"""
+    """构造 ChatOpenAI 消息列表（system + user）。
+
+    settings.answer_style_enabled 为真时在 system 末尾追加「结论先行 + 限长」要求，
+    用于压缩长回答的生成耗时；默认关闭，保持 v1.2 行为不变。
+    """
+    system_prompt = SYSTEM_PROMPT
+    if settings.answer_style_enabled:
+        system_prompt = (
+            SYSTEM_PROMPT
+            + "\n\n"
+            + ANSWER_STYLE_PROMPT.format(max_chars=settings.answer_style_max_chars)
+        )
     return [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": build_user_prompt(question, items, max_chars)},
     ]
+
+
+def effective_prompt_version() -> str:
+    """落库用的提示词版本号：精简模式单独标记，便于评测/回滚时区分样本。"""
+    if settings.answer_style_enabled:
+        return f"{PROMPT_VERSION}+concise{settings.answer_style_max_chars}"
+    return PROMPT_VERSION
 
 
 # --------------------------------------------------------------------------- #

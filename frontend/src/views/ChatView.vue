@@ -124,6 +124,7 @@ async function openSession(s) {
             confidence_level:
               m.confidence == null ? null : m.confidence >= 0.8 ? 'high' : m.confidence >= 0.6 ? 'medium' : 'low',
             latency_ms: m.latency_ms,
+            latency_detail: m.latency_detail || null,
           }
         : null,
       streaming: false,
@@ -230,6 +231,24 @@ async function send(text) {
 
 function stopStream() {
   controller?.abort()
+}
+
+// ---------------------------------------------------------------- 计时口径
+// 后端 answer_metrics_enabled 打开时，latency_detail 会带 llm_ttft / gen_ms /
+// streamed_chars / otps；有这些字段就把「耗时」拆成三段（首字 · 生成 · 字数），
+// 否则退回旧的单一总时长展示（关闭开关时行为与之前一致）。
+function toSec(ms) {
+  return `${((ms || 0) / 1000).toFixed(1)}s`
+}
+
+function latencyTitle(done) {
+  const d = done?.latency_detail || {}
+  const parts = []
+  if (d.cache === 'hit') parts.push('命中答案缓存（同键直接回放，未调用模型）')
+  parts.push(`完整回答 ${toSec(done?.latency_ms)}`)
+  if (d.otps) parts.push(`输出速度 ${d.otps} tok/s`)
+  if (d.answer_chars) parts.push(`含引用共 ${d.answer_chars} 字`)
+  return parts.join(' · ')
 }
 
 function onKeydown(e) {
@@ -436,7 +455,11 @@ onMounted(() => {
                   v-if="msg.done.answer_type === 'refused'"
                   class="tag yellow"
                 >知识库未命中，已拒答</span>
-                <span v-if="msg.done.latency_ms != null" class="metric-item">耗时 {{ (msg.done.latency_ms / 1000).toFixed(1) }}s</span>
+                <span class="metric-item" v-if="msg.done.latency_detail?.gen_ms != null" :title="latencyTitle(msg.done)">
+                  <template v-if="msg.done.latency_detail.cache === 'hit'">缓存 · {{ toSec(msg.done.latency_ms) }} · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
+                  <template v-else>首字 {{ toSec(msg.done.latency_detail.llm_ttft) }} · 生成 {{ toSec(msg.done.latency_detail.gen_ms) }} · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
+              </span>
+              <span v-else-if="msg.done.latency_ms != null" class="metric-item">耗时 {{ (msg.done.latency_ms / 1000).toFixed(1) }}s</span>
                 <span v-if="msg.done.latency_detail?.retrieve != null" class="metric-item">检索 {{ msg.done.latency_detail.retrieve }}ms</span>
                 <span v-if="msg.done.model_name" class="metric-item">{{ msg.done.model_name }}</span>
               </div>

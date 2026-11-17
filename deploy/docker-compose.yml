@@ -176,6 +176,10 @@ services:
       # 与本地直跑共用仓库根的 data/（backend/.env 的 DATA_DIR 也指向它），
       # 这样容器能直接复用已下载的 bge 权重与已上传的原文。
       - ../data:/data
+      # 源码直挂（只读）：镜像里的 app/ 是构建时 COPY 进去的，改了代码必须重建
+      # 镜像才生效；而 registry mirror 不可用时重建会失败。挂载后改代码只需
+      # `docker compose restart backend`，且容器重建也不会丢改动（2026-11-18）。
+      - ../backend/app:/app/app:ro
     depends_on:
       mysql:
         condition: service_healthy

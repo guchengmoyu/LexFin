@@ -127,6 +127,14 @@ class LLMClient:
                 logger.warning("LLM 渠道 {} 调用失败，尝试降级: {}", name, exc)
         raise BizError(ErrorCode.LLM_ERROR, "大模型服务暂时不可用，请稍后重试") from last_exc
 
+    # ---------------------------------------------------------------- 预热
+    async def prewarm(self) -> None:
+        """启动预热（A6）：一次 1-token 请求，提前消化 DNS/TLS/鉴权与模型侧排队。
+
+        预热失败不应影响服务启动，异常交给调用方记录。
+        """
+        await self.ainvoke("ping", temperature=0.0, max_tokens=1)
+
     def _chain(self) -> List[tuple]:
         chain = [(self._primary, "primary")]
         if self._fallback is not None:

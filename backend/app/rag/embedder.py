@@ -22,17 +22,39 @@ class Embedder(Protocol):
 
 
 class LocalBgeEmbedder:
-    """本地 sentence-transformers 推理（bge-large-zh-v1.5 / BGE-M3）。"""
+    """本地 sentence-transformers 推理（bge-large-zh-v1.5 / BGE-M3）。
+
+    加载策略（首 token 优化 A1）：默认只读本地缓存（local_files_only=True），
+    不再先向 HF Hub 请求元数据；本地确实没有权重时才回退联网下载。
+    """
 
     def __init__(self) -> None:
         from sentence_transformers import SentenceTransformer
 
         self.dim = settings.embedding_dim
-        self.model = SentenceTransformer(
-            settings.embedding_model,
+        # A1：固定 torch 线程数。检索阶段会把「原查询 + 3 条扩展式」并发编码，
+        # 默认线程数（=逻辑核数）下多个 encode 互相抢核，反而慢 2 倍以上。
+        if settings.embedding_num_threads > 0:
+            try:
+                import torch
+
+                torch.set_num_threads(settings.embedding_num_threads)
+                logger.info("torch 线程数固定为 {}", settings.embedding_num_threads)
+            except Exception as exc:  # pragma: no cover - 纯性能项，失败不影响功能
+                logger.warning("torch.set_num_threads 失败（忽略）: {}", exc)
+        kwargs = dict(
             device=settings.embedding_device,
             cache_folder=settings.embedding_cache_dir or None,
         )
+        if settings.embedding_local_files_only:
+            try:
+                self.model = SentenceTransformer(
+                    settings.embedding_model, local_files_only=True, **kwargs
+                )
+                return
+            except Exception as exc:  # 本地缺权重 → 退回联网下载，不能让服务起不来
+                logger.warning("本地缓存加载 embedding 失败，回退联网加载: {}", exc)
+        self.model = SentenceTransformer(settings.embedding_model, **kwargs)
 
     def encode(self, texts: List[str]) -> List[List[float]]:
         if not texts:

@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 480
     jwt_algorithm: str = "HS256"
 
+    # 启动预热（首 token 优化 A1/A6）：起服务时把 embedding 模型权重、LLM 连接
+    # 提前建好，避免第一个用户请求替全体用户付冷启动成本。
+    startup_warmup_enabled: bool = True
+
     seed_admin_username: str = "admin"
     seed_admin_password: str = "Admin@123"
     seed_admin_real_name: str = "系统管理员"
@@ -74,12 +78,16 @@ class Settings(BaseSettings):
     llm_fallback_api_key: str = "sk-CHANGE_ME"
     llm_fallback_model: str = "qwen-plus"
 
-    llm_temperature: float = 0.1
+    # P0 一致性：制度问答要「同问同答」，生成温度固定 0（原 0.1 会让措辞、
+    # 引用密度、可信度在证据相同的情况下漂移）。改写/扩展本来就传 0.0。
+    llm_temperature: float = 0.0
     llm_max_tokens: int = 800
     llm_timeout: int = 20
     llm_ttft_timeout: int = 5
     llm_daily_token_budget: int = 2_000_000
     llm_max_concurrency: int = 5
+    # 启动时发一次 1-token 请求预热连接（A6），超时后放弃、不阻塞启动
+    llm_warmup_timeout: int = 30
 
     # ---------------------------------------------------------------- 4. Embedding
     embedding_provider: str = "local"          # local / cloud / fake
@@ -90,6 +98,14 @@ class Settings(BaseSettings):
     embedding_max_length: int = 512
     embedding_normalize: bool = True
     embedding_cache_dir: str = "/data/models"
+    # 只读本地缓存加载（A1）：True 时不访问 HF Hub 元数据，省掉每次启动/懒加载
+    # 的联网等待（实测本地已缓存模型仍会先花几秒做 hub 请求）；
+    # 本地加载失败会自动回退联网下载，见 app/rag/embedder.py。
+    embedding_local_files_only: bool = True
+    # 固定 torch 线程数（A1）：检索时会同时编码 1+3 条检索式，默认吃满 16 线程
+    # 会互相抢核。这台机器实测单条 702ms/4 条并行 2818ms（16 线程）→ 405/1286ms（4 线程）。
+    # 0 表示不干预 torch 默认值。
+    embedding_num_threads: int = 4
     # 查询侧指令前缀（docs/05 §2.4）：bge 官方建议给「短查询」加指令前缀，
     # 只在 encode_query 侧拼接，文档/知识点入库向量不受影响。
     # 60 条口语化评测集实测：hit@1 0.633 → 0.717（docs/05 §2.5）。
@@ -126,17 +142,40 @@ class Settings(BaseSettings):
     # ---------------------------------------------------------------- 7. Prompt/多轮
     prompt_version: str = "v1.2"
     max_context_chars: int = 4000
+    # 7.1 观测口径与回答风格开关（两者互相独立，可分别开关）
+    # ① 计时口径：开启后在 latency_detail 补 streamed_chars / gen_ms / otps，
+    #    前端把「耗时」拆成「首字 · 生成 · 字数」；关闭则退回旧的单一总时长展示。
+    answer_metrics_enabled: bool = True
+    # ② 结论先行精简回答：开启后系统提示追加「先结论、要点化、正文限长」要求，
+    #    压长回答的生成段耗时；关闭则用 v1.2 原始提示词（两种回答都保留条号引用）。
+    answer_style_enabled: bool = False
+    answer_style_max_chars: int = 300
     multi_turn_enabled: bool = True
     multi_turn_history_size: int = 3
-    query_rewrite_timeout_ms: int = 800
+    # 首 token 优化 A3：改写与扩展都是流式前的非流式 LLM 调用，必须给硬上限。
+    # 实测 DeepSeek（deepseek-chat，max_tokens=100/160）：改写 ~900ms、扩展 ~800ms。
+    # 原值 800/4000 的问题是「改写常年超时悄悄降级、扩展尾巴能等 4 秒」，
+    # 现统一压到 1200ms：既覆盖实测耗时，又砍掉 4 秒级长尾；超时降级为原查询单路检索。
+    query_rewrite_timeout_ms: int = 1200
     query_vector_cache_size: int = 500
 
     # 口语化提问的检索式扩展（docs/05 §2.4）：LLM 改写为制度原文表述后多路召回
     query_expansion_enabled: bool = True
     query_expansion_max_queries: int = 3
-    query_expansion_timeout_ms: int = 4000
+    # 首 token 优化 A3：扩展是流式前的非流式 LLM 调用，等它 4s 不如不等。
+    # 实测 ~800ms，压到 1200ms；超时按单条原查询降级检索（召回略降，但首字有保底）。
+    query_expansion_timeout_ms: int = 1200
     query_expansion_weight: float = 0.8
     query_expansion_max_chars: int = 80
+    # P0 一致性：扩展式持久化缓存（SQLite，重启不丢）。同一问题的证据集因此稳定；
+    # 原实现只有进程内 OrderedDict，重启/淘汰后会重新生成，导致引用条文漂移。
+    query_expansion_cache_ttl_hours: int = 720
+
+    # P0 一致性：答案级缓存（SQLite）。同键（问题+库+参数+Prompt 版本+模型+索引指纹）
+    # 直接回放答案与引用，不再调用 LLM/检索，重复提问首字≈0；只缓存自包含问题。
+    answer_cache_enabled: bool = True
+    answer_cache_ttl_hours: int = 720
+    answer_cache_max_entries: int = 500
 
     # 关键词通道的「口语 → 术语」归一（docs/05 §2.4，开关见 app/rag/synonyms.py）
     synonym_enabled: bool = True
@@ -146,6 +185,8 @@ class Settings(BaseSettings):
 
     # ---------------------------------------------------------------- 8. 解析/OCR
     data_dir: str = "/data"
+    # P0 一致性缓存的落盘目录（答案缓存 / 检索式扩展缓存，SQLite）
+    cache_dir: str = "/data/cache"
     upload_dir: str = "/data/uploads"
     ocr_cache_dir: str = "/data/ocr_cache"
     max_file_size_mb: int = 50

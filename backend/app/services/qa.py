@@ -23,13 +23,14 @@ from app.models.feedback import QAFeedback
 from app.models.knowledge_point import KnowledgePoint
 from app.models.qa import QACitation, QAMessage, QASession
 from app.models.user import User
+from app.rag import cache as answer_cache
 from app.rag import citation as citation_mod
 from app.rag import llm as llm_factory  # 运行期解析 get_llm，便于测试注入 FakeLLM
 from app.rag import scorer
 from app.rag.prompt import (
-    PROMPT_VERSION,
     build_messages,
     build_refusal_answer,
+    effective_prompt_version,
 )
 from app.rag.query_expansion import expand_queries, should_expand
 from app.rag.query_rewriter import analyze, need_rewrite, rewrite
@@ -37,6 +38,24 @@ from app.rag.retriever.hybrid_retriever import hybrid_retriever
 from app.rag.retriever.reranker import rerank
 from app.rag.types import Citation, RetrievedItem
 from app.utils.time import gen_no, now
+
+
+#: 答案缓存里引用 dict 的字段（与 Citation.to_dict 一致），回放时重建 Citation
+_CITATION_KEYS = (
+    "cite_index",
+    "chunk_id",
+    "knowledge_point_id",
+    "document_id",
+    "doc_title",
+    "doc_no",
+    "issuing_authority",
+    "article_no",
+    "page_no",
+    "timeliness",
+    "snippet",
+    "score",
+    "source_url",
+)
 
 
 class QaService:
@@ -75,7 +94,7 @@ class QaService:
             "latency_ms": done.get("latency_ms"),
             "latency_detail": done.get("latency_detail"),
             "model_name": done.get("model_name"),
-            "prompt_version": PROMPT_VERSION,
+            "prompt_version": effective_prompt_version(),
             "token_usage": done.get("token_usage"),
             "citations": citations,
             "related": done.get("related", []),
@@ -111,6 +130,23 @@ class QaService:
         t_rewrite = time.perf_counter()
         query_info = analyze(question)
         history = self._history(db, session.id, user.id, payload.get("use_history", True))
+        # P0 一致性：自包含问题先查答案缓存（同键直接回放，不再调 LLM/检索）。
+        # 只对 need_rewrite 为 False 的问题生效：带指代/省略的多轮问题答案依赖上文，
+        # 不能脱离上下文复用。
+        cache_key = (
+            self._answer_cache_key(db, question, payload)
+            if settings.answer_cache_enabled and not need_rewrite(question, bool(history))
+            else None
+        )
+        if cache_key:
+            cached = answer_cache.get_answer(cache_key)
+            if cached is not None:
+                logger.info("答案缓存命中：{}", answer_cache.normalize_question(question))
+                async for event in self._replay_cached(
+                    db, user, session, user_msg, question, payload, cached, latency, t0
+                ):
+                    yield event
+                return
         if need_rewrite(question, bool(history)):
             llm = llm_factory.get_llm()
             rewritten = await rewrite(question, history, llm)
@@ -206,6 +242,9 @@ class QaService:
                 )
                 return
             answer_text = "".join(chunks)
+            # 流式真正产出的字符数（不含下面「部分命中」追加的证据原文），
+            # 用于把总时长拆成「首字 + 生成」，见 settings.answer_metrics_enabled。
+            streamed_text = answer_text
             token_usage = getattr(llm, "last_usage", {}) or {}
 
             # ⑧ 溯源解析 + 后置拒答判定（docs/05 §5 后置规则）
@@ -237,10 +276,39 @@ class QaService:
                 answer_text, citations, [c.score for c in citations], citations_used
             )
             latency["total"] = int((time.perf_counter() - t0) * 1000)
+            # 计时口径拆分（①，开关 answer_metrics_enabled）：
+            # total 一直是「完整答案时长」，长回答天然更慢；拆出首字/生成段/字数/输出
+            # 速度后，才能区分「首字慢」与「答案长」，前端也据此展示三段式指标。
+            if settings.answer_metrics_enabled:
+                gen_ms = max(latency["total"] - int(latency.get("llm_ttft") or 0), 0)
+                latency["gen_ms"] = gen_ms
+                latency["streamed_chars"] = len(streamed_text)
+                latency["answer_chars"] = len(final_answer)
+                completion_tokens = int((token_usage or {}).get("completion_tokens") or 0)
+                if completion_tokens and gen_ms > 0:
+                    latency["otps"] = round(completion_tokens * 1000 / gen_ms, 1)
             self._finalize(
                 db, assistant_msg_id, final_answer, answer_type, payload,
                 latency, citations_used, confidence, token_usage, model_name, t0,
             )
+            suggestions = self._suggestions(db, items)
+            # P0 一致性：写入答案缓存，供后续同键提问直接回放
+            if cache_key:
+                answer_cache.put_answer(
+                    cache_key,
+                    question,
+                    {
+                        "answer": final_answer,
+                        "answer_type": answer_type,
+                        "confidence": confidence,
+                        "citations": [c.to_dict() for c in citations],
+                        "used_citations": [c.cite_index for c in citations_used],
+                        "suggestions": suggestions,
+                        "model_name": model_name,
+                        "token_usage": token_usage,
+                        "prompt_version": effective_prompt_version(),
+                    },
+                )
             yield (
                 "done",
                 {
@@ -251,7 +319,7 @@ class QaService:
                     "latency_detail": dict(latency),
                     "token_usage": token_usage,
                     "used_citations": [c.cite_index for c in citations_used],
-                    "suggestions": self._suggestions(db, items),
+                    "suggestions": suggestions,
                     "model_name": model_name,
                 },
             )
@@ -275,6 +343,23 @@ class QaService:
             db, assistant_msg_id, answer_text, answer_type, payload,
             latency, [], confidence, {}, "", t0,
         )
+        # 拒答话术是确定性模板，同样写入缓存（回放时也会带「缓存命中」标记）
+        if cache_key:
+            answer_cache.put_answer(
+                cache_key,
+                question,
+                {
+                    "answer": answer_text,
+                    "answer_type": answer_type,
+                    "confidence": confidence,
+                    "citations": [c.to_dict() for c in citations],
+                    "used_citations": [],
+                    "suggestions": [],
+                    "model_name": "",
+                    "token_usage": {},
+                    "prompt_version": effective_prompt_version(),
+                },
+            )
         yield (
             "done",
             {
@@ -337,6 +422,8 @@ class QaService:
                 "created_at": m.created_at.strftime("%Y-%m-%d %H:%M:%S") if m.created_at else None,
             }
             if m.role == "assistant":
+                # 历史消息也带上计时明细，前端重新打开会话时同样能展示三段式耗时
+                item["latency_detail"] = m.latency_detail
                 item["citations"] = self._citations_of(db, m.id)
                 item["favorited"] = (
                     db.scalar(
@@ -501,6 +588,99 @@ class QaService:
         lines.append("如需直接结论，建议补充主体、业务环节或指标名称后再提问。")
         return "\n".join(lines)
 
+    @staticmethod
+    def _answer_cache_key(db: Session, question: str, payload: dict) -> Optional[str]:
+        """答案缓存的键（P0 一致性）；指纹计算失败时返回 None（跳过缓存，不影响问答）。"""
+        try:
+            fingerprint = answer_cache.index_fingerprint(db)
+        except Exception as exc:  # pragma: no cover - 指纹是优化项，失败不应阻断问答
+            logger.debug("索引指纹计算失败，本次跳过答案缓存: {}", exc)
+            return None
+        return answer_cache.make_key(
+            question=question,
+            kb_ids=payload.get("kb_ids"),
+            mode=payload.get("mode"),
+            categories=payload.get("categories"),
+            timeliness=payload.get("timeliness"),
+            top_k=payload.get("top_k") or settings.final_top_n,
+            fingerprint=fingerprint,
+            prompt_version=effective_prompt_version(),
+            model=settings.llm_model,
+        )
+
+    async def _replay_cached(
+        self,
+        db: Session,
+        user: User,
+        session: QASession,
+        user_msg: QAMessage,
+        question: str,
+        payload: dict,
+        cached: dict,
+        latency: dict,
+        t0: float,
+    ) -> AsyncIterator[Tuple[str, dict]]:
+        """回放答案缓存（P0 一致性）：事件序列与正常回答一致，但不再调 LLM/检索。
+
+        meta 阶段就把引用下发，token 按 120 字分块立即推送，前端体验与流式一致；
+        latency_detail 带 ``cache="hit"``，便于报告区分「缓存回放」与「真实生成」。
+        """
+        assistant_msg_id = self._save_assistant_placeholder(db, session, user, user_msg, payload)
+        citations = [
+            Citation(**{k: d.get(k) for k in _CITATION_KEYS})
+            for d in (cached.get("citations") or [])
+            if isinstance(d, dict)
+        ]
+        latency["llm_ttft"] = int((time.perf_counter() - t0) * 1000)
+        latency["cache"] = "hit"
+        yield (
+            "meta",
+            {
+                "message_id": assistant_msg_id,
+                "session_no": session.session_no,
+                "citations": [c.to_dict() for c in citations],
+                "answer_type_pending": True,
+            },
+        )
+        answer = str(cached.get("answer") or "")
+        for i in range(0, len(answer), 120):
+            yield ("token", {"delta": answer[i : i + 120]})
+        latency["total"] = int((time.perf_counter() - t0) * 1000)
+        if settings.answer_metrics_enabled:
+            latency["gen_ms"] = max(latency["total"] - int(latency.get("llm_ttft") or 0), 0)
+            latency["streamed_chars"] = len(answer)
+            latency["answer_chars"] = len(answer)
+        used_indexes = set(cached.get("used_citations") or [])
+        used_citations = [c for c in citations if c.cite_index in used_indexes]
+        self._finalize(
+            db,
+            assistant_msg_id,
+            answer,
+            str(cached.get("answer_type") or AnswerType.answered.value),
+            payload,
+            latency,
+            used_citations,
+            cached.get("confidence"),
+            cached.get("token_usage") or {},
+            str(cached.get("model_name") or ""),
+            t0,
+        )
+        yield (
+            "done",
+            {
+                "answer_type": str(cached.get("answer_type") or AnswerType.answered.value),
+                "confidence": cached.get("confidence"),
+                "confidence_level": scorer.level(cached.get("confidence")),
+                "latency_ms": latency["total"],
+                "latency_detail": dict(latency),
+                "token_usage": cached.get("token_usage") or {},
+                "used_citations": sorted(used_indexes),
+                "suggestions": cached.get("suggestions") or [],
+                "model_name": str(cached.get("model_name") or ""),
+                "cached": True,
+            },
+        )
+
     def _save_assistant_placeholder(
         self, db: Session, session: QASession, user: User, user_msg: QAMessage, payload: dict
     ) -> int:
@@ -513,7 +693,7 @@ class QaService:
             content="",
             answer_type=None,
             retrieval_mode=payload.get("mode") or "hybrid",
-            prompt_version=PROMPT_VERSION,
+            prompt_version=effective_prompt_version(),
             kb_id=session.kb_id,
             created_at=now(),
         )

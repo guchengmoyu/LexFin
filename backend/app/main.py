@@ -1,10 +1,11 @@
 """FastAPI 应用入口（docs/02 §7）。
 
 中间件链：CORS → request_id → 访问日志 → （限流为依赖）→ 全局异常处理；
-启动钩子：seed（管理员/知识库/配置）+ Milvus 集合初始化。
+启动钩子：seed（管理员/知识库/配置）+ Milvus 集合初始化 + 模型/连接预热。
 """
 from __future__ import annotations
 
+import asyncio
 import time
 import uuid
 
@@ -81,7 +82,7 @@ def root():
 #  启动钩子
 # --------------------------------------------------------------------------- #
 @app.on_event("startup")
-def on_startup() -> None:
+async def on_startup() -> None:
     from app.db.init_milvus import init_milvus
     from app.db.seed import seed_all
     from app.db.session import session_scope
@@ -97,3 +98,57 @@ def on_startup() -> None:
         init_milvus()
     except Exception as exc:
         logger.error("Milvus 初始化失败: {}", exc)
+
+    await _warmup_models()
+
+
+async def _warmup_models() -> None:
+    """启动预热（首 token 优化 A1 / A6，见 reports/首token问题诊断与方案清单）。
+
+    A1：启动时就加载 embedding 权重并跑一次编码。否则第一个问句要额外付
+        「加载 1.3 GB 权重 + 首次推理」的成本（实测冷启动首 token 27 s）。
+    A6：发一次 1-token 请求建立 LLM 连接，吃掉首个请求的 DNS/TLS/鉴权开销。
+
+    预热失败只告警：服务仍然可用，只是第一个请求会慢。
+    """
+    if not settings.startup_warmup_enabled:
+        logger.info("启动预热已关闭（STARTUP_WARMUP_ENABLED=false）")
+        return
+
+    from app.rag.embedder import get_embedder
+    from app.rag.llm import get_llm
+    from app.rag.query_rewriter import analyze
+
+    started = time.perf_counter()
+    try:
+        embedder = await asyncio.to_thread(get_embedder)
+        probe = f"{settings.embedding_query_instruction}{settings.app_name}预热"
+        await asyncio.to_thread(embedder.encode, [probe])
+        # jieba 首次分词要加载词典（约 0.6~1s），同样不该让第一个用户付
+        await asyncio.to_thread(analyze, "预热分词器")
+        logger.info(
+            "Embedding/分词器预热完成 {:.0f}ms（provider={} model={} local_files_only={}）",
+            (time.perf_counter() - started) * 1000,
+            settings.embedding_provider,
+            settings.embedding_model,
+            settings.embedding_local_files_only,
+        )
+    except Exception as exc:
+        logger.error("Embedding 预热失败（不影响可用性，首问会变慢）: {}", exc)
+
+    if (settings.llm_provider or "").lower() == "fake":
+        return
+    started = time.perf_counter()
+    try:
+        llm = get_llm()
+        prewarm = getattr(llm, "prewarm", None)
+        if prewarm is None:
+            return
+        await asyncio.wait_for(prewarm(), timeout=settings.llm_warmup_timeout)
+        logger.info(
+            "LLM 连接预热完成 {:.0f}ms（model={}）",
+            (time.perf_counter() - started) * 1000,
+            settings.llm_model,
+        )
+    except Exception as exc:
+        logger.warning("LLM 预热失败（不影响可用性）: {}", exc)

@@ -5,6 +5,7 @@ SSE 事件序列：meta（检索完成立即下发）→ token* → ping(15s) �
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 from typing import Optional
 
@@ -14,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, get_db, limit_qa
 from app.core.response import success
+from app.db.session import get_session_factory
 from app.models.user import User
 from app.schemas.qa import QaAskRequest
 from app.services.qa import qa_service
@@ -45,16 +47,19 @@ async def ask(
 @router.post("/qa/ask/stream")
 async def ask_stream(
     payload: QaAskRequest,
-    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
     _limit: None = Depends(limit_qa),
 ):
     """SSE 流式问答（前端默认）。客户端断开时服务端仍把已生成内容落库（docs/06 §5.8 规则 4）。"""
 
     async def event_generator():
+        # FastAPI 0.115 会在响应开始下发之前就执行 Depends(get_db) 的收尾（关闭 Session），
+        # 而问答的落库与 _finalize 都发生在流内，继续复用该 Session 会重新 checkout
+        # 一条连接且再无人归还 —— 每条流式问答泄漏 1 条 MySQL 连接，约 30 次后连接池
+        # 耗尽（QueuePool limit of size 10 overflow 20 reached / 500）。故此处自持 Session。
+        db: Session = get_session_factory()()
         queue: asyncio.Queue = asyncio.Queue()
         producer = qa_service.ask_stream(db, user, payload.model_dump())
-        ping_task = None
 
         async def produce() -> None:
             try:
@@ -82,9 +87,13 @@ async def ask_stream(
                 yield _sse_format(name, data)
                 last_emit = time.monotonic()
         finally:
-            # 客户端断开：取消生成，但流内部 _finalize 已保证落库
+            # 客户端断开：先取消生产者并等它真正收尾（_finalize 仍在写库），再释放自持 Session；
+            # 顺序反过来（先 close）会让 _finalize 的 commit 把 Session 重新打开，又漏一条连接。
             if not task.done():
                 task.cancel()
+            with contextlib.suppress(BaseException):
+                await task
+            db.close()
 
     return StreamingResponse(
         event_generator(),

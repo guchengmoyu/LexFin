@@ -22,6 +22,7 @@ from typing import List, Optional
 from loguru import logger
 
 from app.core.config import settings
+from app.rag import cache
 
 EXPANSION_PROMPT = """你是金融监管制度检索助手。把用户的口语化提问改写成 2~3 条
 用于检索监管制度原文的查询语句。
@@ -96,6 +97,15 @@ async def expand_queries(question: str, llm=None) -> List[str]:
     if cached is not None:
         _CACHE.move_to_end(q)
         return list(cached)
+    # L2：SQLite 持久化缓存（P0 一致性）——重启/淘汰后仍复用同一组检索式
+    if settings.query_expansion_cache_ttl_hours > 0:
+        persisted = cache.expansion_get(q)
+        if persisted:
+            _CACHE[q] = list(persisted)
+            if len(_CACHE) > _CACHE_MAX:
+                _CACHE.popitem(last=False)
+            logger.debug("检索式扩展命中持久化缓存: {} → {}", q, persisted)
+            return list(persisted)
 
     prompt = EXPANSION_PROMPT.format(question=q)
     timeout = settings.query_expansion_timeout_ms / 1000.0
@@ -120,5 +130,10 @@ async def expand_queries(question: str, llm=None) -> List[str]:
     _CACHE[q] = list(queries)
     if len(_CACHE) > _CACHE_MAX:
         _CACHE.popitem(last=False)
+    if settings.query_expansion_cache_ttl_hours > 0:
+        try:
+            cache.expansion_put(q, queries)
+        except Exception as exc:  # pragma: no cover - 缓存写失败不影响问答
+            logger.warning("检索式扩展持久化失败: {}", exc)
     logger.info("检索式扩展 {} → {}", q, queries)
     return queries

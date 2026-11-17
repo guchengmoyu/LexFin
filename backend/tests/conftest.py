@@ -86,6 +86,22 @@ def fake_llm(monkeypatch: pytest.MonkeyPatch) -> FakeLLM:
 
 
 # --------------------------------------------------------------------------- #
+#  1.5 一致性缓存隔离（P0）：单元测试不得读写真实缓存目录，也不得相互污染
+# --------------------------------------------------------------------------- #
+@pytest.fixture(autouse=True)
+def _isolated_rag_cache(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch):
+    from app.core.config import settings
+    from app.rag import cache
+
+    cache_dir = tmp_path_factory.mktemp("rag_cache")
+    monkeypatch.setattr(settings, "cache_dir", str(cache_dir), raising=False)
+    monkeypatch.setattr(settings, "answer_cache_enabled", True, raising=False)
+    cache.reset_for_tests()
+    yield
+    cache.reset_for_tests()
+
+
+# --------------------------------------------------------------------------- #
 #  2. 数据工厂（纯函数，无副作用）
 # --------------------------------------------------------------------------- #
 def _make_parsed(

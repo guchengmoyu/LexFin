@@ -684,7 +684,7 @@ TIMELINESS_WEIGHT_REPEALED=0.50
 # Prompt 与生成
 PROMPT_VERSION=v1.2
 MAX_CONTEXT_CHARS=4000
-LLM_TEMPERATURE=0.1
+LLM_TEMPERATURE=0          # 制度问答同问同答，温度固定 0（原 0.1 会让措辞/引用密度漂移）
 LLM_MAX_TOKENS=800
 LLM_TIMEOUT=20
 LLM_TTFT_TIMEOUT=5
@@ -692,8 +692,35 @@ LLM_TTFT_TIMEOUT=5
 # 多轮
 MULTI_TURN_ENABLED=true
 MULTI_TURN_HISTORY_SIZE=3
-QUERY_REWRITE_TIMEOUT_MS=800
+# 切流前的非流式 LLM 调用必须给硬上限（实测改写 ~900ms、扩展 ~800ms，超时降级单查询）
+QUERY_REWRITE_TIMEOUT_MS=1200
+QUERY_EXPANSION_ENABLED=true
+QUERY_EXPANSION_TIMEOUT_MS=1200
+
+# 观测口径与回答风格（两个独立开关，可分别开关后对比）
+# ① latency_detail 补 streamed_chars/gen_ms/otps，前端显示「首字 · 生成 · 字数」
+ANSWER_METRICS_ENABLED=true
+# ② 结论先行 + 正文限长的精简回答（压缩长回答的生成段耗时）
+ANSWER_STYLE_ENABLED=false
+ANSWER_STYLE_MAX_CHARS=300
+
+# 启动预热（首 token）
+STARTUP_WARMUP_ENABLED=true
+LLM_WARMUP_TIMEOUT=30
+EMBEDDING_LOCAL_FILES_ONLY=true
+EMBEDDING_NUM_THREADS=4
 
 # 缓存（P2）
 QUERY_VECTOR_CACHE_SIZE=500
+
+# 一致性缓存（P0，2026-11-18）
+# 答案级：同问题+同库+同参数+同Prompt版本+同模型+同索引指纹 → 直接回放答案/引用，
+# 不调 LLM/检索；只缓存自包含问题（need_rewrite=False），多轮指代问题走实时链路。
+ANSWER_CACHE_ENABLED=true
+ANSWER_CACHE_TTL_HOURS=720
+ANSWER_CACHE_MAX_ENTRIES=500
+# 检索式扩展持久化：重启/淘汰后同一问题仍用同一组检索式，证据集与引用不再漂移。
+QUERY_EXPANSION_CACHE_TTL_HOURS=720
+# 缓存 SQLite 落盘目录（容器内 /data 为挂载卷，重建容器不丢）
+CACHE_DIR=/data/cache
 ```
