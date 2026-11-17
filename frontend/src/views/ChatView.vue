@@ -122,6 +122,12 @@ function parseContent(content: string | null | undefined): ContentSeg[] {
     })
 }
 
+function openEvidence(msg: ChatItem) {
+  evidenceOpen.value = true
+  evidenceMsgId.value = msg.id
+  highlightCitation.value = null
+}
+
 function onBadgeClick(msg: ChatItem, n: number) {
   evidenceOpen.value = true
   evidenceMsgId.value = msg.id
@@ -483,42 +489,10 @@ onMounted(() => {
               <!-- 错误 -->
               <div v-if="msg.error" class="answer-error">⚠ {{ msg.error }}</div>
 
-              <!-- 溯源引用 -->
-              <div v-if="msg.citations.length" class="citations">
-                <div class="citations-head">参考依据（{{ msg.citations.length }}）</div>
-                <div
-                  v-for="c in msg.citations"
-                  :id="`cite-${msg.id}-${c.cite_index}`"
-                  :key="c.cite_index"
-                  class="cite-card"
-                  :class="{
-                    dim: msg.done?.used_citations && !msg.done.used_citations.includes(c.cite_index),
-                    hl: highlightCitation && highlightCitation.msgId === msg.id && highlightCitation.index === c.cite_index,
-                  }"
-                >
-                  <div class="cite-top">
-                    <span class="cite-idx">[{{ c.cite_index }}]</span>
-                    <span class="cite-doc" :title="c.doc_title">{{ citationDoc(c) }}</span>
-                    <span v-if="c.article_no" class="cite-article">{{ c.article_no }}</span>
-                    <el-tag
-                      v-if="c.timeliness"
-                      size="small"
-                      :type="TIMELINESS_MAP[c.timeliness]?.type || 'info'"
-                    >{{ TIMELINESS_MAP[c.timeliness]?.label || c.timeliness }}</el-tag>
-                  </div>
-                  <div class="cite-snippet">{{ c.snippet }}</div>
-                  <div class="cite-foot">
-                    <span v-if="c.doc_no">{{ c.doc_no }}</span>
-                    <span v-if="c.issuing_authority">{{ c.issuing_authority }}</span>
-                    <a
-                      v-if="c.page_no != null"
-                      class="cite-page"
-                      @click.prevent="downloadCitation(c)"
-                      href="javascript:;"
-                    >第 {{ c.page_no }} 页 · 下载原文</a>
-                  </div>
-                </div>
-              </div>
+              <!-- 参考条文：详情统一放在右侧证据面板，这里只留入口 -->
+              <button v-if="msg.citations?.length" class="cite-link" @click="openEvidence(msg)">
+                查看参考条文 {{ msg.citations.length }} 条 ›
+              </button>
 
               <!-- 完成态指标 -->
               <div v-if="msg.done && !msg.streaming" class="metrics">
@@ -664,6 +638,7 @@ onMounted(() => {
       <div v-else class="evidence-list">
         <div
           v-for="c in evidenceMsg.citations"
+          :id="`cite-${evidenceMsg.id}-${c.cite_index}`"
           :key="c.cite_index"
           class="cite-card evidence-card"
           :class="{
@@ -953,17 +928,24 @@ onMounted(() => {
   font-size: 13px;
 }
 
-/* ---------------- 引用卡片 ---------------- */
-.citations {
-  margin-top: 14px;
-  border-top: 1px dashed var(--border);
-  padding-top: 10px;
+/* ---------------- 引用卡片（详情在右侧证据面板） ---------------- */
+/* 消息内只保留「查看参考条文」入口，避免每次回答末尾重复整片条文 */
+.cite-link {
+  margin-top: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
 }
 
-.citations-head {
-  font-size: 12px;
-  color: var(--text-3);
-  margin-bottom: 8px;
+.cite-link:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-soft);
 }
 
 .cite-card {
