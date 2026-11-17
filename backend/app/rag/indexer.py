@@ -168,11 +168,27 @@ class VectorIndexer:
         limit: int,
         output_fields: Optional[Sequence[str]] = None,
     ) -> List[Dict[str, Any]]:
+        return self.search_multi([vector], expr, limit, output_fields)[0]
+
+    def search_multi(
+        self,
+        vectors: List[List[float]],
+        expr: str,
+        limit: int,
+        output_fields: Optional[Sequence[str]] = None,
+    ) -> List[List[Dict[str, Any]]]:
+        """多向量一次检索（nq=N）。
+
+        检索式扩展场景下原本是 N 次独立 search，各自 load() + 建请求；
+        合并成一次 nq=N 的请求可以省掉 N-1 次往返与 collection.load 开销。
+        """
+        if not vectors:
+            return []
         try:
             col = self._collection()
             col.load()
             results = col.search(
-                data=[vector],
+                data=list(vectors),
                 anns_field="embedding",
                 param={
                     "metric_type": settings.milvus_metric_type,
@@ -182,16 +198,21 @@ class VectorIndexer:
                 expr=expr or None,
                 output_fields=list(output_fields or OUTPUT_FIELDS),
             )
-            out: List[Dict[str, Any]] = []
-            for hit in results[0]:
-                row = {field: hit.entity.get(field) for field in (output_fields or OUTPUT_FIELDS)}
-                row["distance"] = float(hit.distance)
-                row["pk"] = hit.id
-                out.append(row)
+            fields = list(output_fields or OUTPUT_FIELDS)
+            out: List[List[Dict[str, Any]]] = []
+            for hits in results:
+                rows: List[Dict[str, Any]] = []
+                for hit in hits:
+                    row = {field: hit.entity.get(field) for field in fields}
+                    row["distance"] = float(hit.distance)
+                    row["pk"] = hit.id
+                    rows.append(row)
+                out.append(rows)
             return out
         except Exception as exc:
             logger.exception("Milvus 检索失败")
             raise BizError(ErrorCode.VECTOR_ERROR, "向量检索失败，请稍后重试") from exc
+
 
     # ------------------------------------------------------------------ 统计
     def count(self, expr: str = "") -> int:

@@ -34,6 +34,7 @@ from app.rag.prompt import (
 )
 from app.rag.query_expansion import expand_queries, should_expand
 from app.rag.query_rewriter import analyze, need_rewrite, rewrite
+from app.rag.smalltalk import detect_smalltalk
 from app.rag.retriever.hybrid_retriever import hybrid_retriever
 from app.rag.retriever.reranker import rerank
 from app.rag.types import Citation, RetrievedItem
@@ -125,6 +126,18 @@ class QaService:
         session.message_count += 1
         session.last_active_at = now()
         db.commit()
+
+        # ③ 寒暄/能力咨询快速通道（首 token 优化）：不检索、不调模型。
+        # 「你好」这类输入走完整 RAG 要 1~2 秒，还会检出无关条文塞进证据面板；
+        # 直接回固定话术，首字基本就是「本地往返」的耗时。
+        smalltalk_reply = detect_smalltalk(question)
+        if smalltalk_reply is not None:
+            async for event in self._replay_smalltalk(
+                db, user, session, user_msg, question, payload,
+                smalltalk_reply, latency, t0,
+            ):
+                yield event
+            return
 
         # ① 查询理解 + ② 多轮改写（P1）
         t_rewrite = time.perf_counter()
@@ -678,6 +691,64 @@ class QaService:
                 "suggestions": cached.get("suggestions") or [],
                 "model_name": str(cached.get("model_name") or ""),
                 "cached": True,
+            },
+        )
+
+    async def _replay_smalltalk(
+        self,
+        db: Session,
+        user: User,
+        session: QASession,
+        user_msg: QAMessage,
+        question: str,
+        payload: dict,
+        reply: str,
+        latency: dict,
+        t0: float,
+    ) -> AsyncIterator[Tuple[str, dict]]:
+        """寒暄/能力咨询的固定话术回放（docs/05 §2 快速通道）。
+
+        事件序列与正常回答一致（meta → token* → done），但 citations 为空、
+        不写入答案缓存（话术是确定性的，缓存没有意义）。
+        """
+        assistant_msg_id = self._save_assistant_placeholder(db, session, user, user_msg, payload)
+        latency["llm_ttft"] = int((time.perf_counter() - t0) * 1000)
+        latency["smalltalk"] = 1
+        yield (
+            "meta",
+            {
+                "message_id": assistant_msg_id,
+                "session_no": session.session_no,
+                "citations": [],
+                "answer_type_pending": True,
+                "smalltalk": True,
+            },
+        )
+        for i in range(0, len(reply), 40):
+            yield ("token", {"delta": reply[i : i + 40]})
+        latency["total"] = int((time.perf_counter() - t0) * 1000)
+        if settings.answer_metrics_enabled:
+            latency["gen_ms"] = max(latency["total"] - int(latency.get("llm_ttft") or 0), 0)
+            latency["streamed_chars"] = len(reply)
+            latency["answer_chars"] = len(reply)
+        self._finalize(
+            db, assistant_msg_id, reply, AnswerType.smalltalk.value, payload,
+            latency, [], 0.0, {}, "", t0,
+        )
+        yield (
+            "done",
+            {
+                "answer_type": AnswerType.smalltalk.value,
+                "confidence": 0.0,
+                # 寒暄不基于条文，不展示「可信度」标签
+                "confidence_level": None,
+                "latency_ms": latency["total"],
+                "latency_detail": dict(latency),
+                "token_usage": {},
+                "used_citations": [],
+                "suggestions": [],
+                "model_name": "",
+                "smalltalk": True,
             },
         )
 

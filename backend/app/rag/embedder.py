@@ -131,22 +131,43 @@ def get_embedder() -> Embedder:
 
 
 def encode_query(text: str) -> List[float]:
-    """查询向量化 + LRU 缓存（docs/05 §10：缓存最近 QUERY_VECTOR_CACHE_SIZE 条）。
+    """单条查询向量化（兼容旧调用；内部走 batch 版，缓存行为一致）。"""
+    return encode_queries([text])[0]
 
-    查询侧指令前缀只加在这里：bge 官方建议为短查询补一句「为这个句子生成表示
-    以用于检索相关文章：」，入库向量保持原样，否则文档与查询的空间会错位。
+
+def encode_queries(texts: List[str]) -> List[List[float]]:
+    """多条查询一次性向量化 + LRU 缓存（首 token 优化：检索式 batch 编码）。
+
+    检索时「原查询 + 3 条扩展式」原本各调一次 encode，4 个线程互相抢核，
+    实测单条 405ms、4 条并行 1286ms；合并成一次 batch 只要 624ms。
+    这里先查缓存，只把未命中的拼成一个 batch 送进模型，再回填缓存。
     """
     instruction = (settings.embedding_query_instruction or "").strip()
-    key = hashlib.md5(text.encode("utf-8")).hexdigest()
-    cached = _query_cache.get(key)
-    if cached is not None:
-        _query_cache.move_to_end(key)
-        return cached
-    vector = get_embedder().encode([f"{instruction}{text}" if instruction else text])[0]
-    _query_cache[key] = vector
-    while len(_query_cache) > settings.query_vector_cache_size:
-        _query_cache.popitem(last=False)
-    return vector
+    results: List[Optional[List[float]]] = [None] * len(texts)
+    pending: List[tuple] = []  # (缓存 key, 待编码文本)
+    pending_index: Dict[str, List[int]] = {}  # key → 需要回填的结果下标
+    for idx, text in enumerate(texts):
+        key = hashlib.md5(text.encode("utf-8")).hexdigest()
+        cached = _query_cache.get(key)
+        if cached is not None:
+            _query_cache.move_to_end(key)
+            results[idx] = cached
+            continue
+        if key in pending_index:
+            pending_index[key].append(idx)
+            continue
+        pending_index[key] = [idx]
+        pending.append((key, f"{instruction}{text}" if instruction else text))
+    if pending:
+        vectors = get_embedder().encode([p[1] for p in pending])
+        for (key, _text), vector in zip(pending, vectors):
+            for idx in pending_index[key]:
+                results[idx] = vector
+            _query_cache[key] = vector
+        while len(_query_cache) > settings.query_vector_cache_size:
+            _query_cache.popitem(last=False)
+    return [v if v is not None else [] for v in results]
+
 
 
 def reset_embedder() -> None:

@@ -158,6 +158,10 @@ class Settings(BaseSettings):
     # 现统一压到 1200ms：既覆盖实测耗时，又砍掉 4 秒级长尾；超时降级为原查询单路检索。
     query_rewrite_timeout_ms: int = 1200
     query_vector_cache_size: int = 500
+    # 首 token 优化 ③：寒暄/能力咨询直接回固定话术，不检索不调模型。
+    # 判据极窄（去标点后整句等于「你好」「谢谢」这类，且 ≤12 字），
+    # 关闭后这些输入照旧走完整 RAG 链路（会被检出无关条文，且要 1~2 秒）。
+    smalltalk_shortcut_enabled: bool = True
 
     # 口语化提问的检索式扩展（docs/05 §2.4）：LLM 改写为制度原文表述后多路召回
     query_expansion_enabled: bool = True

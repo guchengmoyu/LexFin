@@ -507,7 +507,12 @@ onMounted(() => {
                   type="warning"
                 >知识库未命中，已拒答</el-tag>
                 <span
-                  v-if="msg.done.latency_detail?.gen_ms != null"
+                  v-if="msg.done.answer_type === 'smalltalk'"
+                  class="metric-item"
+                  :title="`寒暄类问题走快速通道，未检索条文、未调用模型（${msg.done.latency_ms}ms）`"
+                >即时响应</span>
+                <span
+                  v-else-if="msg.done.latency_detail?.gen_ms != null"
                   class="metric-item"
                   :title="latencyTitle(msg.done)"
                 >

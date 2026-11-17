@@ -13,8 +13,9 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.rag.query_rewriter import QueryInfo
+from app.rag.retriever.bm25_retriever import search_bm25
 from app.rag.retriever.keyword_retriever import search_keyword
-from app.rag.retriever.vector_retriever import search_vector
+from app.rag.retriever.vector_retriever import search_vector, search_vectors
 from app.rag.types import RetrievedItem
 from app.utils.text import ngram_jaccard
 
@@ -210,6 +211,53 @@ def dedup_items(
 #  混合检索编排（两通道并行，docs/05 §10）
 # --------------------------------------------------------------------------- #
 class HybridRetriever:
+    @staticmethod
+    async def _keyword_channels(
+        db: Session, infos: Sequence[QueryInfo], kb_ids=None
+    ) -> List[List[RetrievedItem]]:
+        """多查询关键词通道：BM25 后端并行跑，DB 后端（mysql/both）保持串行。
+
+        Milvus 原生 BM25 不占 SQLAlchemy Session，可以每条检索式一个线程；
+        mysql FULLTEXT 版本要共用同一个 Session，只能串行（Session 非线程安全）。
+        """
+        backend = getattr(settings, "keyword_backend", "mysql")
+        if backend == "bm25":
+            results = await asyncio.gather(*(
+                asyncio.to_thread(search_bm25, info, kb_ids) for info in infos
+            ), return_exceptions=True)
+            out: List[List[RetrievedItem]] = []
+            for res in results:
+                if isinstance(res, Exception):
+                    logger.warning("BM25 检索失败（已跳过该检索式）: {}", res)
+                    out.append([])
+                else:
+                    out.append(list(res))
+            return out
+        return await asyncio.to_thread(
+            lambda: [_keyword_channel(db, info, kb_ids) for info in infos]
+        )
+
+    @staticmethod
+    def _load_lookups(db: Session, items: Sequence[RetrievedItem]):
+        """一次性加载 published 知识点、主块、文档（替代逐条 db.get 的 N+1）。"""
+        from sqlalchemy import select
+
+        from app.models.chunk import DocumentChunk
+        from app.models.document import Document
+        from app.models.knowledge_point import KnowledgePoint
+
+        kp_ids = {i.source_id for i in items if i.source_type == "knowledge_point"}
+        kps = {kp.id: kp for kp in db.scalars(select(KnowledgePoint).where(
+            KnowledgePoint.id.in_(kp_ids))).all()} if kp_ids else {}
+        chunk_ids = {kp.primary_chunk_id for kp in kps.values() if kp.primary_chunk_id}
+        chunks = {c.id: c for c in db.scalars(select(DocumentChunk).where(
+            DocumentChunk.id.in_(chunk_ids))).all()} if chunk_ids else {}
+        doc_ids = {i.document_id for i in items if i.document_id}
+        doc_ids |= {kp.primary_document_id for kp in kps.values() if kp.primary_document_id}
+        docs = {d.id: d for d in db.scalars(select(Document).where(
+            Document.id.in_(doc_ids))).all()} if doc_ids else {}
+        return kps, chunks, docs
+
     async def retrieve(
         self,
         db: Session,
@@ -234,11 +282,20 @@ class HybridRetriever:
         vector_items: List[RetrievedItem] = []
         keyword_items: List[RetrievedItem] = []
 
-        if mode in ("hybrid", "vector"):
+        if mode == "hybrid":
+            # 两条通道互不依赖，并行跑（原先串行，单查询多等 80~150ms）
+            vec_items, kw_items = await asyncio.gather(
+                asyncio.to_thread(
+                    search_vector, query, kb_ids, categories, timeliness, source_types
+                ),
+                asyncio.to_thread(_keyword_channel, db, query_info, kb_ids),
+            )
+            vector_items, keyword_items = vec_items, kw_items
+        elif mode == "vector":
             vector_items = await asyncio.to_thread(
                 search_vector, query, kb_ids, categories, timeliness, source_types
             )
-        if mode in ("hybrid", "keyword"):
+        else:
             keyword_items = await asyncio.to_thread(
                 _keyword_channel, db, query_info, kb_ids
             )
@@ -331,47 +388,59 @@ class HybridRetriever:
                 else max(0.3, settings.query_expansion_weight - 0.15 * (i - 1))
             )
 
-        # 向量通道无 DB 依赖，可并行；关键词通道共用一个 Session，必须串行
+        # 向量通道：一次 batch 编码 + 一次 nq=N 检索（首 token 优化）。
+        # 原先 N 条检索式各自 to_thread 调 search_vector，4 条并行编码在 4 线程下
+        # 互相抢核，实测 1286ms；改成 batch 后约 624ms。
         vec_lists: List[List[RetrievedItem]] = [[] for _ in infos]
         if mode in ("hybrid", "vector"):
-            gathered = await asyncio.gather(*(
-                asyncio.to_thread(
-                    search_vector, info.effective_query, kb_ids, categories,
-                    timeliness, source_types,
+            try:
+                vec_lists = await asyncio.to_thread(
+                    search_vectors,
+                    [info.effective_query for info in infos],
+                    kb_ids, categories, timeliness, source_types,
                 )
-                for info in infos
-            ), return_exceptions=True)
-            for idx, res in enumerate(gathered):
-                if isinstance(res, Exception):
-                    logger.warning("检索式扩展通道向量检索失败（已跳过）: {}", res)
-                    continue
-                vec_lists[idx] = list(res)
+            except Exception as exc:
+                logger.warning("多查询向量检索失败，退回逐条: {}", exc)
+                gathered = await asyncio.gather(*(
+                    asyncio.to_thread(
+                        search_vector, info.effective_query, kb_ids, categories,
+                        timeliness, source_types,
+                    )
+                    for info in infos
+                ), return_exceptions=True)
+                for idx, res in enumerate(gathered):
+                    if isinstance(res, Exception):
+                        logger.warning("检索式扩展通道向量检索失败（已跳过）: {}", res)
+                        continue
+                    vec_lists[idx] = list(res)
         kw_lists: List[List[RetrievedItem]] = [[] for _ in infos]
         if mode in ("hybrid", "keyword"):
             try:
-                kw_lists = await asyncio.to_thread(
-                    lambda: [_keyword_channel(db, info, kb_ids) for info in infos]
-                )
+                kw_lists = await self._keyword_channels(db, infos, kb_ids)
             except Exception as exc:  # pragma: no cover - 依赖 DB
                 logger.warning("检索式扩展通道关键词检索失败（已跳过）: {}", exc)
+
+        # 元数据回填（published 校验 + 文档信息）：所有通道一次性批量查，避免 N+1
+        all_items = [i for lst in vec_lists for i in lst] + [i for lst in kw_lists for i in lst]
+        lookups = self._load_lookups(db, all_items)
 
         channels: List[tuple] = []
         for weight, vec_items, kw_items in zip(weights, vec_lists, kw_lists):
             vec_items = [
-                i for i in self._published_items(db, vec_items)
+                i for i in self._published_items(db, vec_items, lookups)
                 if i.source_type in source_types
             ]
             kw_items = [
-                i for i in self._published_items(db, kw_items)
+                i for i in self._published_items(db, kw_items, lookups)
                 if i.source_type in source_types
             ]
             if mode in ("hybrid", "vector"):
                 channels.append(
-                    (self._hydrate_docs(db, vec_items), weight * settings.rrf_w_vector)
+                    (self._hydrate_docs(db, vec_items, lookups), weight * settings.rrf_w_vector)
                 )
             if mode in ("hybrid", "keyword"):
                 channels.append(
-                    (self._hydrate_docs(db, kw_items), weight * settings.rrf_w_keyword)
+                    (self._hydrate_docs(db, kw_items, lookups), weight * settings.rrf_w_keyword)
                 )
 
         merged_articles: List[str] = []
@@ -390,18 +459,24 @@ class HybridRetriever:
         return deduped[:limit]
 
     @staticmethod
-    def _hydrate_docs(db: Session, items: Sequence[RetrievedItem]) -> List[RetrievedItem]:
+    def _hydrate_docs(
+        db: Session,
+        items: Sequence[RetrievedItem],
+        lookups: Optional[tuple] = None,
+    ) -> List[RetrievedItem]:
         """补全文档元数据（文号/机构），让结构化线索加权在融合阶段生效。"""
         if not items:
             return list(items)
-        from sqlalchemy import select
+        documents = lookups[2] if lookups is not None else None
+        if documents is None:
+            from sqlalchemy import select
 
-        from app.models.document import Document
+            from app.models.document import Document
 
-        doc_ids = {i.document_id for i in items if i.document_id}
-        documents = {d.id: d for d in db.scalars(
-            select(Document).where(Document.id.in_(doc_ids))
-        ).all()} if doc_ids else {}
+            doc_ids = {i.document_id for i in items if i.document_id}
+            documents = {d.id: d for d in db.scalars(
+                select(Document).where(Document.id.in_(doc_ids))
+            ).all()} if doc_ids else {}
         for item in items:
             doc = documents.get(item.document_id)
             if doc is not None:
@@ -414,24 +489,41 @@ class HybridRetriever:
         return asyncio.run(self.retrieve(*args, **kwargs))
 
     @staticmethod
-    def _published_items(db: Session, items: Sequence[RetrievedItem]) -> List[RetrievedItem]:
+    def _published_items(
+        db: Session,
+        items: Sequence[RetrievedItem],
+        lookups: Optional[tuple] = None,
+    ) -> List[RetrievedItem]:
         from sqlalchemy import select
         from app.models.knowledge_point import KnowledgePoint
         from app.models.chunk import DocumentChunk
         from app.models.document import Document
-        kp_ids = {item.source_id for item in items if item.source_type == "knowledge_point"}
-        allowed = {kp.id: kp for kp in db.scalars(select(KnowledgePoint).where(
-            KnowledgePoint.id.in_(kp_ids), KnowledgePoint.status == "published",
-            KnowledgePoint.verify_status == "passed",
-            KnowledgePoint.primary_chunk_id.is_not(None))).all()} if kp_ids else {}
+        if lookups is not None:
+            kps, chunks, docs = lookups
+            allowed = {
+                kp.id: kp for kp in kps.values()
+                if kp.status == "published" and kp.verify_status == "passed"
+                and kp.primary_chunk_id is not None
+            }
+        else:
+            kp_ids = {item.source_id for item in items if item.source_type == "knowledge_point"}
+            allowed = {kp.id: kp for kp in db.scalars(select(KnowledgePoint).where(
+                KnowledgePoint.id.in_(kp_ids), KnowledgePoint.status == "published",
+                KnowledgePoint.verify_status == "passed",
+                KnowledgePoint.primary_chunk_id.is_not(None))).all()} if kp_ids else {}
+            chunks, docs = {}, {}
         result = []
         for item in items:
             if item.source_type == "knowledge_point":
                 kp = allowed.get(item.source_id)
                 if kp is None:
                     continue
-                chunk = db.get(DocumentChunk, kp.primary_chunk_id)
-                doc = db.get(Document, kp.primary_document_id) if kp.primary_document_id else None
+                if lookups is not None:
+                    chunk = chunks.get(kp.primary_chunk_id)
+                    doc = docs.get(kp.primary_document_id) if kp.primary_document_id else None
+                else:
+                    chunk = db.get(DocumentChunk, kp.primary_chunk_id)
+                    doc = db.get(Document, kp.primary_document_id) if kp.primary_document_id else None
                 if chunk is None or doc is None or doc.status != "ready":
                     continue
                 item.title = kp.title

@@ -723,4 +723,9 @@ ANSWER_CACHE_MAX_ENTRIES=500
 QUERY_EXPANSION_CACHE_TTL_HOURS=720
 # 缓存 SQLite 落盘目录（容器内 /data 为挂载卷，重建容器不丢）
 CACHE_DIR=/data/cache
+
+# 寒暄/能力类问题快速通道（首 token 优化 ③，2026-11-18）
+# 「你好」「谢谢」「你能做什么」等去标点后整句匹配（≤12 字）→ 直接回固定话术，
+# 不检索、不调模型，首字为本地往返耗时；关闭后仍走完整 RAG 链路。
+SMALLTALK_SHORTCUT_ENABLED=true
 ```
