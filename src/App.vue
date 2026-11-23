@@ -24,9 +24,9 @@ interface NavItem {
 const NAVS: NavItem[] = [
   { name: 'chat', label: '智能问答', icon: '💬', base: '/chat', group: 'main' },
   { name: 'search', label: '检索条文', icon: '🔍', base: '/search', group: 'main' },
-  { name: 'documents', label: '文档管理', icon: '📄', base: '/documents', group: 'main' },
-  { name: 'knowledge-base', label: '知识库', icon: '📚', base: '/knowledge-base', group: 'main' },
-  { name: 'knowledge-points', label: '知识点', icon: '🧩', base: '/knowledge-points', group: 'main' },
+  { name: 'documents', label: '文档管理', icon: '📄', base: '/documents', group: 'main', roles: ['editor', 'admin'] },
+  { name: 'knowledge-base', label: '知识库', icon: '📚', base: '/knowledge-base', group: 'main', roles: ['editor', 'admin'] },
+  { name: 'knowledge-points', label: '知识点', icon: '🧩', base: '/knowledge-points', group: 'main', roles: ['editor', 'admin'] },
   { name: 'favorites', label: '我的收藏', icon: '⭐', base: '/favorites', group: 'main' },
   { name: 'history', label: '问答历史', icon: '🕘', base: '/history', group: 'main' },
   { name: 'dashboard', label: '数据概览', icon: '📊', base: '/dashboard', group: 'main' },
