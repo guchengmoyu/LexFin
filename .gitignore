@@ -21,6 +21,7 @@ data/*
 data/knowledge_points/*
 !data/knowledge_points/knowledge_points_candidates.xlsx
 !data/knowledge_points/知识点总表_已核验.xlsx
+!data/knowledge_points/README.md
 data/metadata/*
 !data/metadata/document_registry.xlsx
 deploy/data/

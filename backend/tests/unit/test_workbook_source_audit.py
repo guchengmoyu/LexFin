@@ -43,3 +43,12 @@ def test_repeated_quote_is_ambiguous_and_is_not_auto_corrected():
     pdf = evidence(['第一条正文', '第二条正文'])
     assert pdf.locate('正文') is None
     assert pdf.locate('完全不存在的引文') is None
+
+
+def test_repeated_quote_can_be_located_only_with_unique_article_context():
+    pdf = evidence(['第一条相同义务。', '第二条相同义务。'])
+    pdf.article_ranges = {'第一条': [(0, len(pdf.pages[0]))],
+                          '第二条': [(len(pdf.pages[0]), len(pdf.text))]}
+    assert pdf.locate('相同义务。', '第一条') == (1, 1)
+    assert pdf.locate('相同义务。', '第二条') == (2, 2)
+    assert pdf.locate('相同义务。', '第三条') is None

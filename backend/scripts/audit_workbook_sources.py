@@ -23,7 +23,7 @@ def compact(text):
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", str(text or "")))
 
 
-def page_body(page, repeated=()):
+def page_lines(page, repeated=()):
     """Keep body numbers/table cells; drop only page-number lines in margins."""
     lines = []
     for block in page.get_text("dict")["blocks"]:
@@ -38,7 +38,11 @@ def page_body(page, repeated=()):
             if margin and (page_label or centered_footer or compact(text) in repeated):
                 continue
             lines.append(text)
-    return compact("\n".join(lines))
+    return lines
+
+
+def page_body(page, repeated=()):
+    return compact("\n".join(page_lines(page, repeated)))
 
 
 class PdfEvidence:
@@ -55,7 +59,14 @@ class PdfEvidence:
                             marginal.add(text)
                 occurrences.update(marginal)
             repeated = {text for text, count in occurrences.items() if count >= max(2, len(pdf) * .6)}
-            self.pages = [page_body(page, repeated) for page in pdf]
+            line_pages = [page_lines(page, repeated) for page in pdf]
+            self.pages = [compact("\n".join(lines)) for lines in line_pages]
+        # Retain source punctuation for evidence excerpts; normalized positions
+        # map back to these characters when a human corrects a damaged quote.
+        self.original_text = re.sub(r"\s+", "", "".join("".join(lines) for lines in line_pages))
+        self.original_positions = []
+        for index, char in enumerate(self.original_text):
+            self.original_positions.extend([index] * len(compact(char)))
         self.text = "".join(self.pages)
         self.ends = []
         offset = 0
@@ -63,15 +74,54 @@ class PdfEvidence:
             offset += len(page)
             self.ends.append(offset)
 
-    def locate(self, quote):
+        headings = []
+        offset = 0
+        for lines in line_pages:
+            for line in lines:
+                normalized = compact(line)
+                match = re.match(r"^(第[零〇一二三四五六七八九十百千\d]+[条章节])(.*)$", normalized)
+                # A sentence beginning with a reference, e.g. 第181条。, is
+                # not an article heading. Never use it to scope a citation.
+                reference_suffix = bool(match and re.match(
+                    r"^(?:第[零〇一二三四五六七八九十百千\d]+[款项]|规定|所称|至)", match.group(2)
+                ))
+                if match and not reference_suffix and not match.group(2).startswith(("。", ",", "、", ";", ":")):
+                    headings.append((offset, match.group(1)))
+                offset += len(normalized)
+        self.article_ranges = defaultdict(list)
+        for index, (start, label) in enumerate(headings):
+            if label.endswith("条"):
+                end = headings[index + 1][0] if index + 1 < len(headings) else len(self.text)
+                self.article_ranges[label].append((start, end))
+
+    def locate(self, quote, article=None):
         quote = compact(quote)
         if not quote:
             return None
         start = self.text.find(quote)
-        if start < 0 or self.text.find(quote, start + 1) >= 0:
+        if start < 0:
             return None
+        if self.text.find(quote, start + 1) >= 0:
+            # Repeated wording can be verified only if the actual article
+            # heading makes one occurrence unique. A page guess is not enough.
+            matches = []
+            for left, right in getattr(self, "article_ranges", {}).get(compact(article), []):
+                position = self.text.find(quote, left, right)
+                if position >= 0 and self.text.find(quote, position + 1, right) < 0:
+                    matches.append(position)
+            if len(matches) != 1:
+                return None
+            start = matches[0]
         return (bisect_right(self.ends, start) + 1,
                 bisect_right(self.ends, start + len(quote) - 1) + 1)
+
+    def article_text(self, label):
+        ranges = self.article_ranges.get(compact(label), [])
+        if len(ranges) != 1:
+            raise ValueError(f"Article heading is not unique: {label}")
+        start, end = ranges[0]
+        start += len(compact(label))
+        return self.original_text[self.original_positions[start]:self.original_positions[end - 1] + 1]
 
 
 def style_sheet(sheet):
@@ -116,7 +166,7 @@ def audit(xlsx, raw_dir, output, report_path):
             row = {key: sheet.cell(row_number, col).value for key, col in columns.items()}
             code = row.get("code") or f"{row.get('doc_title')}:{row.get('article_no')}:{row_number}"
             path, pdf = pdf_for(row.get("source_file"))
-            located = pdf.locate(row.get(text_field)) if pdf else None
+            located = pdf.locate(row.get(text_field), row.get("article_no")) if pdf else None
             if sheet_name == "知识点总表":
                 rows_by_code[code] = row
                 evidence.append([code, row.get("doc_title"), row.get("article_no"),
