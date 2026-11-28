@@ -20,6 +20,7 @@ data/*
 !data/metadata/
 data/knowledge_points/*
 !data/knowledge_points/knowledge_points_candidates.xlsx
+!data/knowledge_points/知识点总表_已核验.xlsx
 data/metadata/*
 !data/metadata/document_registry.xlsx
 deploy/data/
@@ -32,6 +33,8 @@ logs/
 
 # ---- 测试与评测产物 ----
 .pytest_cache/
+backend/.pytest-tmp-*/
+backend/pytest-cache-files-*/
 .coverage
 coverage.xml
 htmlcov/

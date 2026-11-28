@@ -5,7 +5,7 @@
   member2 的 registry 里 5 份是 `.docx`，而 original/ 下实际是 `.pdf`，
   所以导入前按「同名不同扩展」自动改写，避免整批被判「来源文件未入库」。
 - 关键词检索与合并后过滤都要求 `status=published AND verify_status=passed`，
-  因此 --publish 会把这些 code 批量置为已发布/已通过（导入默认是 draft/pending）。
+  --publish 仅请求发布原表已 passed 的记录；不得把待核对或驳回记录改为通过。
 
 用法（backend 目录，需 MySQL/Milvus 已启动）：
     # 1) 只看校验结果，不写库
@@ -27,14 +27,12 @@ import sys
 from pathlib import Path
 
 import openpyxl
-from sqlalchemy import select, update
+from sqlalchemy import select
 
 from app.db.session import session_scope
 from app.models.document import Document
-from app.models.knowledge_point import KnowledgePoint
 from app.models.user import User
 from app.services.knowledge_point import knowledge_point_service as service
-from app.utils.time import now
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_XLSX = ROOT / "data" / "knowledge_points" / "knowledge_points_candidates.xlsx"
@@ -91,6 +89,12 @@ def normalize_source_file(items: list[dict], db) -> tuple[list[dict], dict]:
     return out, stats
 
 
+def request_publication(items: list[dict]) -> list[dict]:
+    """Request publication before source validation, preserving review decisions."""
+    return [dict(item, status="published" if item.get("verify_status") == "passed" else "draft")
+            for item in items]
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="导入 member2 知识点批次")
     ap.add_argument("--xlsx", type=Path, default=DEFAULT_XLSX)
@@ -98,7 +102,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--category", choices=["banking", "securities", "insurance"], default=None)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--dry-run", action="store_true", help="只校验不写库")
-    ap.add_argument("--publish", action="store_true", help="导入后置为 published + verify_status=passed")
+    ap.add_argument("--publish", action="store_true", help="仅发布已 passed 且通过来源校验的记录")
     args = ap.parse_args(argv)
 
     if not args.xlsx.exists():
@@ -131,6 +135,9 @@ def main(argv: list[str]) -> int:
         if not items:
             print("没有可导入的数据")
             return 1
+
+        if args.publish:
+            items = request_publication(items)
 
         buf = io.StringIO()
         writer = csv.DictWriter(buf, fieldnames=list(items[0].keys()))
@@ -181,14 +188,7 @@ def main(argv: list[str]) -> int:
         print(f"导入完成：有效 {total_valid} 行")
 
         if args.publish:
-            codes = [i.get("code") for i in items if i.get("code")]
-            updated = db.execute(
-                update(KnowledgePoint)
-                .where(KnowledgePoint.code.in_(codes))
-                .values(status="published", verify_status="passed", verified_by=user.id, verified_at=now())
-            ).rowcount
-            db.commit()
-            print(f"已发布/通过审核：{updated} 条")
+            print("发布请求已逐行交由导入服务校验；未改动原始审核结论，来源校验失败的记录不发布。")
 
     return 0
 

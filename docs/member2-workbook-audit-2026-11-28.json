@@ -1,0 +1,6288 @@
+{
+  "input": "D:\\PROJECT\\xinyada\\LexFin\\data\\knowledge_points\\知识点总表_2026-11-08_来源链接更新.xlsx",
+  "output": "D:\\PROJECT\\xinyada\\LexFin-member2-quality\\data\\knowledge_points\\知识点总表_已核验.xlsx",
+  "knowledge_points": 1709,
+  "unique_pdf_quote_matches": 1676,
+  "same_content_groups": 87,
+  "changes": [
+    {
+      "sheet": "知识点总表",
+      "code": "KP-INS-0381",
+      "field": "page_no",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-INS-0381",
+      "field": "source_file",
+      "before": "insurance_保险销售行为管理办法.docx",
+      "after": "insurance_保险销售行为管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-INS-0381",
+      "field": "review_note",
+      "before": "完整条文表未记录本条页码，原始PDF缺失，page_no待补。 ｜ 陈玉婷复核(10-21)：条款内容为「本办法由金融监管总局负责解释」，属解释机关条款，非可校验的核心制度事实，与 KP-SEC-0001（立法目的条款被 rejected）同口径，暂不纳入核心知识点。原「原始PDF缺失」备注已过时；若日后改为保留，需依原始 PDF 补填 page_no 后再转 passed。",
+      "after": "原始PDF第18—18页引文已唯一定位；原审核和发布状态保留。解释机关条款暂不纳入核心知识点。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-SEC-0072",
+      "field": "page_no",
+      "before": 14,
+      "after": 13
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-SEC-0192",
+      "field": "page_no",
+      "before": 41,
+      "after": 34
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0140",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第1—3页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0146",
+      "field": "page_no",
+      "before": 1,
+      "after": 2
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0146",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第2—3页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0152",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第3—4页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0162",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第5—6页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0179",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第8—9页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0180",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第8—9页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0192",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第10—11页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0196",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第11—12页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0198",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第11—12页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0203",
+      "field": "page_no",
+      "before": 5,
+      "after": 12
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0203",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第12—13页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0216",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第14—15页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0219",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第15—16页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0234",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第17—18页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0236",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第18—19页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0243",
+      "field": "page_no",
+      "before": 15,
+      "after": 19
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0243",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第19—20页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0245",
+      "field": "page_no",
+      "before": 15,
+      "after": 20
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0245",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第20—21页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0246",
+      "field": "page_no",
+      "before": 15,
+      "after": 20
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0246",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第20—21页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0253",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第21—22页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0255",
+      "field": "page_no",
+      "before": 16,
+      "after": 22
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0255",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第22—23页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0264",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第23—24页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0271",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第24—25页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0276",
+      "field": "page_no",
+      "before": 16,
+      "after": 25
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0276",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第25—26页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0283",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第26—27页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0285",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第27—28页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0289",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第28—29页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0299",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第31—32页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0306",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第32—34页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0328",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第36—37页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0330",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第36—37页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0345",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第39—40页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0353",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第40—41页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0354",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第40—41页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0369",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第44—45页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0372",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第45—46页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0375",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第46—47页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0378",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第47—48页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0381",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第48—49页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0386",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第49—50页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0395",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第51—52页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0401",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第53—54页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0410",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第55—56页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0415",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第56—57页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0421",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第57—58页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0424",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第58—59页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0426",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第59—60页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0428",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第60—61页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0434",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第61—62页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0435",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第61—62页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0438",
+      "field": "page_no",
+      "before": 61,
+      "after": 62
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0438",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第62—64页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0459",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第64—65页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0463",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第65—66页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0468",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第66—67页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0473",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第67—68页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0493",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第70—71页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0495",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第71—72页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0498",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "原始PDF第72—73页引文已唯一定位；原审核和发布状态保留。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-SEC-0429",
+      "field": "content",
+      "before": "根据《证券期货投资者适当性管理办法》第四十一条：\n经营机构有下列情形之一的，给予警告，并处以3万元以下罚款；对直接负责的主管人员和其他直接责任人员，给予警告，并处以3万元以下罚款：（一）违反《证券期货投资者适当性管理办法》第十条，未按规定对普通投资者进行细化分类和管理的；（二）违反《证券期货投资者适当性管理办法》第十一条、第十二条，未按规定进行投资者类别转化的；（三）违反《证券期货投资者适当性管理办法》第十三条，未建立或者更新投资者评估数据库的；（四）违反《证券期货投资者适当性管理办法》第十五条，未按规定了解所销售产品或者所提供服务信息或者履行分级义务的；（五）违反《证券期货投资者适当性管理办法》第十六条、第十七条，未按规定划分产品或者服务风险等级的；（六）违反《证券期货投资者适当性管理办法》第二十五条，未按规定录音录像或者采取配套留痕安排的；（七）违反《证券期货投资者适当性管理办法》第二十九条，未按规定制定或者落实适当性内部管理制度和相关制度机制的；（八）违反《证券期货投资者适当性管理办法》第三十条，未按规定开展适当性自查的；（九）违反《证券期货投资者适当性管理办法》第三十二条，未按规定妥善保存相关信息资料的；（十）违反《证券期货投资者适当性管理办法》第六条、第十八条至第二十四条、第二十六条、第二十七条、第三十三条规定，未构成《证券投资基金法》第一百三十五条、第一百三十七条，《证券公司监督管理条例》第八十三条、第八十四条，《期货交易管理条例》第六十六条、第六十七条规定情形的。\n第十条相关依据：专业投资者之外的投资者为普通投资者。经营机构应当按照有效维护投资者合法权益的要求，综合考虑收入来源、资产状况、债务、投资知识和经验、风险偏好、诚信状况等因素，确定普通投资者的风险承受能力，对其进行细化分类和管理。\n第十一条相关依据：普通投资者和专业投资者在一定条件下可以互相转化。符合《证券期货投资者适当性管理办法》第八条第（四）、（五）项规定的专业投资者，可以书面告知经营机构选择成为普通投资者，经营机构应当对其履行相应的适当性义务。符合下列条件之一的普通投资者可以申请转化成为专业投资者，但经营机构有权自主决定是否同意其转化：（一）最近1年末净资产不低于1000万元，最近1年末金融资产不低于500万元，且具有1年以上证券、基金、期货、黄金、外汇等投资经历的除专业投资者外的法人或其他组织；（二）金融资产不低于300万元或者最近3年个人年均收入不低于30万元，且具有1年以上证券、基金、期货、黄金、外汇等投资经历或者1年以上金融产品设计、投资、风险管理及相关工作经历的自然人投资者。\n第十三条相关依据：经营机构应当告知投资者，其根据《证券期货投资者适当性管理办法》第六条规定所提供的信息发生重要变化、可能影响分类的，应及时告知经营机构。经营机构应当建立投资者评估数据库并及时更新，充分使用已了解信息和已有评估结果，避免重复采集，提高评估效率。\n第十五条相关依据：经营机构应当了解所销售产品或者所提供服务的信息，根据风险特征和程度，对销售的产品或者提供的服务划分风险等级。\n第十六条相关依据：划分产品或者服务风险等级时应当综合考虑以下因素：（一）流动性；（二）到期时限；（三）杠杆情况；（四）结构复杂性；（五）投资单位产品或者相关服务的最低金额；（六）投资方向和投资范围；（七）募集方式；（八）发行人等相关主体的信用状况；（九）同类产品或者服务过往业绩；（十）其他因素。涉及投资组合的产品或者服务，应当按照产品或者服务整体风险等级进行评估。\n第二十五条相关依据：经营机构通过营业网点向普通投资者进行《证券期货投资者适当性管理办法》第十二条、第二十条、第二十一条和第二十三条规定的告知、警示，应当全过程录音或者录像；通过互联网等非现场方式进行的，经营机构应当完善配套留痕安排，由普通投资者通过符合法律、行政法规要求的电子方式进行确认。\n第二十九条相关依据：经营机构应当制定适当性内部管理制度，明确投资者分类、产品或者服务分级、适当性匹配的具体依据、方法、流程等，严格按照内部管理制度进行分类、分级，定期汇总分类、分级结果，并对每名投资者提出匹配意见。经营机构应当制定并严格落实与适当性内部管理有关的限制不匹配销售行为、客户回访检查、评估与销售隔离等风控制度，以及培训考核、执业规范、监督问责等制度机制，不得采取鼓励不适当销售的考核激励措施，确保从业人员切实履行适当性义务。\n第三十条相关依据：经营机构应当每半年开展一次适当性自查，形成自查报告。发现违反《证券期货投资者适当性管理办法》规定的问题，应当及时处理并主动报告住所地中国证监会派出机构。\n第三十二条相关依据：经营机构应当按照相关规定妥善保存其履行适当性义务的相关信息资料，防止泄露或者被不当利用，接受中国证监会及其派出机构和自律组织的检查。对匹配方案、告知警示资料、录音录像资料、自查报告等的保存期限不得少于20年。\n第六条相关依据：经营机构向投资者销售产品或者提供服务时，应当了解投资者的下列信息：（一）自然人的姓名、住址、职业、年龄、联系方式，法人或者其他组织的名称、注册地址、办公地址、性质、资质及经营范围等基本信息；（二）收入来源和数额、资产、债务等财务状况；（三）投资相关的学习、工作经历及投资经验；（四）投资期限、品种、期望收益等投资目标；（五）风险偏好及可承受的损失；（六）诚信记录；（七）实际控制投资者的自然人和交易的实际受益人；（八）法律法规、自律规则规定的投资者准入要求相关信息；（九）其他必要信息。",
+      "after": "根据《证券期货投资者适当性管理办法》第四十一条：\n经营机构有下列情形之一的，给予警告，并处以3万元以下罚款；对直接负责的主管人员和其他直接责任人员，给予警告，并处以3万元以下罚款：（一）违反《证券期货投资者适当性管理办法》第十条，未按规定对普通投资者进行细化分类和管理的；（二）违反《证券期货投资者适当性管理办法》第十一条、第十二条，未按规定进行投资者类别转化的；（三）违反《证券期货投资者适当性管理办法》第十三条，未建立或者更新投资者评估数据库的；（四）违反《证券期货投资者适当性管理办法》第十五条，未按规定了解所销售产品或者所提供服务信息或者履行分级义务的；（五）违反《证券期货投资者适当性管理办法》第十六条、第十七条，未按规定划分产品或者服务风险等级的；（六）违反《证券期货投资者适当性管理办法》第二十五条，未按规定录音录像或者采取配套留痕安排的；（七）违反《证券期货投资者适当性管理办法》第二十九条，未按规定制定或者落实适当性内部管理制度和相关制度机制的；（八）违反《证券期货投资者适当性管理办法》第三十条，未按规定开展适当性自查的；（九）违反《证券期货投资者适当性管理办法》第三十二条，未按规定妥善保存相关信息资料的；（十）违反《证券期货投资者适当性管理办法》第六条、第十八条至第二十四条、第二十六条、第二十七条、第三十三条规定，未构成《证券投资基金法》第一百三十五条、第一百三十七条，《证券公司监督管理条例》第八十三条、第八十四条，《期货交易管理条例》第六十六条、第六十七条规定情形的。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第一条:2",
+      "field": "page_end",
+      "before": null,
+      "after": 1
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二条:3",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第三条:4",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第四条:5",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第五条:6",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第六条:7",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第七条:8",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第八条:9",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第九条:10",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第十条:11",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第十一条:12",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第十二条:13",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第十三条:14",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第十四条:15",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第十五条:16",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第十六条:17",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第十七条:18",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第十八条:19",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第十九条:20",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十条:21",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十一条:22",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十二条:23",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十三条:24",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十四条:25",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十五条:26",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十六条:27",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十七条:28",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十九条:30",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第三十条:31",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第三十一条:32",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第三十二条:33",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第三十三条:34",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第三十四条:35",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第三十五条:36",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第三十六条:37",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第三十七条:38",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第三十八条:39",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第三十九条:40",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第四十条:41",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第四十一条:42",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第四十二条:43",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第四十三条:44",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第四十四条:45",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第四十五条:46",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第四十六条:47",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第四十七条:48",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第四十八条:49",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第四十九条:50",
+      "field": "page_no",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第四十九条:50",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第四十九条:50",
+      "field": "source_file",
+      "before": "insurance_保险销售行为管理办法.docx",
+      "after": "insurance_保险销售行为管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第五十条:51",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一条:52",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二条:53",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第三条:54",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第四条:55",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第五条:56",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第六条:57",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第七条:58",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第八条:59",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第九条:60",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第十条:61",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第十一条:62",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第十二条:63",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第十三条:64",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第十四条:65",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第十五条:66",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第十六条:67",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第十七条:68",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第十八条:69",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第十九条:70",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二十条:71",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二十一条:72",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二十二条:73",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二十三条:74",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二十四条:75",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二十五条:76",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二十六条:77",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二十七条:78",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二十八条:79",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二十九条:80",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第三十条:81",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第三十一条:82",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第三十二条:83",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第三十三条:84",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第三十四条:85",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第三十五条:86",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第三十六条:87",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第三十七条:88",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第三十八条:89",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第三十九条:90",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第四十条:91",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第四十一条:92",
+      "field": "page_no",
+      "before": 14,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第四十一条:92",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第四十二条:93",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第四十三条:94",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第四十四条:95",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第四十五条:96",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第四十六条:97",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第四十七条:98",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第四十八条:99",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第四十九条:100",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第五十条:101",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第五十一条:102",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第五十二条:103",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第五十三条:104",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第五十四条:105",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第五十五条:106",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第五十六条:107",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第五十七条:108",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第五十八条:109",
+      "field": "page_end",
+      "before": null,
+      "after": 20
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第五十九条:110",
+      "field": "page_end",
+      "before": null,
+      "after": 20
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第六十条:111",
+      "field": "page_end",
+      "before": null,
+      "after": 20
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第六十一条:112",
+      "field": "page_end",
+      "before": null,
+      "after": 20
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第六十二条:113",
+      "field": "page_end",
+      "before": null,
+      "after": 20
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第六十三条:114",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第六十四条:115",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第六十五条:116",
+      "field": "page_end",
+      "before": null,
+      "after": 22
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第六十六条:117",
+      "field": "page_end",
+      "before": null,
+      "after": 22
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第六十七条:118",
+      "field": "page_end",
+      "before": null,
+      "after": 22
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第六十八条:119",
+      "field": "page_end",
+      "before": null,
+      "after": 22
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第六十九条:120",
+      "field": "page_end",
+      "before": null,
+      "after": 23
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第七十条:121",
+      "field": "page_end",
+      "before": null,
+      "after": 23
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第七十一条:122",
+      "field": "page_end",
+      "before": null,
+      "after": 23
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第七十二条:123",
+      "field": "page_end",
+      "before": null,
+      "after": 23
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第七十三条:124",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第七十四条:125",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第七十五条:126",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第七十六条:127",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第七十七条:128",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第七十八条:129",
+      "field": "page_end",
+      "before": null,
+      "after": 25
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第七十九条:130",
+      "field": "page_end",
+      "before": null,
+      "after": 25
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第八十条:131",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第八十一条:132",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第八十二条:133",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第八十三条:134",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第八十四条:135",
+      "field": "page_end",
+      "before": null,
+      "after": 29
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第八十五条:136",
+      "field": "page_end",
+      "before": null,
+      "after": 29
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第八十六条:137",
+      "field": "page_end",
+      "before": null,
+      "after": 29
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第八十七条:138",
+      "field": "page_end",
+      "before": null,
+      "after": 29
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第八十八条:139",
+      "field": "page_end",
+      "before": null,
+      "after": 30
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第八十九条:140",
+      "field": "page_end",
+      "before": null,
+      "after": 30
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第九十条:141",
+      "field": "page_end",
+      "before": null,
+      "after": 31
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第九十一条:142",
+      "field": "page_end",
+      "before": null,
+      "after": 31
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第九十二条:143",
+      "field": "page_end",
+      "before": null,
+      "after": 32
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第九十三条:144",
+      "field": "page_end",
+      "before": null,
+      "after": 32
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第九十四条:145",
+      "field": "page_end",
+      "before": null,
+      "after": 32
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第九十五条:146",
+      "field": "page_end",
+      "before": null,
+      "after": 33
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第九十六条:147",
+      "field": "page_end",
+      "before": null,
+      "after": 33
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第九十七条:148",
+      "field": "page_end",
+      "before": null,
+      "after": 33
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第九十八条:149",
+      "field": "page_end",
+      "before": null,
+      "after": 33
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第九十九条:150",
+      "field": "page_end",
+      "before": null,
+      "after": 34
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百条:151",
+      "field": "page_end",
+      "before": null,
+      "after": 34
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百零一条:152",
+      "field": "page_end",
+      "before": null,
+      "after": 34
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百零二条:153",
+      "field": "page_end",
+      "before": null,
+      "after": 34
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百零三条:154",
+      "field": "page_end",
+      "before": null,
+      "after": 34
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百零四条:155",
+      "field": "page_no",
+      "before": 41,
+      "after": 34
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百零四条:155",
+      "field": "page_end",
+      "before": null,
+      "after": 35
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百零五条:156",
+      "field": "page_end",
+      "before": null,
+      "after": 35
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百零六条:157",
+      "field": "page_end",
+      "before": null,
+      "after": 35
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百零七条:158",
+      "field": "page_end",
+      "before": null,
+      "after": 35
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百零八条:159",
+      "field": "page_end",
+      "before": null,
+      "after": 35
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百零九条:160",
+      "field": "page_end",
+      "before": null,
+      "after": 35
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百一十条:161",
+      "field": "page_end",
+      "before": null,
+      "after": 36
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百一十一条:162",
+      "field": "page_end",
+      "before": null,
+      "after": 36
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百一十二条:163",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百一十三条:164",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百一十四条:165",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百一十五条:166",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百一十六条:167",
+      "field": "page_end",
+      "before": null,
+      "after": 38
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百一十七条:168",
+      "field": "page_end",
+      "before": null,
+      "after": 38
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百一十八条:169",
+      "field": "page_end",
+      "before": null,
+      "after": 39
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百一十九条:170",
+      "field": "page_end",
+      "before": null,
+      "after": 39
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百二十条:171",
+      "field": "page_end",
+      "before": null,
+      "after": 40
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百二十一条:172",
+      "field": "page_end",
+      "before": null,
+      "after": 40
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百二十二条:173",
+      "field": "page_end",
+      "before": null,
+      "after": 40
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百二十三条:174",
+      "field": "page_end",
+      "before": null,
+      "after": 41
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百二十四条:175",
+      "field": "page_end",
+      "before": null,
+      "after": 41
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百二十五条:176",
+      "field": "page_end",
+      "before": null,
+      "after": 41
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百二十六条:177",
+      "field": "page_end",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百二十七条:178",
+      "field": "page_end",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百二十八条:179",
+      "field": "page_end",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百二十九条:180",
+      "field": "page_end",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百三十条:181",
+      "field": "page_end",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百三十一条:182",
+      "field": "page_end",
+      "before": null,
+      "after": 43
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百三十二条:183",
+      "field": "page_end",
+      "before": null,
+      "after": 43
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百三十三条:184",
+      "field": "page_end",
+      "before": null,
+      "after": 43
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百三十四条:185",
+      "field": "page_end",
+      "before": null,
+      "after": 44
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百三十五条:186",
+      "field": "page_end",
+      "before": null,
+      "after": 44
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百三十六条:187",
+      "field": "page_end",
+      "before": null,
+      "after": 44
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百三十七条:188",
+      "field": "page_end",
+      "before": null,
+      "after": 44
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百三十八条:189",
+      "field": "page_end",
+      "before": null,
+      "after": 44
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百三十九条:190",
+      "field": "page_end",
+      "before": null,
+      "after": 45
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百四十条:191",
+      "field": "page_end",
+      "before": null,
+      "after": 45
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百四十一条:192",
+      "field": "page_end",
+      "before": null,
+      "after": 46
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百四十二条:193",
+      "field": "page_end",
+      "before": null,
+      "after": 46
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百四十三条:194",
+      "field": "page_end",
+      "before": null,
+      "after": 46
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百四十四条:195",
+      "field": "page_end",
+      "before": null,
+      "after": 46
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百四十五条:196",
+      "field": "page_end",
+      "before": null,
+      "after": 47
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百四十六条:197",
+      "field": "page_end",
+      "before": null,
+      "after": 47
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百四十七条:198",
+      "field": "page_end",
+      "before": null,
+      "after": 47
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百四十八条:199",
+      "field": "page_end",
+      "before": null,
+      "after": 47
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百四十九条:200",
+      "field": "page_end",
+      "before": null,
+      "after": 48
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百五十条:201",
+      "field": "page_end",
+      "before": null,
+      "after": 48
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百五十一条:202",
+      "field": "page_end",
+      "before": null,
+      "after": 48
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百五十二条:203",
+      "field": "page_end",
+      "before": null,
+      "after": 48
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百五十三条:204",
+      "field": "page_end",
+      "before": null,
+      "after": 48
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百五十四条:205",
+      "field": "page_end",
+      "before": null,
+      "after": 49
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百五十五条:206",
+      "field": "page_end",
+      "before": null,
+      "after": 49
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百五十六条:207",
+      "field": "page_end",
+      "before": null,
+      "after": 49
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百五十七条:208",
+      "field": "page_end",
+      "before": null,
+      "after": 49
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百五十八条:209",
+      "field": "page_end",
+      "before": null,
+      "after": 50
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百五十九条:210",
+      "field": "page_end",
+      "before": null,
+      "after": 50
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百六十条:211",
+      "field": "page_end",
+      "before": null,
+      "after": 50
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百六十一条:212",
+      "field": "page_end",
+      "before": null,
+      "after": 51
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百六十二条:213",
+      "field": "page_end",
+      "before": null,
+      "after": 51
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百六十三条:214",
+      "field": "page_end",
+      "before": null,
+      "after": 51
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百六十四条:215",
+      "field": "page_end",
+      "before": null,
+      "after": 52
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百六十五条:216",
+      "field": "page_end",
+      "before": null,
+      "after": 52
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百六十六条:217",
+      "field": "page_end",
+      "before": null,
+      "after": 52
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百六十七条:218",
+      "field": "page_end",
+      "before": null,
+      "after": 53
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百六十八条:219",
+      "field": "page_end",
+      "before": null,
+      "after": 53
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百六十九条:220",
+      "field": "page_end",
+      "before": null,
+      "after": 54
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百七十条:221",
+      "field": "page_end",
+      "before": null,
+      "after": 55
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百七十一条:222",
+      "field": "page_end",
+      "before": null,
+      "after": 55
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百七十二条:223",
+      "field": "page_end",
+      "before": null,
+      "after": 56
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百七十三条:224",
+      "field": "page_end",
+      "before": null,
+      "after": 56
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百七十四条:225",
+      "field": "page_end",
+      "before": null,
+      "after": 56
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百七十五条:226",
+      "field": "page_end",
+      "before": null,
+      "after": 56
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百七十六条:227",
+      "field": "page_end",
+      "before": null,
+      "after": 56
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百七十七条:228",
+      "field": "page_end",
+      "before": null,
+      "after": 57
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百七十八条:229",
+      "field": "page_end",
+      "before": null,
+      "after": 57
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百七十九条:230",
+      "field": "page_end",
+      "before": null,
+      "after": 57
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百八十条:231",
+      "field": "page_end",
+      "before": null,
+      "after": 58
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百八十一条:232",
+      "field": "page_end",
+      "before": null,
+      "after": 58
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百八十二条:233",
+      "field": "page_end",
+      "before": null,
+      "after": 58
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百八十三条:234",
+      "field": "page_end",
+      "before": null,
+      "after": 59
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百八十四条:235",
+      "field": "page_end",
+      "before": null,
+      "after": 59
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百八十五条:236",
+      "field": "page_end",
+      "before": null,
+      "after": 59
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百八十六条:237",
+      "field": "page_end",
+      "before": null,
+      "after": 60
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百八十七条:238",
+      "field": "page_end",
+      "before": null,
+      "after": 60
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百八十八条:239",
+      "field": "page_end",
+      "before": null,
+      "after": 60
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百八十九条:240",
+      "field": "page_end",
+      "before": null,
+      "after": 60
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百九十条:241",
+      "field": "page_end",
+      "before": null,
+      "after": 60
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百九十一条:242",
+      "field": "page_end",
+      "before": null,
+      "after": 61
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百九十二条:243",
+      "field": "page_end",
+      "before": null,
+      "after": 61
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百九十三条:244",
+      "field": "page_end",
+      "before": null,
+      "after": 62
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百九十四条:245",
+      "field": "page_end",
+      "before": null,
+      "after": 62
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百九十五条:246",
+      "field": "page_end",
+      "before": null,
+      "after": 62
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百九十六条:247",
+      "field": "page_end",
+      "before": null,
+      "after": 62
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百九十七条:248",
+      "field": "page_end",
+      "before": null,
+      "after": 63
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百九十八条:249",
+      "field": "page_end",
+      "before": null,
+      "after": 63
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第一百九十九条:250",
+      "field": "page_end",
+      "before": null,
+      "after": 63
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百条:251",
+      "field": "page_end",
+      "before": null,
+      "after": 64
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百零一条:252",
+      "field": "page_end",
+      "before": null,
+      "after": 64
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百零二条:253",
+      "field": "page_end",
+      "before": null,
+      "after": 65
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百零三条:254",
+      "field": "page_end",
+      "before": null,
+      "after": 65
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百零四条:255",
+      "field": "page_end",
+      "before": null,
+      "after": 65
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百零五条:256",
+      "field": "page_end",
+      "before": null,
+      "after": 66
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百零六条:257",
+      "field": "page_end",
+      "before": null,
+      "after": 66
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百零七条:258",
+      "field": "page_end",
+      "before": null,
+      "after": 66
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百零八条:259",
+      "field": "page_end",
+      "before": null,
+      "after": 67
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百零九条:260",
+      "field": "page_end",
+      "before": null,
+      "after": 67
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百一十条:261",
+      "field": "page_end",
+      "before": null,
+      "after": 67
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百一十一条:262",
+      "field": "page_end",
+      "before": null,
+      "after": 68
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百一十二条:263",
+      "field": "page_end",
+      "before": null,
+      "after": 68
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百一十三条:264",
+      "field": "page_end",
+      "before": null,
+      "after": 69
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百一十四条:265",
+      "field": "page_end",
+      "before": null,
+      "after": 69
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百一十五条:266",
+      "field": "page_end",
+      "before": null,
+      "after": 69
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百一十六条:267",
+      "field": "page_end",
+      "before": null,
+      "after": 70
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百一十七条:268",
+      "field": "page_end",
+      "before": null,
+      "after": 70
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百一十八条:269",
+      "field": "page_end",
+      "before": null,
+      "after": 70
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百一十九条:270",
+      "field": "page_end",
+      "before": null,
+      "after": 70
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百二十条:271",
+      "field": "page_end",
+      "before": null,
+      "after": 70
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百二十一条:272",
+      "field": "page_end",
+      "before": null,
+      "after": 71
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百二十二条:273",
+      "field": "page_end",
+      "before": null,
+      "after": 71
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百二十三条:274",
+      "field": "page_end",
+      "before": null,
+      "after": 71
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百二十四条:275",
+      "field": "page_end",
+      "before": null,
+      "after": 71
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百二十五条:276",
+      "field": "page_end",
+      "before": null,
+      "after": 71
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国证券法:第二百二十六条:277",
+      "field": "page_end",
+      "before": null,
+      "after": 71
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第一条:278",
+      "field": "page_end",
+      "before": null,
+      "after": 1
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二条:279",
+      "field": "page_end",
+      "before": null,
+      "after": 1
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第三条:280",
+      "field": "page_end",
+      "before": null,
+      "after": 1
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第四条:281",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第五条:282",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第六条:283",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第七条:284",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第八条:285",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第九条:286",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第十条:287",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第十一条:288",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第十二条:289",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第十三条:290",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第十四条:291",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第十五条:292",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第十六条:293",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第十七条:294",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第十八条:295",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第十九条:296",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十条:297",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十一条:298",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十二条:299",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十三条:300",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十四条:301",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十五条:302",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十六条:303",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十八条:305",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十九条:306",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第三十条:307",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第三十一条:308",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第三十二条:309",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第三十三条:310",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第三十四条:311",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第三十五条:312",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第三十六条:313",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第三十七条:314",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第三十八条:315",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第三十九条:316",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第四十条:317",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第四十一条:318",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第四十二条:319",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第四十三条:320",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第四十四条:321",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第四十五条:322",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第四十六条:323",
+      "field": "page_end",
+      "before": null,
+      "after": 20
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第四十七条:324",
+      "field": "page_end",
+      "before": null,
+      "after": 20
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第四十八条:325",
+      "field": "page_end",
+      "before": null,
+      "after": 20
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第四十九条:326",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第五十条:327",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第五十一条:328",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第五十二条:329",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第五十三条:330",
+      "field": "page_end",
+      "before": null,
+      "after": 22
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第五十四条:331",
+      "field": "page_end",
+      "before": null,
+      "after": 22
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第五十五条:332",
+      "field": "page_end",
+      "before": null,
+      "after": 22
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第五十六条:333",
+      "field": "page_end",
+      "before": null,
+      "after": 23
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第五十七条:334",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第五十八条:335",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第五十九条:336",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第六十条:337",
+      "field": "page_end",
+      "before": null,
+      "after": 25
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第六十一条:338",
+      "field": "page_end",
+      "before": null,
+      "after": 26
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第六十二条:339",
+      "field": "page_end",
+      "before": null,
+      "after": 26
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第六十三条:340",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第六十四条:341",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第六十五条:342",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第六十六条:343",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第六十七条:344",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第六十八条:345",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第六十九条:346",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第七十条:347",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第七十一条:348",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第七十二条:349",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第七十三条:350",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第七十四条:351",
+      "field": "page_end",
+      "before": null,
+      "after": 29
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第七十五条:352",
+      "field": "page_end",
+      "before": null,
+      "after": 29
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一条:353",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第二条:354",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第三条:355",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第四条:356",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第五条:357",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第六条:358",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第七条:359",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第八条:360",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第九条:361",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第十条:362",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第十一条:363",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第十二条:364",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第十三条:365",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第十四条:366",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第十五条:367",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第十六条:368",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第十七条:369",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第十八条:370",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第十九条:371",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第二十条:372",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第二十一条:373",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第二十二条:374",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第二十三条:375",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第二十四条:376",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第二十五条:377",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第二十六条:378",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第二十七条:379",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第二十八条:380",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第二十九条:381",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第三十条:382",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第三十一条:383",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第三十二条:384",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第三十三条:385",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第三十四条:386",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第三十五条:387",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第三十六条:388",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第三十七条:389",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第三十八条:390",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第三十九条:391",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第四十条:392",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第四十一条:393",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第四十二条:394",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第四十三条:395",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第四十四条:396",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第四十五条:397",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第四十六条:398",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第四十七条:399",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第四十八条:400",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第四十九条:401",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第五十条:402",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第五十一条:403",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第五十二条:404",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第五十三条:405",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第五十四条:406",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第五十五条:407",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第五十六条:408",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第五十七条:409",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第五十八条:410",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第五十九条:411",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第六十条:412",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第六十一条:413",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第六十二条:414",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第六十三条:415",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第六十四条:416",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第六十五条:417",
+      "field": "page_end",
+      "before": null,
+      "after": 20
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第六十六条:418",
+      "field": "page_end",
+      "before": null,
+      "after": 20
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第六十七条:419",
+      "field": "page_end",
+      "before": null,
+      "after": 20
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第六十八条:420",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第六十九条:421",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第七十条:422",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第七十一条:423",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第七十二条:424",
+      "field": "page_end",
+      "before": null,
+      "after": 22
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第七十三条:425",
+      "field": "page_end",
+      "before": null,
+      "after": 22
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第七十四条:426",
+      "field": "page_end",
+      "before": null,
+      "after": 22
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第七十五条:427",
+      "field": "page_end",
+      "before": null,
+      "after": 22
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第七十六条:428",
+      "field": "page_end",
+      "before": null,
+      "after": 23
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第七十七条:429",
+      "field": "page_end",
+      "before": null,
+      "after": 23
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第七十八条:430",
+      "field": "page_end",
+      "before": null,
+      "after": 23
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第七十九条:431",
+      "field": "page_end",
+      "before": null,
+      "after": 23
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第八十条:432",
+      "field": "page_end",
+      "before": null,
+      "after": 23
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第八十一条:433",
+      "field": "page_end",
+      "before": null,
+      "after": 23
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第八十二条:434",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第八十三条:435",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第八十四条:436",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第八十五条:437",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第八十六条:438",
+      "field": "page_end",
+      "before": null,
+      "after": 25
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第八十七条:439",
+      "field": "page_end",
+      "before": null,
+      "after": 25
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第八十八条:440",
+      "field": "page_end",
+      "before": null,
+      "after": 25
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第八十九条:441",
+      "field": "page_end",
+      "before": null,
+      "after": 25
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第九十条:442",
+      "field": "page_end",
+      "before": null,
+      "after": 26
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第九十一条:443",
+      "field": "page_end",
+      "before": null,
+      "after": 26
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第九十二条:444",
+      "field": "page_end",
+      "before": null,
+      "after": 26
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第九十三条:445",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第九十四条:446",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第九十五条:447",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第九十六条:448",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第九十七条:449",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第九十八条:450",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第九十九条:451",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百条:452",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百零一条:453",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百零二条:454",
+      "field": "page_end",
+      "before": null,
+      "after": 29
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百零三条:455",
+      "field": "page_end",
+      "before": null,
+      "after": 29
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百零四条:456",
+      "field": "page_end",
+      "before": null,
+      "after": 29
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百零五条:457",
+      "field": "page_end",
+      "before": null,
+      "after": 29
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百零六条:458",
+      "field": "page_end",
+      "before": null,
+      "after": 29
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百零七条:459",
+      "field": "page_end",
+      "before": null,
+      "after": 30
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百零八条:460",
+      "field": "page_end",
+      "before": null,
+      "after": 30
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百零九条:461",
+      "field": "page_end",
+      "before": null,
+      "after": 30
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百一十条:462",
+      "field": "page_end",
+      "before": null,
+      "after": 30
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百一十一条:463",
+      "field": "page_end",
+      "before": null,
+      "after": 30
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百一十二条:464",
+      "field": "page_end",
+      "before": null,
+      "after": 30
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百一十三条:465",
+      "field": "page_end",
+      "before": null,
+      "after": 30
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百一十四条:466",
+      "field": "page_end",
+      "before": null,
+      "after": 31
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百一十五条:467",
+      "field": "page_end",
+      "before": null,
+      "after": 31
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百一十六条:468",
+      "field": "page_end",
+      "before": null,
+      "after": 32
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百一十七条:469",
+      "field": "page_end",
+      "before": null,
+      "after": 32
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百一十八条:470",
+      "field": "page_end",
+      "before": null,
+      "after": 32
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百一十九条:471",
+      "field": "page_end",
+      "before": null,
+      "after": 32
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百二十条:472",
+      "field": "page_end",
+      "before": null,
+      "after": 33
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百二十一条:473",
+      "field": "page_end",
+      "before": null,
+      "after": 33
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百二十二条:474",
+      "field": "page_end",
+      "before": null,
+      "after": 33
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百二十三条:475",
+      "field": "page_end",
+      "before": null,
+      "after": 33
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百二十四条:476",
+      "field": "page_end",
+      "before": null,
+      "after": 33
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百二十五条:477",
+      "field": "page_end",
+      "before": null,
+      "after": 33
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百二十六条:478",
+      "field": "page_end",
+      "before": null,
+      "after": 33
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百二十七条:479",
+      "field": "page_end",
+      "before": null,
+      "after": 34
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百二十八条:480",
+      "field": "page_end",
+      "before": null,
+      "after": 34
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百二十九条:481",
+      "field": "page_end",
+      "before": null,
+      "after": 34
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百三十条:482",
+      "field": "page_end",
+      "before": null,
+      "after": 34
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百三十一条:483",
+      "field": "page_end",
+      "before": null,
+      "after": 35
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百三十二条:484",
+      "field": "page_end",
+      "before": null,
+      "after": 35
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百三十三条:485",
+      "field": "page_end",
+      "before": null,
+      "after": 35
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百三十四条:486",
+      "field": "page_end",
+      "before": null,
+      "after": 36
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百三十五条:487",
+      "field": "page_end",
+      "before": null,
+      "after": 36
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百三十六条:488",
+      "field": "page_end",
+      "before": null,
+      "after": 36
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百三十七条:489",
+      "field": "page_end",
+      "before": null,
+      "after": 36
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百三十八条:490",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百三十九条:491",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百四十条:492",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百四十一条:493",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百四十二条:494",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百四十三条:495",
+      "field": "page_end",
+      "before": null,
+      "after": 38
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百四十四条:496",
+      "field": "page_end",
+      "before": null,
+      "after": 38
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百四十五条:497",
+      "field": "page_end",
+      "before": null,
+      "after": 38
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百四十六条:498",
+      "field": "page_end",
+      "before": null,
+      "after": 38
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百四十七条:499",
+      "field": "page_end",
+      "before": null,
+      "after": 38
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百四十八条:500",
+      "field": "page_end",
+      "before": null,
+      "after": 38
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百四十九条:501",
+      "field": "page_end",
+      "before": null,
+      "after": 39
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百五十条:502",
+      "field": "page_end",
+      "before": null,
+      "after": 39
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百五十一条:503",
+      "field": "page_end",
+      "before": null,
+      "after": 39
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百五十二条:504",
+      "field": "page_end",
+      "before": null,
+      "after": 39
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百五十三条:505",
+      "field": "page_end",
+      "before": null,
+      "after": 39
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百五十四条:506",
+      "field": "page_end",
+      "before": null,
+      "after": 41
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百五十五条:507",
+      "field": "page_end",
+      "before": null,
+      "after": 41
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百五十六条:508",
+      "field": "page_end",
+      "before": null,
+      "after": 41
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百五十七条:509",
+      "field": "page_end",
+      "before": null,
+      "after": 41
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百五十八条:510",
+      "field": "page_end",
+      "before": null,
+      "after": 41
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百五十九条:511",
+      "field": "page_end",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百六十条:512",
+      "field": "page_end",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百六十一条:513",
+      "field": "page_end",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百六十二条:514",
+      "field": "page_end",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百六十三条:515",
+      "field": "page_end",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百六十四条:516",
+      "field": "page_end",
+      "before": null,
+      "after": 43
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百六十五条:517",
+      "field": "page_end",
+      "before": null,
+      "after": 43
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百六十六条:518",
+      "field": "page_end",
+      "before": null,
+      "after": 43
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百六十七条:519",
+      "field": "page_end",
+      "before": null,
+      "after": 43
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百六十八条:520",
+      "field": "page_end",
+      "before": null,
+      "after": 44
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百六十九条:521",
+      "field": "page_end",
+      "before": null,
+      "after": 44
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百七十条:522",
+      "field": "page_end",
+      "before": null,
+      "after": 44
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百七十一条:523",
+      "field": "page_end",
+      "before": null,
+      "after": 45
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百七十二条:524",
+      "field": "page_end",
+      "before": null,
+      "after": 45
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百七十三条:525",
+      "field": "page_end",
+      "before": null,
+      "after": 45
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百七十四条:526",
+      "field": "page_end",
+      "before": null,
+      "after": 45
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百七十五条:527",
+      "field": "page_end",
+      "before": null,
+      "after": 46
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百七十六条:528",
+      "field": "page_end",
+      "before": null,
+      "after": 46
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百七十七条:529",
+      "field": "page_end",
+      "before": null,
+      "after": 46
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百七十八条:530",
+      "field": "page_end",
+      "before": null,
+      "after": 46
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百七十九条:531",
+      "field": "page_end",
+      "before": null,
+      "after": 46
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百八十条:532",
+      "field": "page_end",
+      "before": null,
+      "after": 47
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百八十一条:533",
+      "field": "page_end",
+      "before": null,
+      "after": 47
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百八十二条:534",
+      "field": "page_end",
+      "before": null,
+      "after": 47
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百八十三条:535",
+      "field": "page_end",
+      "before": null,
+      "after": 47
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百八十四条:536",
+      "field": "page_end",
+      "before": null,
+      "after": 47
+    },
+    {
+      "sheet": "完整条文",
+      "code": "中华人民共和国保险法:第一百八十五条:537",
+      "field": "page_end",
+      "before": null,
+      "after": 47
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一条:538",
+      "field": "page_end",
+      "before": null,
+      "after": 1
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二条:539",
+      "field": "page_end",
+      "before": null,
+      "after": 1
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三条:540",
+      "field": "page_end",
+      "before": null,
+      "after": 1
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四条:541",
+      "field": "page_end",
+      "before": null,
+      "after": 1
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五条:542",
+      "field": "page_end",
+      "before": null,
+      "after": 1
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第六条:543",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第七条:544",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八条:545",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九条:546",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十条:547",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十一条:548",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十二条:549",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十三条:550",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十四条:551",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十五条:552",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十六条:553",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十七条:554",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十九条:556",
+      "field": "page_no",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十九条:556",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十九条:556",
+      "field": "source_file",
+      "before": "banking_商业银行资本管理办法.docx",
+      "after": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十条:557",
+      "field": "page_no",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十条:557",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十条:557",
+      "field": "source_file",
+      "before": "banking_商业银行资本管理办法.docx",
+      "after": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十一条:558",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十二条:559",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十三条:560",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十五条:562",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十六条:563",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十七条:564",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十八条:565",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十九条:566",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十条:567",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十一条:568",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十二条:569",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十三条:570",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十五条:572",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十六条:573",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十七条:574",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十八条:575",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十九条:576",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十条:577",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十二条:579",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十四条:581",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十五条:582",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十六条:583",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十七条:584",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十八条:585",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十九条:586",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十条:587",
+      "field": "page_end",
+      "before": null,
+      "after": 16
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十一条:588",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十二条:589",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十四条:591",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十五条:592",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十六条:593",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十七条:594",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十八条:595",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十九条:596",
+      "field": "page_end",
+      "before": null,
+      "after": 18
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第六十条:597",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第六十一条:598",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第六十二条:599",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第六十三条:600",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第六十四条:601",
+      "field": "page_end",
+      "before": null,
+      "after": 19
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第六十五条:602",
+      "field": "page_end",
+      "before": null,
+      "after": 20
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第六十六条:603",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第六十七条:604",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第六十八条:605",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第六十九条:606",
+      "field": "page_end",
+      "before": null,
+      "after": 21
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第七十条:607",
+      "field": "page_end",
+      "before": null,
+      "after": 22
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第七十一条:608",
+      "field": "page_end",
+      "before": null,
+      "after": 23
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第七十二条:609",
+      "field": "page_end",
+      "before": null,
+      "after": 23
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第七十三条:610",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第七十四条:611",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第七十五条:612",
+      "field": "page_end",
+      "before": null,
+      "after": 24
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第七十六条:613",
+      "field": "page_end",
+      "before": null,
+      "after": 25
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第七十七条:614",
+      "field": "page_end",
+      "before": null,
+      "after": 25
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第七十八条:615",
+      "field": "page_end",
+      "before": null,
+      "after": 25
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第七十九条:616",
+      "field": "page_end",
+      "before": null,
+      "after": 25
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十条:617",
+      "field": "page_end",
+      "before": null,
+      "after": 26
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十一条:618",
+      "field": "page_end",
+      "before": null,
+      "after": 26
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十三条:620",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十四条:621",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十五条:622",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十六条:623",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十八条:625",
+      "field": "page_end",
+      "before": null,
+      "after": 29
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十九条:626",
+      "field": "page_end",
+      "before": null,
+      "after": 29
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十条:627",
+      "field": "page_end",
+      "before": null,
+      "after": 30
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十一条:628",
+      "field": "page_end",
+      "before": null,
+      "after": 30
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十二条:629",
+      "field": "page_end",
+      "before": null,
+      "after": 32
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十三条:630",
+      "field": "page_end",
+      "before": null,
+      "after": 34
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十五条:632",
+      "field": "page_end",
+      "before": null,
+      "after": 35
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十六条:633",
+      "field": "page_end",
+      "before": null,
+      "after": 35
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十七条:634",
+      "field": "page_end",
+      "before": null,
+      "after": 35
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十八条:635",
+      "field": "page_end",
+      "before": null,
+      "after": 36
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十九条:636",
+      "field": "page_end",
+      "before": null,
+      "after": 36
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百条:637",
+      "field": "page_end",
+      "before": null,
+      "after": 36
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零一条:638",
+      "field": "page_end",
+      "before": null,
+      "after": 36
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零二条:639",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零四条:641",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零五条:642",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零六条:643",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零八条:645",
+      "field": "page_end",
+      "before": null,
+      "after": 38
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零九条:646",
+      "field": "page_end",
+      "before": null,
+      "after": 38
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十一条:648",
+      "field": "page_end",
+      "before": null,
+      "after": 39
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十三条:650",
+      "field": "page_end",
+      "before": null,
+      "after": 40
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十四条:651",
+      "field": "page_end",
+      "before": null,
+      "after": 40
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十六条:653",
+      "field": "page_end",
+      "before": null,
+      "after": 40
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十七条:654",
+      "field": "page_end",
+      "before": null,
+      "after": 40
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十八条:655",
+      "field": "page_end",
+      "before": null,
+      "after": 41
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十九条:656",
+      "field": "page_end",
+      "before": null,
+      "after": 41
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十条:657",
+      "field": "page_end",
+      "before": null,
+      "after": 41
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十二条:659",
+      "field": "page_end",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十四条:661",
+      "field": "page_end",
+      "before": null,
+      "after": 43
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十五条:662",
+      "field": "page_end",
+      "before": null,
+      "after": 43
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十六条:663",
+      "field": "page_end",
+      "before": null,
+      "after": 43
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十七条:664",
+      "field": "page_end",
+      "before": null,
+      "after": 43
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十八条:665",
+      "field": "page_end",
+      "before": null,
+      "after": 43
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十条:667",
+      "field": "page_end",
+      "before": null,
+      "after": 45
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十一条:668",
+      "field": "page_end",
+      "before": null,
+      "after": 45
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十二条:669",
+      "field": "page_end",
+      "before": null,
+      "after": 45
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十三条:670",
+      "field": "page_end",
+      "before": null,
+      "after": 46
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十四条:671",
+      "field": "page_end",
+      "before": null,
+      "after": 46
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十五条:672",
+      "field": "page_end",
+      "before": null,
+      "after": 46
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十六条:673",
+      "field": "page_end",
+      "before": null,
+      "after": 47
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十七条:674",
+      "field": "page_end",
+      "before": null,
+      "after": 47
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十八条:675",
+      "field": "page_end",
+      "before": null,
+      "after": 47
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百四十条:677",
+      "field": "page_end",
+      "before": null,
+      "after": 48
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百四十一条:678",
+      "field": "page_end",
+      "before": null,
+      "after": 49
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百四十二条:679",
+      "field": "page_end",
+      "before": null,
+      "after": 49
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百四十三条:680",
+      "field": "page_end",
+      "before": null,
+      "after": 49
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百四十四条:681",
+      "field": "page_end",
+      "before": null,
+      "after": 49
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百四十五条:682",
+      "field": "page_end",
+      "before": null,
+      "after": 49
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百四十六条:683",
+      "field": "page_end",
+      "before": null,
+      "after": 50
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百四十七条:684",
+      "field": "page_end",
+      "before": null,
+      "after": 50
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百四十八条:685",
+      "field": "page_end",
+      "before": null,
+      "after": 50
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百四十九条:686",
+      "field": "page_end",
+      "before": null,
+      "after": 50
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十条:687",
+      "field": "page_end",
+      "before": null,
+      "after": 51
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十一条:688",
+      "field": "page_end",
+      "before": null,
+      "after": 51
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十二条:689",
+      "field": "page_end",
+      "before": null,
+      "after": 52
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十三条:690",
+      "field": "page_end",
+      "before": null,
+      "after": 52
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十四条:691",
+      "field": "page_end",
+      "before": null,
+      "after": 52
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十六条:693",
+      "field": "page_end",
+      "before": null,
+      "after": 53
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十七条:694",
+      "field": "page_end",
+      "before": null,
+      "after": 53
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十八条:695",
+      "field": "page_end",
+      "before": null,
+      "after": 54
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十九条:696",
+      "field": "page_end",
+      "before": null,
+      "after": 54
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百六十条:697",
+      "field": "page_end",
+      "before": null,
+      "after": 54
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百六十一条:698",
+      "field": "page_end",
+      "before": null,
+      "after": 54
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百六十二条:699",
+      "field": "page_end",
+      "before": null,
+      "after": 55
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百六十三条:700",
+      "field": "page_end",
+      "before": null,
+      "after": 55
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百六十四条:701",
+      "field": "page_end",
+      "before": null,
+      "after": 55
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百六十五条:702",
+      "field": "page_end",
+      "before": null,
+      "after": 56
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百六十六条:703",
+      "field": "page_end",
+      "before": null,
+      "after": 56
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百六十七条:704",
+      "field": "page_end",
+      "before": null,
+      "after": 56
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百六十八条:705",
+      "field": "page_end",
+      "before": null,
+      "after": 57
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百六十九条:706",
+      "field": "page_end",
+      "before": null,
+      "after": 57
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百七十条:707",
+      "field": "page_end",
+      "before": null,
+      "after": 57
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百七十一条:708",
+      "field": "page_end",
+      "before": null,
+      "after": 58
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百七十二条:709",
+      "field": "page_end",
+      "before": null,
+      "after": 58
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百七十三条:710",
+      "field": "page_end",
+      "before": null,
+      "after": 58
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百七十四条:711",
+      "field": "page_end",
+      "before": null,
+      "after": 59
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百七十五条:712",
+      "field": "page_end",
+      "before": null,
+      "after": 59
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百七十六条:713",
+      "field": "page_end",
+      "before": null,
+      "after": 60
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百七十七条:714",
+      "field": "page_end",
+      "before": null,
+      "after": 60
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百七十八条:715",
+      "field": "page_end",
+      "before": null,
+      "after": 61
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百七十九条:716",
+      "field": "page_end",
+      "before": null,
+      "after": 62
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百八十条:717",
+      "field": "page_end",
+      "before": null,
+      "after": 62
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百八十一条:718",
+      "field": "page_end",
+      "before": null,
+      "after": 64
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百八十二条:719",
+      "field": "page_end",
+      "before": null,
+      "after": 65
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百八十三条:720",
+      "field": "page_end",
+      "before": null,
+      "after": 65
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百八十四条:721",
+      "field": "page_end",
+      "before": null,
+      "after": 65
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百八十五条:722",
+      "field": "page_end",
+      "before": null,
+      "after": 65
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百八十六条:723",
+      "field": "page_end",
+      "before": null,
+      "after": 66
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百八十七条:724",
+      "field": "page_end",
+      "before": null,
+      "after": 66
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百八十八条:725",
+      "field": "page_end",
+      "before": null,
+      "after": 66
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百八十九条:726",
+      "field": "page_end",
+      "before": null,
+      "after": 67
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十条:727",
+      "field": "page_end",
+      "before": null,
+      "after": 67
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十一条:728",
+      "field": "page_end",
+      "before": null,
+      "after": 67
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十三条:730",
+      "field": "page_end",
+      "before": null,
+      "after": 68
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十四条:731",
+      "field": "page_end",
+      "before": null,
+      "after": 68
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十五条:732",
+      "field": "page_end",
+      "before": null,
+      "after": 69
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十六条:733",
+      "field": "page_end",
+      "before": null,
+      "after": 69
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十七条:734",
+      "field": "page_end",
+      "before": null,
+      "after": 69
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十八条:735",
+      "field": "page_end",
+      "before": null,
+      "after": 69
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十九条:736",
+      "field": "page_end",
+      "before": null,
+      "after": 69
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二百零一条:738",
+      "field": "page_end",
+      "before": null,
+      "after": 70
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二百零二条:739",
+      "field": "page_end",
+      "before": null,
+      "after": 71
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二百零三条:740",
+      "field": "page_end",
+      "before": null,
+      "after": 71
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二百零四条:741",
+      "field": "page_end",
+      "before": null,
+      "after": 72
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二百零五条:742",
+      "field": "page_end",
+      "before": null,
+      "after": 72
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二百零六条:743",
+      "field": "page_end",
+      "before": null,
+      "after": 73
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第一条:744",
+      "field": "page_end",
+      "before": null,
+      "after": 1
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第二条:745",
+      "field": "page_end",
+      "before": null,
+      "after": 1
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第三条:746",
+      "field": "page_end",
+      "before": null,
+      "after": 1
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第四条:747",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第五条:748",
+      "field": "page_end",
+      "before": null,
+      "after": 2
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第六条:749",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第七条:750",
+      "field": "page_end",
+      "before": null,
+      "after": 3
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第八条:751",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第九条:752",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第十条:753",
+      "field": "page_end",
+      "before": null,
+      "after": 4
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第十一条:754",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第十二条:755",
+      "field": "page_end",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第十三条:756",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第十四条:757",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第十五条:758",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第十六条:759",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第十七条:760",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第十八条:761",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第十九条:762",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第二十条:763",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第二十一条:764",
+      "field": "page_end",
+      "before": null,
+      "after": 8
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第二十二条:765",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第二十三条:766",
+      "field": "page_end",
+      "before": null,
+      "after": 9
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第二十四条:767",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第二十五条:768",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第二十六条:769",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第二十七条:770",
+      "field": "page_end",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第二十八条:771",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第二十九条:772",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第三十条:773",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第三十一条:774",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第三十二条:775",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第三十三条:776",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第三十四条:777",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第三十五条:778",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第三十六条:779",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第三十七条:780",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第三十八条:781",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第三十九条:782",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第四十条:783",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第四十一条:784",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第四十二条:785",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    },
+    {
+      "sheet": "完整条文",
+      "code": "证券期货投资者适当性管理办法:第四十三条:786",
+      "field": "page_end",
+      "before": null,
+      "after": 15
+    }
+  ],
+  "unresolved": [
+    {
+      "sheet": "知识点总表",
+      "code": "KP-INS-0347",
+      "file": "insurance_保险销售行为管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-SEC-0020",
+      "file": "securities_中华人民共和国证券法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-SEC-0032",
+      "file": "securities_中华人民共和国证券法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0174",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0193",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0211",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0229",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0279",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0288",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0311",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0358",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0361",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0362",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0398",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0433",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0440",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0458",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0471",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0487",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0489",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0653",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0654",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0655",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0656",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0657",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0658",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0659",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0660",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0661",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0662",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0663",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0664",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0665",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十八条:29",
+      "file": "insurance_保险销售行为管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十七条:304",
+      "file": "banking_商业银行流动性风险管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十八条:555",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十四条:561",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十四条:571",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十一条:578",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十三条:580",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十三条:590",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十二条:619",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十七条:624",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十四条:631",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零三条:640",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零七条:644",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十条:647",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十二条:649",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十五条:652",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十一条:658",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十三条:660",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十九条:666",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十九条:676",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十五条:692",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十二条:729",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二百条:737",
+      "file": "banking_商业银行资本管理办法.pdf"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第一条:1315",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二条:1316",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第三条:1317",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第四条:1318",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第五条:1319",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第六条:1320",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第七条:1321",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第八条:1322",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第九条:1323",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十条:1324",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十一条:1325",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十二条:1326",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十三条:1327",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十四条:1328",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十五条:1329",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十六条:1330",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十七条:1331",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十八条:1332",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十九条:1333",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十条:1334",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十一条:1335",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十二条:1336",
+      "file": "banking_存款保险条例.docx"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十三条:1337",
+      "file": "banking_存款保险条例.docx"
+    }
+  ],
+  "review_and_publication_status_unchanged": true,
+  "database_writes": false
+}
