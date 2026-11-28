@@ -100,5 +100,30 @@ def test_header_footer_removed_in_document():
 
 
 @pytest.mark.unit
+def test_short_legal_structure_headings_are_preserved():
+    parsed = ParsedDocument(
+        file_name="t.docx",
+        file_ext=".docx",
+        pages=[
+            PageContent(
+                page_no=1,
+                blocks=[
+                    TextBlock(type="text", text="第一章", page_no=1),
+                    TextBlock(type="text", text="第一条", page_no=1),
+                ],
+                char_count=6,
+                used_ocr=False,
+            )
+        ],
+        parse_method="text",
+        meta={},
+    )
+
+    cleaned = Cleaner().clean_parsed(parsed)
+
+    assert [block.text for block in cleaned.pages[0].blocks] == ["第一章", "第一条"]
+
+
+@pytest.mark.unit
 def test_find_repeated_lines_empty():
     assert Cleaner().find_repeated_lines([]) == set()

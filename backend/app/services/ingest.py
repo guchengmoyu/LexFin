@@ -10,7 +10,7 @@ import time
 from typing import Optional
 
 from loguru import logger
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from app.core.config import settings
 from app.core.constants import ErrorCode, TaskStatus
@@ -18,6 +18,7 @@ from app.core.exceptions import BizError
 from app.db.session import session_scope
 from app.models.chunk import DocumentChunk
 from app.models.document import Document
+from app.models.knowledge_point import KnowledgePoint, KnowledgePointSource
 from app.models.task import IngestTask
 from app.rag.chunker import chunker
 from app.rag.cleaner import cleaner
@@ -259,8 +260,35 @@ class IngestService:
                 doc.updated_at = now()
 
     def _purge_chunks(self, db, document_id: int) -> None:
-        db.query(DocumentChunk).filter(DocumentChunk.document_id == document_id).delete()
+        # Reparsed chunks receive new IDs. Never retain source links or a
+        # published/reviewed state that still refers to the previous IDs.
+        source_ids = select(KnowledgePointSource.knowledge_point_id).where(
+            KnowledgePointSource.document_id == document_id
+        )
+        affected = db.scalars(select(KnowledgePoint).where(or_(
+            KnowledgePoint.primary_document_id == document_id,
+            KnowledgePoint.id.in_(source_ids),
+        ))).all()
+        # Fail before SQL changes if vector removal is unavailable.
         indexer.delete_by_document(document_id)
+        for kp in affected:
+            # Secondary-source changes also invalidate review. Their vectors
+            # are keyed to another document and survive delete_by_document.
+            if kp.primary_document_id != document_id:
+                indexer.delete_kp(kp.id)
+        for kp in affected:
+            kp.status = "draft"
+            kp.verify_status = "doubted"
+            kp.verify_comment = "来源文档已重新解析，需重新绑定来源并核对条文"
+            kp.embedding_status = 0
+            if kp.primary_document_id == document_id:
+                kp.primary_chunk_id = None
+                kp.primary_document_id = None
+            kp.updated_at = now()
+        db.query(KnowledgePointSource).filter(
+            KnowledgePointSource.document_id == document_id
+        ).delete(synchronize_session=False)
+        db.query(DocumentChunk).filter(DocumentChunk.document_id == document_id).delete()
 
 
 ingest_service = IngestService()

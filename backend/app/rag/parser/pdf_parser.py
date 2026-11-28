@@ -54,7 +54,7 @@ class PdfParser:
                     needs_ocr_pages.append(page_no)
                     continue
 
-                blocks = self._extract_blocks(page, text)
+                blocks = self._extract_blocks(page, text, str(path))
                 pages.append(
                     PageContent(
                         page_no=page_no,
@@ -90,8 +90,13 @@ class PdfParser:
             parse_method = "text"
 
         full_text = "\n".join(b.text for p in pages for b in p.blocks)
-        meta = extract_meta(full_text)
-        meta.setdefault("title", path.stem)
+        # OCR text is evidence for search, but noisy cover-page characters must
+        # not silently become authoritative document metadata.
+        if needs_ocr_pages:
+            meta = self._metadata_for_parse(full_text, path.name, contains_ocr=True)
+            warnings.append("PDF 含 OCR 页面；标题、文号、发布机构和日期须对照官方原文确认")
+        else:
+            meta = self._metadata_for_parse(full_text, path.name, contains_ocr=False)
         return ParsedDocument(
             file_name=path.name,
             file_ext=path.suffix.lower(),
@@ -102,11 +107,25 @@ class PdfParser:
         )
 
     # --------------------------------------------------------------- 文本块
-    def _extract_blocks(self, page, text: str) -> List[TextBlock]:
+    @staticmethod
+    def _metadata_for_parse(text: str, file_name: str, contains_ocr: bool) -> dict:
+        if contains_ocr:
+            return {
+                "title": Path(file_name).stem,
+                "doc_no": None,
+                "issuing_authority": None,
+                "publish_date": None,
+                "effective_date": None,
+            }
+        meta = extract_meta(text)
+        meta.setdefault("title", Path(file_name).stem)
+        return meta
+
+    def _extract_blocks(self, page, text: str, file_path: str) -> List[TextBlock]:
         blocks: List[TextBlock] = []
         # 表格探测（PyMuPDF ≥ 1.23）
         table_texts = [
-            table_text for table_text in self._extract_tables(page)
+            table_text for table_text in self._extract_tables(page, file_path)
             if not self._is_duplicate_page_table(table_text, text)
         ]
         for t in table_texts:
@@ -130,7 +149,7 @@ class PdfParser:
             return False
         return SequenceMatcher(None, page, table, autojunk=False).ratio() >= 0.85
 
-    def _extract_tables(self, page) -> List[str]:
+    def _extract_tables(self, page, file_path: str) -> List[str]:
         """表格 → Markdown（保留表头，docs/04 §3.3）。识别失败时返回空，不阻断。"""
         out: List[str] = []
         try:
@@ -139,15 +158,42 @@ class PdfParser:
                 rows = tbl.extract()
                 if not rows:
                     continue
-                header = rows[0]
-                lines = ["【表】", "| " + " | ".join(str(c or "") for c in header) + " |"]
-                lines.append("|" + "---|" * len(header))
-                for row in rows[1:]:
-                    lines.append("| " + " | ".join(str(c or "") for c in row) + " |")
-                out.append("\n".join(lines))
+                table_text = self._table_to_markdown(rows)
+                if table_text.strip("【表】\n| -"):
+                    out.append(table_text)
         except Exception as exc:
-            logger.debug("find_tables 失败，跳过表格抽取: {}", exc)
+            logger.debug("find_tables 失败，尝试 pdfplumber 兜底: {}", exc)
+
+        if out:
+            return out
+
+        # PyMuPDF may be unavailable on older/malformed table layouts. Use
+        # pdfplumber only as the documented fallback, keeping PyMuPDF primary.
+        try:
+            import pdfplumber
+
+            with pdfplumber.open(file_path) as pdf:
+                fallback_page = pdf.pages[page.number]
+                for rows in fallback_page.extract_tables() or []:
+                    if rows:
+                        table_text = self._table_to_markdown(rows)
+                        if table_text.strip("【表】\n| -"):
+                            out.append(table_text)
+        except Exception as exc:
+            logger.debug("pdfplumber 表格兜底失败: {}", exc)
         return out
+
+    @staticmethod
+    def _table_to_markdown(rows: list) -> str:
+        rows = [row for row in rows if row and any(str(cell or "").strip() for cell in row)]
+        if not rows:
+            return ""
+        header = rows[0]
+        lines = ["【表】", "| " + " | ".join(str(c or "") for c in header) + " |"]
+        lines.append("|" + "---|" * len(header))
+        for row in rows[1:]:
+            lines.append("| " + " | ".join(str(c or "") for c in row) + " |")
+        return "\n".join(lines)
 
     # ------------------------------------------------------------------- OCR
     def _ocr_pages(self, path: str, page_nos: List[int], warnings: List[str]) -> List[PageContent]:
@@ -165,13 +211,27 @@ class PdfParser:
             for fut in as_completed(futures):
                 pno = futures[fut]
                 try:
-                    out.append(fut.result())
+                    page, avg_conf, has_ruled_table = fut.result()
+                    out.append(page)
+                    if page.char_count == 0:
+                        warnings.append(f"第 {pno} 页 OCR 未提取到文本，请检查原图")
+                    else:
+                        page_text = "\n".join(block.text for block in page.blocks)
+                        if has_ruled_table:
+                            warnings.append(f"第 {pno} 页疑似包含表格；当前 OCR 未确认行列结构，请人工检查")
+                        quality_warning = ocr_engine.quality_check(
+                            page_text, avg_conf
+                        )
+                        if quality_warning:
+                            warnings.append(f"第 {pno} 页：{quality_warning}")
                 except Exception as exc:
                     logger.warning("第 {} 页 OCR 失败: {}", pno, exc)
                     warnings.append(f"第 {pno} 页 OCR 失败，已跳过")
         return out
 
-    def _ocr_single_page(self, doc, page_no: int, cache_dir: "Path") -> PageContent:
+    def _ocr_single_page(
+        self, doc, page_no: int, cache_dir: "Path"
+    ) -> tuple[PageContent, float, bool]:
         import io
 
         from PIL import Image
@@ -182,12 +242,52 @@ class PdfParser:
         cache = cache_dir / f"p{page_no}.json"
         paragraphs, avg_conf = ocr_engine.ocr_image(image, cache_path=cache)
         text = "\n".join(paragraphs)
-        return PageContent(
+        has_ruled_table = self._has_ruled_table(image)
+        result = PageContent(
             page_no=page_no,
             blocks=[TextBlock(type="text", text=text, page_no=page_no)],
             char_count=len("".join(text.split())),
             used_ocr=True,
         )
+        return result, avg_conf, has_ruled_table
+
+    @staticmethod
+    def _has_ruled_table(image) -> bool:
+        """Detect dense ruled grids in scanned pages, including sideways tables."""
+        try:
+            import cv2
+            import numpy as np
+
+            gray = np.asarray(image.convert("L"))
+            height, width = gray.shape
+            if max(height, width) > 1400:
+                scale = 1400 / max(height, width)
+                gray = cv2.resize(
+                    gray, (int(width * scale), int(height * scale)),
+                    interpolation=cv2.INTER_AREA,
+                )
+
+            for turns in range(4):
+                page = np.rot90(gray, turns).copy()
+                h, w = page.shape
+                binary = cv2.threshold(
+                    page, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU
+                )[1]
+                vertical = cv2.morphologyEx(
+                    binary, cv2.MORPH_OPEN,
+                    cv2.getStructuringElement(cv2.MORPH_RECT, (1, max(12, h // 5))),
+                )
+                horizontal = cv2.morphologyEx(
+                    binary, cv2.MORPH_OPEN,
+                    cv2.getStructuringElement(cv2.MORPH_RECT, (max(12, w // 5), 1)),
+                )
+                vertical_lines = int(np.count_nonzero(vertical.sum(axis=0) / 255 > h * 0.25))
+                horizontal_lines = int(np.count_nonzero(horizontal.sum(axis=1) / 255 > w * 0.25))
+                if vertical_lines >= 5 and horizontal_lines >= 5:
+                    return True
+        except Exception as exc:  # Detection is advisory; OCR must still complete.
+            logger.debug("扫描表格线检测失败: {}", exc)
+        return False
 
 
 pdf_parser = PdfParser()
