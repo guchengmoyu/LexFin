@@ -175,3 +175,28 @@ def build_refusal_answer(
         suggested_query=suggested_query or question.strip(),
         top_keywords="、".join(top_keywords) or "相关制度名称、条号或专业术语",
     )
+
+
+def build_no_coverage_note(
+    missing_terms: Sequence[str] = (),
+    containment: float = 0.0,
+) -> str:
+    """「知识库未覆盖该主题」的补充说明（docs/05 §5.4）。
+
+    追加在模型已经流出的拒答文本之后——流式文本无法撤回，只能补充说明。
+    措辞避免绝对断言（「可能尚未收录」）：覆盖判定是字符级启发式，可能把
+    口语化提问误判为未覆盖，用「可能」+「建议换用原文表述」留出纠错空间。
+    """
+    terms = "、".join(f"「{t}」" for t in list(missing_terms)[:3])
+    core = (
+        f"检索到的制度文件里没有出现{terms}相关的条文"
+        if terms
+        else "检索到的制度文件与该问题的主题不相关"
+    )
+    return (
+        f"\n\n【知识库未覆盖】{core}"
+        f"（问题与证据的字面重合度 {containment:.0%}），该主题可能尚未收录，"
+        "因此不再列出相关度不足的参考条文。如确需结论，建议换用制度原文的表述，"
+        "或补充业务主体与环节后重试。"
+    )
+

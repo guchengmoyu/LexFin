@@ -106,6 +106,10 @@ def rrf_fuse_multi(
     tw = timeliness_weights or settings.timeliness_weights
     article_nos: Set[str] = set(query_article_nos or [])
     doc_nos: Set[str] = set(query_doc_nos or [])
+    # 本次实际投入的通道权重和：单查询 = w_vector + w_keyword = 1.0，
+    # 4 路检索式扩展 = Σ变体权重 × (w_vector + w_keyword) ≈ 2.95。
+    # score 会按它线性放大，归一化回「每路平均」量纲后才能横向比较（scorer 的 rrf_ref）。
+    weight_sum = sum(float(w) for _, w in channels) or 1.0
 
     fused: Dict[str, RetrievedItem] = {}
     scores: Dict[str, float] = {}
@@ -147,6 +151,7 @@ def rrf_fuse_multi(
         if item.source_type == "knowledge_point":
             final *= KP_BOOST
         item.score = final
+        item.score_norm = final / weight_sum
         result.append(item)
 
     # 排序：分数降序；同分时按 source_type 与 source_id 稳定排序
@@ -283,14 +288,15 @@ class HybridRetriever:
         keyword_items: List[RetrievedItem] = []
 
         if mode == "hybrid":
-            # 两条通道互不依赖，并行跑（原先串行，单查询多等 80~150ms）
-            vec_items, kw_items = await asyncio.gather(
-                asyncio.to_thread(
-                    search_vector, query, kb_ids, categories, timeliness, source_types
-                ),
-                asyncio.to_thread(_keyword_channel, db, query_info, kb_ids),
+            # 串行而不是并行：向量通道的瓶颈是 bge 编码（吃满 CPU，实测单查询 ~500ms），
+            # 与 BM25 并行时两者抢核，hybrid 单查询实测 962ms，而串行 625+108≈760ms。
+            # （reports/首token问题诊断与方案清单 · C）
+            vector_items = await asyncio.to_thread(
+                search_vector, query, kb_ids, categories, timeliness, source_types
             )
-            vector_items, keyword_items = vec_items, kw_items
+            keyword_items = await asyncio.to_thread(
+                _keyword_channel, db, query_info, kb_ids
+            )
         elif mode == "vector":
             vector_items = await asyncio.to_thread(
                 search_vector, query, kb_ids, categories, timeliness, source_types
@@ -331,10 +337,12 @@ class HybridRetriever:
             fused = vector_items
             for rank, it in enumerate(fused, 1):
                 it.score = 1.0 / (settings.rrf_k + rank)
+                it.score_norm = it.score  # 单通道，权重和视为 1.0
         else:  # keyword
             fused = keyword_items
             for rank, it in enumerate(fused, 1):
                 it.score = 1.0 / (settings.rrf_k + rank)
+                it.score_norm = it.score  # 单通道，权重和视为 1.0
 
         fused = [i for i in fused if i.source_type in source_types]
         deduped = dedup_items(fused, self._kp_primary_chunks(db, fused))

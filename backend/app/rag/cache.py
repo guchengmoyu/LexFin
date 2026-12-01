@@ -158,6 +158,36 @@ def make_key(
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+def make_scope(
+    *,
+    kb_ids: Optional[List[int]],
+    mode: Optional[str],
+    categories: Optional[List[str]],
+    timeliness: Optional[str],
+    top_k: int,
+    fingerprint: str,
+    prompt_version: str,
+    model: str,
+) -> str:
+    """语义缓存的 scope：与 ``make_key`` 同源，但不含问题本身。
+
+    语义相似只在同 scope 内生效——换库、换检索模式/参数、换 Prompt 版本、换模型、
+    或知识库重新入库（指纹变）都会落到新 scope，避免把 A 场景的答案套到 B 场景。
+    """
+    material = {
+        "kb": sorted(int(x) for x in (kb_ids or [])),
+        "mode": mode or "hybrid",
+        "cat": sorted(str(x) for x in (categories or [])),
+        "tl": timeliness or "",
+        "top_k": int(top_k),
+        "idx": fingerprint,
+        "prompt": prompt_version,
+        "model": model,
+    }
+    raw = json.dumps(material, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(("scope:" + raw).encode("utf-8")).hexdigest()
+
+
 # --------------------------------------------------------------------------- #
 #  答案缓存
 # --------------------------------------------------------------------------- #

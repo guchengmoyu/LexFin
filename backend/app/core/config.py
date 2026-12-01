@@ -77,6 +77,12 @@ class Settings(BaseSettings):
     llm_fallback_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     llm_fallback_api_key: str = "sk-CHANGE_ME"
     llm_fallback_model: str = "qwen-plus"
+    # 对冲首字（B2）：主渠道 N 毫秒内没有首 token，就并行补发备用渠道，取先到者。
+    # 实测首字 p50 567ms / p90 644ms，但高峰期尾部能到 2.4~2.9s（供货侧排队，
+    # 与 prompt 长度无关：30 字 vs 4000 字实测 540/549ms）。对冲把尾部压到
+    # 「延迟 + 备用首字」≈1.5s，代价只有尾部请求多付一份 token。
+    llm_hedge_enabled: bool = False
+    llm_hedge_delay_ms: int = 900
 
     # P0 一致性：制度问答要「同问同答」，生成温度固定 0（原 0.1 会让措辞、
     # 引用密度、可信度在证据相同的情况下漂移）。改写/扩展本来就传 0.0。
@@ -106,6 +112,12 @@ class Settings(BaseSettings):
     # 会互相抢核。这台机器实测单条 702ms/4 条并行 2818ms（16 线程）→ 405/1286ms（4 线程）。
     # 0 表示不干预 torch 默认值。
     embedding_num_threads: int = 4
+    # 动态 int8 量化（首 token 优化 B1）：bge-large-zh 在 4 线程 CPU 上编码
+    # 21 token 约 965ms，已在算力上限（调线程 4→8 无收益、16 更慢 2511ms）。
+    # 实测 quantize_dynamic 后单条约 186ms（5.2x），与 fp32 向量余弦 0.96~0.97，
+    # 真实语料 top-5 重合见 docs/05 §10.1 的 A/B 记录。
+    # 注意：切换后必须重跑 scripts/reindex_all.py，查询与文档向量必须同一空间。
+    embedding_quantize: bool = False
     # 查询侧指令前缀（docs/05 §2.4）：bge 官方建议给「短查询」加指令前缀，
     # 只在 encode_query 侧拼接，文档/知识点入库向量不受影响。
     # 60 条口语化评测集实测：hit@1 0.633 → 0.717（docs/05 §2.5）。
@@ -133,6 +145,18 @@ class Settings(BaseSettings):
     rrf_ref: float = 0.03
     retrieval_min_score: float = 0.30
     qa_min_vector_similarity: float = Field(0.0, ge=0.0, le=1.0)
+
+    # -------------------------------------------------- 6.1 拒答后的「无覆盖」识别（docs/05 §5.1）
+    # 模型已明确拒答时，判断「库里根本没有这个主题」还是「有相关条文但没答上」。
+    # 判据不依赖分词（jieba 切不出「非银行支付机构」这类长实体），改用
+    # 问题内容 4-gram 在证据文本中的命中率（containment）。
+    coverage_check_enabled: bool = True
+    coverage_gram: int = 4
+    # 命中率低于该阈值判无覆盖；实测无关证据（《商业银行资本管理办法》 vs 支付机构问题）≈ 0，
+    # 相关证据通常会共享「客户尽职调查」这类成串短语，命中率 ≥ 0.3。
+    coverage_min_containment: float = 0.20
+    # 问题内容不足该字数时不下判断（如「LCR是什么」），按有覆盖处理，宁可少判不误判。
+    coverage_min_question_chars: int = 8
 
     timeliness_weight_effective: float = 1.00
     timeliness_weight_amended: float = 0.90
@@ -174,17 +198,47 @@ class Settings(BaseSettings):
     # P0 一致性：扩展式持久化缓存（SQLite，重启不丢）。同一问题的证据集因此稳定；
     # 原实现只有进程内 OrderedDict，重启/淘汰后会重新生成，导致引用条文漂移。
     query_expansion_cache_ttl_hours: int = 720
-    # 首 token 优化 ②（竞速）：只等扩展式 race_ms 毫秒，超时就用原问题单路检索先出答案，
-    # 扩展继续在后台跑并写入上面的持久化缓存，下一次同问即可命中。代价是首答证据可能少 1~3 条。
+    # 首 token 优化 ②（竞速）+ ④（预编码重叠）：只等扩展式 race_ms 毫秒，超时就用原问题
+    # 单路检索先出答案，扩展继续在后台跑并写入上面的持久化缓存，下一次同问即可命中。
+    # 等待期间并行编码原问题（embedder LRU 缓存），两者重叠，故 race_ms 不必留大。
     # race_enabled=false 时退回「等扩展完再检索」的旧行为。
     query_expansion_race_enabled: bool = True
-    query_expansion_race_ms: int = 350
+    query_expansion_race_ms: int = 200
 
     # P0 一致性：答案级缓存（SQLite）。同键（问题+库+参数+Prompt 版本+模型+索引指纹）
     # 直接回放答案与引用，不再调用 LLM/检索，重复提问首字≈0；只缓存自包含问题。
     answer_cache_enabled: bool = True
     answer_cache_ttl_hours: int = 720
     answer_cache_max_entries: int = 500
+    # 相似问题语义缓存（2026-12）：精确键命中不了的「同义改写」问题，用问题向量做相似度
+    # 匹配，命中后同样回放答案（不再检索/生成）。
+    # backend 可选：sqlite（默认，零依赖）/ faiss / milvus / gptcache / redis / langchain，
+    # 每个后端是一个独立实现，便于控制变量法对比；未安装或连不上时自动降级到 sqlite。
+    # threshold 是余弦相似度下限（bge-large-zh 归一化向量）。实测（120 条评测集，
+    # reports/threshold_calibration.json）：不同答案问题的最近邻相似度 P95≈0.79、P99≈0.90；
+    # 人工构造的同义改写对落在 0.65~0.93。0.80 是「召回/误命中」的折中点：
+    #   - 调低（0.75）召回更高，但约 16% 的问题存在 ≥0.75 的异答案近邻；
+    #   - 调高（0.85）几乎零误命中，但同义改写大多打不中（只适合做精确回放的近似层）。
+    answer_cache_semantic_enabled: bool = True
+    answer_cache_semantic_backend: str = "sqlite"
+    answer_cache_semantic_threshold: float = 0.80
+    answer_cache_semantic_top_k: int = 1
+    answer_cache_semantic_max_entries: int = 2000
+    # 数字护栏：两个问题都带数字且数字集合不同 → 不视为同一问题（「100%」vs「80%」）。
+    # 对金融条文问答很关键，默认开启。
+    answer_cache_semantic_number_guard: bool = True
+    # LLM 复核（GPTCache 的「相似度 + 判定」两步法），默认开启：
+    #   第一档 相似度 ≥ threshold（0.80）→ 直接回放，不调用 LLM（快通道）；
+    #   第二档 相似度落在 verify_threshold(0.72)~threshold 之间 → 粗筛出候选后让 LLM
+    #          判定「是否在问同一件事」，通过才回放（慢通道，多一次 ~0.3~0.8s 轻量调用）。
+    # 这样把 0.75 附近的「同义但不够像」也接住，同时不让它直接命中。只想测纯阈值方案时
+    # 把它关掉即可。
+    answer_cache_semantic_verify: bool = True
+    answer_cache_semantic_verify_threshold: float = 0.72
+    # 拒答类答案默认不进语义缓存：一条「答不了」的模板被相似问题复用，体验风险高。
+    answer_cache_semantic_cache_refusals: bool = False
+    # redis / langchain 两个后端共用的 Redis 连接串（需 Redis Stack：带 RediSearch 模块）
+    answer_cache_redis_url: str = "redis://127.0.0.1:6379"
 
     # 关键词通道的「口语 → 术语」归一（docs/05 §2.4，开关见 app/rag/synonyms.py）
     synonym_enabled: bool = True

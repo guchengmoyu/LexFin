@@ -91,6 +91,14 @@ def health(db: Session = Depends(get_db)):
         "dim": settings.embedding_dim,
     }
 
+    # 相似问题语义缓存：控制变量实验时要看清「当前跑的是哪个后端、阈值多少、命中率多少」
+    try:
+        from app.rag import semantic_cache
+
+        dependencies["semantic_cache"] = {"status": "ok", **semantic_cache.stats()}
+    except Exception as exc:
+        dependencies["semantic_cache"] = {"status": "error", "message": str(exc)[:200]}
+
     return success(
         {
             "status": status,

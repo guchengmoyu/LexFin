@@ -73,7 +73,11 @@ class RetrievedItem:
     issuing_authority: Optional[str] = None
     chapter_no: Optional[str] = None
     publish_year: int = 0
-    score: float = 0.0  # RRF 融合分
+    score: float = 0.0  # RRF 融合分（随检索路数放大，仅用于排序）
+    #: 按本次「通道权重和」归一化后的融合分：与检索路数无关，可信度评分（s1/s3）用它。
+    #: 检索式扩展命中后路数从 1 路涨到 4 路，score 会线性放大 ~3 倍；
+    #: 直接拿 score 归一化会让可信度随缓存冷热漂移（实测 52 → 80）。
+    score_norm: float = 0.0
     vector_rank: Optional[int] = None
     keyword_rank: Optional[int] = None
     vector_similarity: Optional[float] = None  # Raw metric score, distinct from RRF rank score.

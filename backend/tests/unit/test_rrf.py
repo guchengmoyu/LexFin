@@ -15,7 +15,9 @@ from app.rag.retriever.hybrid_retriever import (
     SIMILARITY_THRESHOLD,
     dedup_items,
     rrf_fuse,
+    rrf_fuse_multi,
 )
+from app.rag.scorer import score
 
 # 显式权重（docs/05 §3.3）：与 settings 默认值一致，测试中显式传入保证确定性
 K = 60
@@ -154,6 +156,38 @@ def test_rrf_fuse_multi_sums_weighted_channels(make_item):
     assert by_id[1] == pytest.approx(0.6 / (K + 1))
     assert by_id[2] == pytest.approx(0.4 / (K + 1) + 0.3 / (K + 1))
     assert [i.source_id for i in fused] == [2, 1]
+
+
+@pytest.mark.unit
+def test_score_norm_is_route_count_invariant(make_item, make_citation):
+    """回归：可信度不得随「这次跑了几路检索」（扩展缓存冷热）漂移。
+
+    复现路径：冷启动时检索式扩展没等到（350ms 竞速超时）→ 只走原问题 1 路；
+    扩展式进 L2 缓存后同一问题变 4 路，RRF 分被通道权重和线性放大 ~2.95 倍，
+    归一化前 s1/s3 直接顶到 1.0，可信度从 52 分跳到 80 分（「可信度高」）。
+    """
+    answer = "该指标不得低于100%[1]。资本充足率不得低于11.5%[2]。"
+    variant_weights = [1.0, 0.8, 0.65, 0.5]
+
+    def fused_for(n_routes: int):
+        channels = []
+        for weight in variant_weights[:n_routes]:
+            # 每一路都把同一批证据按同样名次召回（冷热两条路径证据相同的最坏情况）
+            for w in (W_VECTOR, W_KEYWORD):
+                items = [make_item(source_id=i, timeliness="effective") for i in range(1, 6)]
+                channels.append((items, weight * w))
+        return rrf_fuse_multi(channels, rrf_k=K, timeliness_weights=TW)
+
+    def confidence(items) -> float:
+        cits = [make_citation(cite_index=i) for i in range(1, len(items) + 1)]
+        return score(answer, cits, [i.score_norm for i in items], cits)
+
+    cold, warm = fused_for(1), fused_for(4)
+
+    assert warm[0].score > cold[0].score * 2.5, "原始分确实被路数放大（这就是漂移的来源）"
+    assert warm[0].score_norm == pytest.approx(cold[0].score_norm), "归一化后必须与路数无关"
+    assert confidence(warm) == pytest.approx(confidence(cold)), "冷热两次的可信度必须一致"
+    assert confidence(warm) < 0.80, "缓存变热不构成「可信度高」"
 
 
 @pytest.mark.unit

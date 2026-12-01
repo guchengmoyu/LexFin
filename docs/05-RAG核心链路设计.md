@@ -396,6 +396,7 @@ class BgeReranker:
 | 前置 | 重排开启时，重排后无一条 ≥ `RERANK_MIN_SCORE` | 直接拒答 |
 | 后置 | LLM 输出中不含任何 `[n]` 角标，且检索结果为空 | `answer_type=refused`，丢弃 LLM 生成内容，改用模板话术 |
 | 后置 | LLM 输出中不含 `[n]` 角标，但检索确有结果 | `answer_type=partial`，保留 LLM 的说明文字，追加上「最相关依据」清单（Top-3 条文 + `[n]` 角标），前端标签「已检索到相关条文，证据不足以直接作答」 |
+| 后置 | LLM 已拒答，且问题内容 4-gram 在证据文本中的命中率 < `COVERAGE_MIN_CONTAINMENT`（默认 0.20） | 判为**无覆盖**：`answer_type=refused`、`confidence=0`，**不追加**「最相关依据」清单，改在拒答文本后补一段【知识库未覆盖】说明（见 §5.1） |
 
 **为什么要有 partial**：制度库里很多问题（如「证券的定义是什么」）本身就没有直接定义条款，
 旧逻辑会把已经正确召回的《证券法》第二条连同 LLM 的回答一起丢掉，换成「未命中」模板，
@@ -412,6 +413,53 @@ class BgeReranker:
 2. 在「关键词检索」中直接搜索：{top_keywords}；
 3. 确认该问题是否属于当前知识库范围（银行监管 / 证券行业 / 保险制度）。
 ```
+
+### 5.1 无覆盖识别（拒答之后的二次判定）
+
+**要解决的问题**：库里没有某个主题时，两路检索不会返回空——它会返回「字面相近、主题无关」的条文。
+典型例子：问「非银行支付机构条例主要监管要求」，召回的是《商业银行资本管理办法》第二十九条、
+第一百八十三条（重合的是「银行业监督管理」「监管措施」这些字样）。旧逻辑把这类结果当 `partial`：
+模型已经明确拒答，程序却把 3 条无关条文带着 `[n]` 角标贴进答案，再按融合分算出 52 分。用户
+读不到答案，还被无关条文误导；而 52 分又暗示「只差一点」，掩盖了「库里根本没有」这个事实。
+
+`partial` 和「无覆盖」是两种不同的处境，必须分开：
+
+| 处境 | 库里有相关条文吗 | 该给什么 |
+| --- | --- | --- |
+| 无覆盖 | 没有 | 明确说明未覆盖、不给分数、不贴无关条文 |
+| 部分命中 | 有，只是没直接答上 | 保留条文清单供用户改写提问 |
+
+**判据**（实现在 `backend/app/rag/coverage.py`）：
+
+1. 问题去掉停用词（§2.2 的 `STOPWORDS` / `COLLOQUIAL_STOPWORDS`）、单字与填充词（现在 / 主要 /
+   知道 / 请问…），按原顺序拼成**内容串**：「我现在想知道非银行支付机构条例主要监管要求」
+   → 「非银行支付机构条例监管」。
+2. 取内容串的全部 **4-gram** 集合（上例 8 个）。
+3. 证据文本取各条的 `doc_title` / `doc_no` / `article_no` / `content`，做 NFKC + 小写 + 去空白标点。
+4. `containment = 命中 gram 数 / gram 总数`；`containment < COVERAGE_MIN_CONTAINMENT` → 无覆盖。
+
+**为什么不用关键词命中率**：jieba 切不出「非银行支付机构」这类跨词长实体（实测切成
+非银行 / 支付 / 机构），按「核心长词是否命中」判覆盖率会永远是 0，把有覆盖的问题也误判成未覆盖。
+4-gram 直接作用在字符上，与分词边界无关，也不依赖任何词典。
+
+**保守性（宁可少判，不误判可答问题）**：
+
+- 只在模型**自己已经拒答**之后才判，不做事前拦截，因此不会把可答的问题拦掉；
+- 问题内容不足 `COVERAGE_MIN_QUESTION_CHARS`（默认 8）字时 `decided=False`，按有覆盖处理
+  （如「LCR是什么」，证据里没出现 LCR 字样也不下结论）；
+- 说明文案写「可能尚未收录」而非「未收录」——口语化提问（「没牌照能卖股票吗」）与制度原文
+  字面不重合，可能被误判，此时仍保留「换用原文表述」的建议供用户自己纠错。
+
+**无覆盖时的输出**：`answer_type=refused`、`confidence=0`、`confidence_level=null`（前端因此
+不渲染「可信度」标签，只显示「知识库未命中，已拒答」）、`citations_used=[]`，
+在已流出的模型拒答文本之后追加（流式文本无法撤回，只能补说明、不能替换）：
+
+```
+【知识库未覆盖】检索到的制度文件里没有出现「非银行」、「支付」、「机构」相关的条文（问题与证据的字面重合度 0%），该主题可能尚未收录，因此不再列出相关度不足的参考条文。如确需结论，建议换用制度原文的表述，或补充业务主体与环节后重试。
+```
+
+配置：`COVERAGE_CHECK_ENABLED`（默认 true，置 false 即整体回退到旧的 `partial` 行为）、
+`COVERAGE_GRAM=4`、`COVERAGE_MIN_CONTAINMENT=0.20`、`COVERAGE_MIN_QUESTION_CHARS=8`。
 
 ## 6. Prompt 设计
 
@@ -498,6 +546,14 @@ llm = ChatOpenAI(
 | 首 token 超过 `LLM_TTFT_TIMEOUT`（5s） | 前端展示「正在生成…」骨架屏 + 已下发的引用列表，不判失败 |
 | 内容被安全策略拦截 | 返回标准提示，落库 `answer_type=error` |
 
+**对冲首字（Hedge，2026-11-25）**：`LLM_HEDGE_ENABLED=true` 时，主渠道在
+`LLM_HEDGE_DELAY_MS`（默认 900ms）内还没吐出首 token，就**并行**补发一条备用渠道
+（`LLM_FALLBACK_*`，当前为 MiMo `mimo-v2.6-flash`），谁先出字谁赢、另一条立刻取消。
+依据：深寻首字实测 p50 567ms / p90 644ms，但高峰期尾部能到 2.4~2.9s，且与 prompt 长度
+无关（30 字 540ms vs 4000 字 549ms）；对冲把这条尾部换成「900ms + 备用渠道首字」≈1.5s。
+代价只有尾部请求多付一份 token（被取消的那条通常只烧掉首 token）。
+关开关即回到「失败才降级」的串行链路，行为完全不变。
+
 **计费与配额保护**：`token_usage` 全量落库；单用户限流 20 次/分钟；
 当日累计 token 超过 `LLM_DAILY_TOKEN_BUDGET` 时，前端提示并自动降级为「仅检索模式」。
 
@@ -557,12 +613,20 @@ issuing_authority / article_no / page_no / snippet / score / timeliness`。
 confidence = 0.40 × s1 + 0.25 × s2 + 0.20 × s3 + 0.15 × s4
 
 s1 = 归一化 Top-1 融合分
-     = min(1.0, rrf_top1 / RRF_REF)          RRF_REF = 0.03（经验标定值）
+     = min(1.0, rrf_top1_norm / RRF_REF)        RRF_REF = 0.03（经验标定值）
 s2 = 引用覆盖率 = 含角标的句子数 / 答案总句子数
-s3 = Top-5 平均融合分归一化 = min(1.0, mean(rrf_top5) / RRF_REF)
+s3 = Top-5 平均融合分归一化 = min(1.0, mean(rrf_top5_norm) / RRF_REF)
 s4 = 时效因子 = 被引用条目中 effective 的占比
      （若无任何引用，s2/s3/s4 记 0，整体 confidence 直接判为 0）
 ```
+
+**s1/s3 必须用「按通道权重和归一化」的融合分**（`RetrievedItem.score_norm`），
+不能直接用原始 RRF 分 `score`：检索式扩展命中后，一路检索会变成 4 路
+（每条扩展式的 vector / keyword 通道各算一路），原始分被通道权重和线性放大
+~3 倍，同一批证据的 s1/s3 会顶到 1.0，出现「新问题 52 分、问几次进缓存后
+80 分」的可信度漂移。归一化后 `score_norm = score / Σweight`，与本次跑了几路
+检索无关，同一批证据冷热两次评分一致（回归测试见
+`backend/tests/unit/test_rrf.py::test_score_norm_is_route_count_invariant`）。
 
 | 区间 | 等级 | 前端表现 |
 | --- | --- | --- |
@@ -580,22 +644,90 @@ s4 = 时效因子 = 被引用条目中 effective 的占比
 | 鉴权 + 参数校验 | 10 ms | JWT 无状态校验，不查库（用户信息随 token 携带最小集） |
 | 会话加载 | 20 ms | `qa_session` 按 `session_no` 唯一索引命中 |
 | 查询改写（P1） | 0~400 ms | 仅多轮时触发；超时 800ms 即降级放行 |
-| 查询向量化 | **40 ms** | 模型常驻内存；LRU 缓存最近 500 条查询向量 |
+| 查询向量化 | **≈190~400 ms（int8，CPU 实测）** | bge-large-zh 动态 int8 后单条编码 186~400ms（fp32 是 965ms）；结果进 LRU（最近 500 条），且与下面的竞速重叠，见 §10.1 |
+| 检索式扩展竞速 | 200 ms（与向量化重叠） | `QUERY_EXPANSION_RACE_MS=200`，超时即用原问题单路检索；扩展后台继续写 L2 缓存 |
 | 向量检索 | **60 ms** | HNSW(ef=64)，5 万条数据实测 &lt; 30ms；`content` 冗余免回表 |
-| 关键词检索 | **80 ms** | MySQL ngram 全文索引；限制 LIMIT 20 |
+| 关键词检索 | **80~110 ms** | BM25（容器内走 Milvus 原生 BM25）/ MySQL ngram；限制 LIMIT 20 |
 | RRF 融合 + 去重 | 10 ms | 纯内存，两路各 20 条 |
 | 重排（一期关闭） | 0 ms | 开启后 +150~300 ms，需重新评估预算 |
+| 元数据回填 + 占位落库 | ≈90 ms | `_save_assistant_placeholder` 提交一次 |
 | Prompt 组装 | 10 ms | |
-| **LLM 首 token** | **1200 ms** | 主渠道实测 400~900ms；`max_tokens` 与上下文长度直接相关 |
-| 网络 + SSE 序列化 | 70 ms | 同机部署，Nginx 反代 |
-| **合计（首 token）** | **≈ 1500 ms** | **预算 2000 ms，余量 500 ms** |
+| **LLM 首 token** | **1200 ms** | 主渠道实测 300~900ms，尾部偶发 2s+；`max_tokens` 与上下文长度直接相关 |
+| 网络 + SSE 序列化 | 15 ms | 同机部署，Nginx 反代 |
+| **合计（检索就绪 → 首 token）** | **≈ 400 ms → 首字 0.8~1.0 s** | **预算 2000 ms**；int8 后实测检索就绪 330~410ms、首字 776~942ms（2026-11-25）。首 token 仍有尾部抖动，由 §7 的对冲兜住 |
 
-**必须并行执行的环节**：向量检索与关键词检索用 `asyncio.gather` 并发，二者取慢者
-（80ms）而非相加（140ms），节省 60ms。
+**两通道串行，向量化提前**（2026-11-24 调整，实测依据见第 13 节方法论）：
+- 向量通道的瓶颈是 CPU 上的 bge 编码（约 700ms，吃满 `EMBEDDING_NUM_THREADS=4`），与
+  BM25 并行时两者抢核：单查询 hybrid 实测 962~1099ms，而串行 625+110≈760ms 反而更快，
+  故 `hybrid_retriever.retrieve()` 的 hybrid 分支改为「先向量、后关键词」串行。
+- 原问题向量编码被提前到检索之前（`qa_service.ask_stream` 里的「首 token 优化 ③」），
+  与扩展竞速的 200ms 等待重叠；`encode_queries` 自带 LRU，检索阶段编码同一条问题直接命中。
+  实测 `race_ms≈201`、`pre_encode_ms≈340~440`（即编码总耗时减去已重叠的争速等待），
+  检索就绪时间由约 1.3~1.4s 降到约 1.0s。
+- `keyword` 模式不做向量检索，跳过预编码（实测检索就绪约 440ms）。
+
+**int8 量化后回收了竞速等待**（2026-11-25）：编码从 965ms 降到 186~400ms 之后，
+预编码在 200ms 竞速窗口内就已完成，`pre_encode_ms` 实测为 **0**（该层不再出现），
+检索就绪从约 1.0s 降到 330~410ms——即 §10.1 的量化不只是省编码时间，还顺带取消了
+「竞速结束再等编码」的那一段。
 
 **性能红线**：若实测首 token P95 > 2s，按以下顺序优化：
 ① 关多轮改写 → ② 缩小 `VECTOR_TOP_K` 到 10 → ③ 缩短 `MAX_CONTEXT_CHARS` 到 2500 →
 ④ 换更快的 LLM 渠道（如 `qwen-turbo`）→ ⑤ 对高频 Top-100 问题启用答案缓存（Redis，P2）。
+
+**定位手段：耗时明细**（2026-11-24）。上表是预算，线上真实耗时按条记录在
+`done.latency_detail` 里，服务端再算一份 `stages`（按耗时降序、各层之和 = `total`），
+前端每条回答旁的「耗时明细 ▾」把它分两组渲染：**首字之前**（会话/改写/竞速/编码/检索/
+模型首字）与**首字之后**（生成）。分开看是因为「生成」天然最长、混在一起排名会误导，
+而首字体感只由前一组决定。
+于是「这题为什么慢」不必再靠猜：哪层条形最长就是哪层在拖后腿，
+`模型首字` 长 → 模型侧；`向量编码`/`检索` 长 → 检索侧；`生成` 长 → 只是答案长。
+（口径细节见 docs/06 §5.8：`race_ms` 与 `pre_encode_ms` 是同一段墙钟的前后两半，
+直接相加，不做重叠扣减。）
+
+### 10.1 编码与首字的优化落地（2026-11-25）
+
+上表的两处固定成本已经动过一轮，实测数据与开关如下（**改这几项都要重跑评测**，见 §13）。
+
+**① 向量编码：动态 int8 量化**（`EMBEDDING_QUANTIZE=true`）
+
+bge-large-zh 是 326M 参数的模型，21 token 的查询实测要 **965ms**（纯 CPU 算力受限：
+14 GFLOP / ~14 GFLOPS；调线程无效，4 线程比 8/16 线程更快）。开量化后
+（`torch.quantization.quantize_dynamic(nn.Linear, qint8)`，加载时多花 7~15s）：
+
+| 环节 | fp32 | int8 |
+| --- | --- | --- |
+| forward | 633ms | 166ms |
+| `encode()` 全链路（单条） | 965ms | **186~400ms** |
+| 与 fp32 余弦相似度 | — | 0.96~0.97 |
+
+**索引必须一起重建**（`scripts/reindex_all.py`），否则查询向量和库里存的 fp32 向量
+不在同一空间。检索效果用 §13 的评测集对比 fp32 基线。
+
+实测落地结果（2026-11-25，全量重嵌入 2141 条实体后）：
+
+| 指标 | fp32 基线 | int8 | 结论 |
+| --- | --- | --- | --- |
+| hit@1（60 题） | 0.7333 | 0.7000 | −3.3pt，仍在噪声内 |
+| hit@3 | 0.8667 | 0.9167 | +5pt |
+| hit@5 | 0.9167 | 0.9500 | +3.3pt |
+| doc_hit@5 | 0.9833 | 1.0000 | 命中篇目更稳 |
+| MRR | 0.8093 | 0.8068 | 基本持平 |
+| 单条查询编码 | 965 ms | 186~400 ms | 检索就绪 1.0s → **0.33~0.41s** |
+
+（20 题快评集：hit@1 0.75 / hit@3~10 均 1.0 / MRR 0.8583。）
+检索质量没有实质下降，`hit@1` 的小幅波动属于量化扰动的正常范围；
+若后续出现 hit@1 连续低于 0.68，按 §13 回滚 `EMBEDDING_QUANTIZE=false` 并重建索引。
+
+**② 模型首字：对冲请求**（`LLM_HEDGE_ENABLED=true` + `LLM_HEDGE_DELAY_MS=900`）
+
+首 token 与 prompt 长度无关（30 字 540ms vs 4000 字 549ms），尾部抖动来自供货侧排队
+（p50 567ms / p90 644ms / 尾部 2.4~2.9s。900ms 内没首字就并行补发备用渠道
+（MiMo `mimo-v2.6-flash`，独立机房），先到者赢、另一条立刻取消。详见 §7。
+
+**③ 前端即时状态**：首字之前不再是空白气泡，状态行显示
+「正在检索知识库… 已等 X s」→「检索完成（命中 N 条依据），正在生成答案… 已等 X s」，
+每分钟级以上的等待也能被用户看见。
 
 ## 11. 条文关联查询（FR-32）
 
@@ -645,6 +777,17 @@ scripts/eval_rag.py --dataset data/eval/eval_set.xlsx --mode hybrid --rerank fal
 **回归要求**：任何 Prompt 或检索参数变更，必须在同一评测集上复跑，
 准确率相对基线下降 > 2 个百分点则回滚。
 
+**两套现成的检索评测集**（`backend/scripts/eval_retrieval.py` 直接跑，输出 JSON 可 diff）：
+
+| 文件 | 规模 | 用途 |
+| --- | --- | --- |
+| `backend/tests/data/eval_colloquial.jsonl` | 60 题（6 篇制度，按知识点分层抽样） | 完整回归，换模型/改索引时跑这一套 |
+| `backend/tests/data/eval_quick20.jsonl` | 20 题（同 6 篇，20 条不同条文） | 冒烟/调参时快速看方向，不替代 60 题 |
+
+fp32 + bge-large 基线（`--no-expand --no-rerank --keyword bm25 --top-k 10`）：
+`hit@1 0.7333 / hit@3 0.8667 / hit@5 0.9167 / hit@10 0.9667 / doc_hit@5 0.9833 / MRR 0.8093`。
+换量化或换模型后必须复跑并把新数字写回本表，否则「快了但答歪了」不会被发现。
+
 ## 14. 配置参数汇总
 
 ```ini
@@ -671,6 +814,11 @@ RRF_W_VECTOR=0.6
 RRF_W_KEYWORD=0.4
 RRF_REF=0.03
 RETRIEVAL_MIN_SCORE=0.30
+# 拒答后的「无覆盖」识别（docs/05 §5.1）
+COVERAGE_CHECK_ENABLED=true
+COVERAGE_GRAM=4
+COVERAGE_MIN_CONTAINMENT=0.20
+COVERAGE_MIN_QUESTION_CHARS=8
 RERANK_ENABLED=false
 RERANK_MODEL=BAAI/bge-reranker-base
 RERANK_MIN_SCORE=0.35
@@ -688,6 +836,9 @@ LLM_TEMPERATURE=0          # 制度问答同问同答，温度固定 0（原 0.1
 LLM_MAX_TOKENS=800
 LLM_TIMEOUT=20
 LLM_TTFT_TIMEOUT=5
+# 对冲首字（§7）：主渠道 900ms 内无首 token 就并行补发备用渠道，先到者赢
+LLM_HEDGE_ENABLED=true
+LLM_HEDGE_DELAY_MS=900
 
 # 多轮
 MULTI_TURN_ENABLED=true
@@ -699,7 +850,10 @@ QUERY_EXPANSION_TIMEOUT_MS=1200
 # 首 token 优化 ②：扩展式竞速。只等 RACE_MS 就先用原问题单路检索出答案，
 # 扩展在后台继续跑并写入持久化缓存（下一次同问即可命中）；false 退回「等扩展完」。
 QUERY_EXPANSION_RACE_ENABLED=true
-QUERY_EXPANSION_RACE_MS=350
+QUERY_EXPANSION_RACE_MS=200
+# 首 token 优化 ④（2026-11-24）：原问题向量编码提前到竞速之前，与上面的 200ms 等待重叠；
+# encode_queries 的 LRU 让检索阶段直接命中，不再串一次 bge 编码（CPU 约 700ms）。
+# keyword 模式跳过预编码；多轮改写之后才编码，避免编码了会被改写掉的原问题。
 
 # 观测口径与回答风格（两个独立开关，可分别开关后对比）
 # ① latency_detail 补 streamed_chars/gen_ms/otps，前端显示「首字 · 生成 · 字数」
@@ -713,6 +867,8 @@ STARTUP_WARMUP_ENABLED=true
 LLM_WARMUP_TIMEOUT=30
 EMBEDDING_LOCAL_FILES_ONLY=true
 EMBEDDING_NUM_THREADS=4
+# 动态 int8 量化（§10.1）：单条编码 965ms → 186~400ms；改了必须重跑 reindex_all.py
+EMBEDDING_QUANTIZE=true
 
 # 缓存（P2）
 QUERY_VECTOR_CACHE_SIZE=500

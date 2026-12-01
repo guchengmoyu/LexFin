@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Delete, Plus, Check } from '@element-plus/icons-vue'
+import { Close, Delete, Expand, Plus, Check } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { favoriteApi, kpApi, documentApi } from '../api'
+import { favoriteApi, kpApi, documentApi, qaApi } from '../api'
 import { useAuthStore } from '../stores/auth'
 import type { FavoriteItem } from '../types'
 
@@ -41,10 +41,58 @@ async function remove(item: FavoriteItem): Promise<void> {
   if (!ok) return
   try {
     await favoriteApi.remove(item.message_id)
+    if (detailId.value === item.message_id) closeDetail()
     load()
   } catch (e: any) {
     ElMessage.error(e.message || '删除失败')
   }
+}
+
+// ---------------------------------------------------------------- 问答详情（右侧面板）
+const detailId = ref<number | null>(null)
+const detail = ref<any>(null)
+const detailLoading = ref(false)
+
+function closeDetail() {
+  detailId.value = null
+  detail.value = null
+}
+
+/** 展开/收起：按收藏的 message_id 拉完整问答（收藏列表只存 200 字摘要） */
+async function toggleExpand(item: FavoriteItem): Promise<void> {
+  if (detailId.value === item.message_id) {
+    closeDetail()
+    return
+  }
+  detailId.value = item.message_id
+  detail.value = null
+  detailLoading.value = true
+  try {
+    const data: any = await qaApi.messageDetail(item.message_id)
+    // 消息被清理/无权限时兜底展示收藏里已有的摘要
+    detail.value = {
+      ...data,
+      question: data?.question || item.question || '',
+      answer: data?.content ?? data?.answer ?? item.answer_digest ?? '',
+    }
+  } catch (e: any) {
+    detail.value = {
+      question: item.question || '',
+      answer: item.answer_digest || '',
+      error: e.message || '加载问答内容失败',
+    }
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+const ANSWER_TYPE_LABEL: Record<string, string> = {
+  answered: '已作答',
+  partial: '部分命中',
+  refused: '知识库未命中',
+  smalltalk: '寒暄',
+  clarify: '需澄清',
+  error: '生成失败',
 }
 
 // ---------------------------------------------------------------- 学习清单（本地持久化，按用户隔离）
@@ -159,18 +207,62 @@ onMounted(() => {
     <template v-if="tab === 'fav'">
       <div v-if="loading" class="empty-tip">加载中…</div>
       <el-empty v-else-if="!list.length" description="暂无收藏，去问答页点击「⭐ 收藏」" />
-      <div v-else class="fav-list">
-        <div v-for="f in list" :key="f.id" class="fav-card">
-          <div class="fav-head">
-            <el-tag type="primary" size="small">Q</el-tag>
-            <span class="fav-q">{{ f.question || '（查看详情）' }}</span>
-            <span v-if="f.created_at" class="fav-time">{{ f.created_at }}</span>
-          </div>
-          <div v-if="f.note" class="fav-note">📝 {{ f.note }}</div>
-          <div class="fav-foot">
-            <el-button size="small" type="danger" plain :icon="Delete" @click="remove(f)">取消收藏</el-button>
+      <div v-else class="fav-layout" :class="{ 'has-detail': !!detailId }">
+        <div class="fav-list">
+          <div
+            v-for="f in list"
+            :key="f.id"
+            class="fav-card"
+            :class="{ active: detailId === f.message_id }"
+          >
+            <div class="fav-head">
+              <el-tag type="primary" size="small">Q</el-tag>
+              <span class="fav-q">{{ f.question || '（查看详情）' }}</span>
+              <span v-if="f.created_at" class="fav-time">{{ f.created_at }}</span>
+            </div>
+            <div v-if="f.note" class="fav-note">📝 {{ f.note }}</div>
+            <div class="fav-foot">
+              <el-button size="small" :icon="Expand" @click="toggleExpand(f)">
+                {{ detailId === f.message_id ? '收起' : '展开' }}
+              </el-button>
+              <el-button size="small" type="danger" plain :icon="Delete" @click="remove(f)">取消收藏</el-button>
+            </div>
           </div>
         </div>
+
+        <!-- 右侧：对应的问答内容 -->
+        <aside v-if="detailId" class="fav-detail panel">
+          <header class="detail-head">
+            <span>问答详情</span>
+            <el-button link :icon="Close" title="收起详情" @click="closeDetail" />
+          </header>
+          <div v-if="detailLoading" class="empty-tip">加载中…</div>
+          <template v-else-if="detail">
+            <div class="detail-q">{{ detail.question || '（原问题未记录）' }}</div>
+            <div class="detail-a">{{ detail.answer || '（内容为空）' }}</div>
+            <div class="detail-meta">
+              <el-tag v-if="detail.answer_type" size="small" type="info">
+                {{ ANSWER_TYPE_LABEL[detail.answer_type] || detail.answer_type }}
+              </el-tag>
+              <el-tag
+                v-if="detail.confidence != null && detail.answer_type !== 'refused'"
+                size="small"
+              >可信度 {{ (detail.confidence * 100).toFixed(0) }}分</el-tag>
+              <span v-if="detail.latency_ms != null" class="detail-muted">
+                {{ (detail.latency_ms / 1000).toFixed(1) }}s
+              </span>
+              <span v-if="detail.model_name" class="detail-muted">{{ detail.model_name }}</span>
+            </div>
+            <div v-if="detail.error" class="detail-error">⚠ {{ detail.error }}</div>
+            <div v-if="detail.citations?.length" class="detail-cites">
+              <div class="detail-cites-title">参考条文 {{ detail.citations.length }} 条</div>
+              <div v-for="c in detail.citations" :key="c.cite_index" class="detail-cite">
+                <span class="cite-idx">[{{ c.cite_index }}]</span>
+                《{{ c.doc_title || '未知文件' }}》{{ c.article_no || '' }}
+              </div>
+            </div>
+          </template>
+        </aside>
       </div>
     </template>
 
@@ -241,13 +333,29 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.fav-list { display:flex; flex-direction:column; gap:10px; max-width:860px; }
-.fav-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; }
+.fav-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; max-width:1180px; }
+.fav-layout.has-detail { grid-template-columns:minmax(0,1fr) minmax(320px,420px); }
+@media (max-width: 900px) { .fav-layout.has-detail { grid-template-columns:minmax(0,1fr); } }
+.fav-list { display:flex; flex-direction:column; gap:10px; }
+.fav-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; transition:border-color .15s, box-shadow .15s; }
+.fav-card.active { border-color:var(--primary); box-shadow:0 2px 10px rgba(79,124,255,.12); }
 .fav-head { display:flex; align-items:center; gap:8px; }
 .fav-q { font-weight:500; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .fav-time { font-size:11px; color:var(--text-3); flex-shrink:0; }
 .fav-note { font-size:12px; color:var(--text-2); margin-top:6px; }
-.fav-foot { margin-top:8px; }
+.fav-foot { display:flex; gap:8px; margin-top:8px; }
+
+.fav-detail { position:sticky; top:12px; padding:14px; max-height:calc(100vh - 140px); overflow:auto; }
+.detail-head { display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:600; color:var(--text-1); margin-bottom:10px; }
+.detail-q { font-size:13px; font-weight:600; color:var(--text-1); line-height:1.6; }
+.detail-a { margin-top:8px; font-size:13px; line-height:1.75; color:var(--text-2); white-space:pre-wrap; word-break:break-word; }
+.detail-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.detail-muted { font-size:11px; color:var(--text-3); }
+.detail-error { margin-top:8px; font-size:12px; color:#e6a23c; }
+.detail-cites { margin-top:12px; padding-top:8px; border-top:1px dashed var(--border); }
+.detail-cites-title { font-size:11px; color:var(--text-3); margin-bottom:6px; }
+.detail-cite { font-size:12px; color:var(--text-2); line-height:1.7; }
+.cite-idx { color:var(--primary); margin-right:2px; }
 
 .study-add {
   display: flex;

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import threading
+import time
 from collections import OrderedDict
 from typing import Dict, List, Optional, Protocol
 
@@ -46,15 +47,44 @@ class LocalBgeEmbedder:
             device=settings.embedding_device,
             cache_folder=settings.embedding_cache_dir or None,
         )
+        self.model = self._load_model(kwargs)
+        self._maybe_quantize()
+
+    @staticmethod
+    def _load_model(kwargs: dict):
+        from sentence_transformers import SentenceTransformer
+
         if settings.embedding_local_files_only:
             try:
-                self.model = SentenceTransformer(
+                return SentenceTransformer(
                     settings.embedding_model, local_files_only=True, **kwargs
                 )
-                return
             except Exception as exc:  # 本地缺权重 → 退回联网下载，不能让服务起不来
                 logger.warning("本地缓存加载 embedding 失败，回退联网加载: {}", exc)
-        self.model = SentenceTransformer(settings.embedding_model, **kwargs)
+        return SentenceTransformer(settings.embedding_model, **kwargs)
+
+    def _maybe_quantize(self) -> None:
+        """把 transformer 的 Linear 层换成动态 int8（EMBEDDING_QUANTIZE=true）。
+
+        CPU 上 bge-large 的瓶颈是纯算力：21 token 就要约 14 GFLOP，实测 965ms；
+        调线程（4→8 无收益、16 更慢）与 inference_mode 都无效。动态量化后同一条
+        实测 186ms（5.2x），与 fp32 向量余弦 0.96~0.97。失败不影响服务，回退 fp32。
+        """
+        if not settings.embedding_quantize:
+            return
+        try:
+            import torch
+
+            started = time.perf_counter()
+            self.model[0].auto_model = torch.quantization.quantize_dynamic(
+                self.model[0].auto_model, {torch.nn.Linear}, dtype=torch.qint8
+            )
+            logger.info(
+                "Embedding 已动态量化 int8（{:.1f}s）：确认向量库已用同一模型重嵌入",
+                time.perf_counter() - started,
+            )
+        except Exception as exc:  # pragma: no cover - 纯性能项
+            logger.warning("Embedding 量化失败，继续用 fp32: {}", exc)
 
     def encode(self, texts: List[str]) -> List[List[float]]:
         if not texts:

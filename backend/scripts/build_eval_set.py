@@ -34,6 +34,59 @@ PROMPT = """下面是一条金融监管制度条文。请把它改写成一句�
 条文：{content}"""
 
 
+def _load_candidates() -> List[Dict]:
+    factory = get_session_factory()
+    with factory() as db:
+        rows = db.execute(
+            sql_text(
+                """
+                SELECT k.id, k.code, k.kb_id, k.title, k.content, k.article_no,
+                       d.title AS doc_title, k.primary_document_id AS doc_id
+                FROM knowledge_point k
+                JOIN document d ON d.id = k.primary_document_id
+                WHERE k.status = 'published' AND k.verify_status = 'passed'
+                  AND k.article_no IS NOT NULL AND k.article_no <> ''
+                  AND CHAR_LENGTH(k.content) BETWEEN 80 AND 420
+                ORDER BY k.id
+                """
+            )
+        ).mappings().all()
+    return [dict(r) for r in rows]
+
+
+def sample_rows_by_doc(total: int, seed: int, exclude_test: bool = True) -> List[Dict]:
+    """按「制度篇目」分层抽样：每篇目均分 total 条，保证小篇目也有覆盖。"""
+    rows = _load_candidates()
+    by_doc: Dict[int, List[Dict]] = {}
+    seen_article = set()
+    for r in rows:
+        if exclude_test and "测试" in str(r["doc_title"]):
+            continue
+        key = (r["doc_title"], r["article_no"])
+        if key in seen_article:
+            continue
+        seen_article.add(key)
+        by_doc.setdefault(int(r["doc_id"]), []).append(r)
+
+    docs = sorted(by_doc)
+    base, rem = divmod(total, len(docs))
+    rng = random.Random(seed)
+    picked: List[Dict] = []
+    for i, doc_id in enumerate(docs):
+        n = min(base + (1 if i < rem else 0), len(by_doc[doc_id]))
+        picked.extend(rng.sample(by_doc[doc_id], n))
+
+    if len(picked) < total:  # 某些篇目条数不够时，从剩余池补齐
+        used = {r["id"] for r in picked}
+        spare = [r for d in docs for r in by_doc[d] if r["id"] not in used]
+        rng.shuffle(spare)
+        picked.extend(spare[: total - len(picked)])
+
+    for doc_id in docs:
+        logger.info("  {} 抽样 {} 条", by_doc[doc_id][0]["doc_title"], sum(1 for r in picked if int(r["doc_id"]) == doc_id))
+    return picked
+
+
 def sample_rows(per_kb: int, seed: int) -> List[Dict]:
     factory = get_session_factory()
     with factory() as db:
@@ -95,8 +148,12 @@ async def rewrite(llm, row: Dict, sem: asyncio.Semaphore, idx: int) -> Dict | No
 
 
 async def main_async(args: argparse.Namespace) -> int:
-    rows = sample_rows(args.per_kb, args.seed)
-    logger.info("抽样 {} 条知识点（每库 {} 条）", len(rows), args.per_kb)
+    if args.per_doc:
+        rows = sample_rows_by_doc(args.total, args.seed)
+        logger.info("按篇目分层抽样 {} 条", len(rows))
+    else:
+        rows = sample_rows(args.per_kb, args.seed)
+        logger.info("抽样 {} 条知识点（每库 {} 条）", len(rows), args.per_kb)
     llm = get_llm()
     sem = asyncio.Semaphore(5)
     tasks = [rewrite(llm, r, sem, i) for i, r in enumerate(rows, 1)]
@@ -117,6 +174,13 @@ async def main_async(args: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--per-kb", type=int, default=20)
+    parser.add_argument(
+        "--per-doc",
+        type=int,
+        default=0,
+        help=">0 时改为按制度篇目分层抽样（每篇目均分 --total 条），忽略 --per-kb",
+    )
+    parser.add_argument("--total", type=int, default=120, help="--per-doc 模式下的总条数")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--out", default="tests/data/eval_colloquial.jsonl")
     return asyncio.run(main_async(parser.parse_args()))

@@ -25,10 +25,14 @@ from app.models.qa import QACitation, QAMessage, QASession
 from app.models.user import User
 from app.rag import cache as answer_cache
 from app.rag import citation as citation_mod
+from app.rag import coverage as coverage_mod
 from app.rag import llm as llm_factory  # 运行期解析 get_llm，便于测试注入 FakeLLM
 from app.rag import scorer
+from app.rag import semantic_cache
+from app.rag.embedder import encode_queries
 from app.rag.prompt import (
     build_messages,
+    build_no_coverage_note,
     build_refusal_answer,
     effective_prompt_version,
 )
@@ -66,6 +70,56 @@ def _consume_expansion_task(task: asyncio.Future) -> None:
     exc = task.exception()
     if exc is not None:
         logger.debug("后台检索式扩展失败: {}", exc)
+
+
+#: 首字链路的层级（key 必须与 latency_detail 里的字段同名），顺序即执行顺序
+_STAGE_LABELS: Tuple[Tuple[str, str], ...] = (
+    ("prepare", "会话与理解"),
+    ("rewrite", "查询改写"),
+    ("race_ms", "扩展竞速"),
+    ("pre_encode_ms", "向量编码"),
+    ("retrieve", "检索"),
+    ("rerank", "重排"),
+    ("pre_refuse", "拒答判定"),
+    ("prompt", "组装提示"),
+    ("llm_wait", "模型首字"),
+    ("gen_ms", "生成"),
+)
+
+
+def latency_stages(latency: dict) -> List[dict]:
+    """把 latency_detail 拆成「按耗时降序」的层级，供前端定位首字瓶颈（docs/06 §5.8）。
+
+    只输出有耗时的层级（0ms 的分支不展示，避免 keyword/vector 模式下出现一排 0ms）；
+    各层之外未计入的部分归到「其他开销」，保证总和与 total 对得上。
+
+    竞速与预编码：race_ms 是等扩展结果的墙钟时间，pre_encode_ms 是竞速**结束后**
+    再等编码任务返回的时间（计时起点在竞速之后），所以两者是同一段墙钟的前后两半，
+    直接相加即等于该段真实耗时，**不需要再做重叠扣减**——早期版本减过一次 race，
+    导致 hybrid/vector 每条都多出一个约 200ms 的「其他开销」。
+    """
+    total = int(latency.get("total") or 0)
+    durations = {key: int(latency.get(key) or 0) for key, _ in _STAGE_LABELS}
+    stages: List[dict] = []
+    for key, label in _STAGE_LABELS:
+        ms = durations[key]
+        if ms <= 0:
+            continue
+        stages.append(
+            {
+                "key": key,
+                "label": label,
+                "ms": ms,
+                "share": round(ms / total, 3) if total else 0.0,
+            }
+        )
+    other = total - sum(s["ms"] for s in stages)
+    if total and other > 1:
+        stages.append(
+            {"key": "other", "label": "其他开销", "ms": other, "share": round(other / total, 3)}
+        )
+    stages.sort(key=lambda s: s["ms"], reverse=True)
+    return stages
 
 
 class QaService:
@@ -144,7 +198,21 @@ class QaService:
     ) -> AsyncIterator[Tuple[str, dict]]:
         """SSE 事件流：(event_name, data)。客户端断开也会把已生成内容落库。"""
         t0 = time.perf_counter()
-        latency = {"rewrite": 0, "retrieve": 0, "rerank": 0, "llm_ttft": 0, "total": 0}
+        # 各字段都是「该层级自己的耗时」（不是累计值），由 latency_stages 汇总成 breakdown；
+        # llm_ttft / total 仍保留累计口径，兼容既有前端与文档中的旧字段。
+        latency = {
+            "prepare": 0,
+            "rewrite": 0,
+            "race_ms": 0,
+            "pre_encode_ms": 0,
+            "retrieve": 0,
+            "rerank": 0,
+            "pre_refuse": 0,
+            "prompt": 0,
+            "llm_wait": 0,
+            "llm_ttft": 0,
+            "total": 0,
+        }
 
         session = self._get_or_create_session(db, user, payload)
         question = payload["question"].strip()
@@ -176,53 +244,132 @@ class QaService:
             return
 
         # ① 查询理解 + ② 多轮改写（P1）
-        t_rewrite = time.perf_counter()
         query_info = analyze(question)
         history = self._history(db, session.id, user.id, payload.get("use_history", True))
         # P0 一致性：自包含问题先查答案缓存（同键直接回放，不再调 LLM/检索）。
         # 只对 need_rewrite 为 False 的问题生效：带指代/省略的多轮问题答案依赖上文，
         # 不能脱离上下文复用。
-        cache_key = (
-            self._answer_cache_key(db, question, payload)
-            if settings.answer_cache_enabled and not need_rewrite(question, bool(history))
-            else None
-        )
+        # 2026-12：精确键未命中时，再查「相似问题语义缓存」——换个说法问同一件事，
+        # 向量相似度达标即可回放，不再走检索+生成（开关：answer_cache_semantic_enabled）。
+        cache_scope: Optional[str] = None
+        cache_key: Optional[str] = None
+        if settings.answer_cache_enabled and not need_rewrite(question, bool(history)):
+            cache_scope, cache_key = self._answer_cache_scope_key(db, question, payload)
+        semantic_hit = None
+        semantic_vector = None
         if cache_key:
             cached = answer_cache.get_answer(cache_key)
             if cached is not None:
                 logger.info("答案缓存命中：{}", answer_cache.normalize_question(question))
                 async for event in self._replay_cached(
-                    db, user, session, user_msg, question, payload, cached, latency, t0
+                    db, user, session, user_msg, question, payload, cached, latency, t0,
+                    cache_kind="hit",
                 ):
                     yield event
                 return
+            if cache_scope and semantic_cache.enabled():
+                t_cache = time.perf_counter()
+                normalized = answer_cache.normalize_question(question)
+                verify = bool(settings.answer_cache_semantic_verify)
+                try:
+                    if semantic_cache.has_entries(cache_scope):
+                        # 编码结果会进 embedder 的 LRU，后面的预编码直接命中，不重复算
+                        semantic_vector = encode_queries([normalized])[0]
+                        # 第一档：相似度达到配置阈值（默认 0.80）→ 高置信，直接回放
+                        semantic_hit = semantic_cache.lookup(
+                            cache_scope, normalized, semantic_vector
+                        )
+                        # 第二档（verify 开启时）：阈值下探到 0.72 粗筛候选，再让 LLM
+                        # 判定「是否同一件事」，通过才回放。兼顾召回与准确，代价是一次
+                        # 约 0.3~0.8s 的轻量调用（GPTCache 两步法）。
+                        if semantic_hit is None and verify:
+                            candidate = semantic_cache.lookup(
+                                cache_scope,
+                                normalized,
+                                semantic_vector,
+                                threshold=float(settings.answer_cache_semantic_verify_threshold),
+                            )
+                            if candidate is not None:
+                                t_verify = time.perf_counter()
+                                if await self._semantic_equivalent(
+                                    question, candidate.matched_question
+                                ):
+                                    semantic_hit = candidate
+                                latency["cache_verify_ms"] = int(
+                                    (time.perf_counter() - t_verify) * 1000
+                                )
+                except Exception as exc:  # pragma: no cover - 语义缓存是优化项
+                    logger.debug("语义缓存查询异常，按未命中处理: {}", exc)
+                latency["cache_lookup_ms"] = int((time.perf_counter() - t_cache) * 1000)
+            if semantic_hit is not None:
+                logger.info(
+                    "语义缓存命中：{} ≈ {}（score={:.4f}, backend={}）",
+                    question, semantic_hit.matched_question, semantic_hit.score, semantic_hit.backend,
+                )
+                async for event in self._replay_cached(
+                    db, user, session, user_msg, question, payload, semantic_hit.payload,
+                    latency, t0,
+                    cache_kind="semantic",
+                    score=semantic_hit.score,
+                    matched_question=semantic_hit.matched_question,
+                ):
+                    yield event
+                return
+        mode = payload.get("mode") or "hybrid"
+        # prepare = 会话准备 + 用户消息落库 + 查询理解 + 历史/缓存键查询；
+        # 改写单独计时，避免把「改写慢」误判成「本地开销大」
+        latency["prepare"] = int((time.perf_counter() - t0) * 1000)
+        t_rewrite = time.perf_counter()
         if need_rewrite(question, bool(history)):
             llm = llm_factory.get_llm()
             rewritten = await rewrite(question, history, llm)
             query_info.rewritten = rewritten
-        # ②' 检索式扩展竞速（首 token 优化 ②）：默认只等 query_expansion_race_ms，
-        # 超时就用原问题单路检索先把答案吐出来；扩展在后台继续跑并写进 L2 持久化缓存，
-        # 下一次同问/相近问题即可命中。代价是首答证据可能少 1~3 条（evidence_incomplete）。
+        latency["rewrite"] = int((time.perf_counter() - t_rewrite) * 1000)
+        # 首 token 优化 ④（预编码）：把「要检索的那条问题」的向量编码提前到扩展竞速之前，
+        # 与竞速等待重叠。encode_queries 自带 LRU 缓存，检索阶段编码同一条问题直接命中，
+        # 于是 bge 编码（实测 bge-large-zh CPU 单条约 700ms）不再串在竞速之后。
+        # 必须放在多轮改写之后：改写会换掉 query_info.effective_query，提前编码会打不中。
+        # keyword 模式不做向量检索，不预编码。
+        encode_task: Optional[asyncio.Future] = None
+        if mode in ("hybrid", "vector"):
+            encode_task = asyncio.ensure_future(
+                asyncio.to_thread(encode_queries, [query_info.effective_query])
+            )
+        # ②' 检索式扩展竞速（首 token 优化 ②）：竞速最多等 query_expansion_race_ms（默认
+        # 200ms），超时就用原问题单路检索先把答案吐出来；扩展在后台继续跑并写进 L2 持久化
+        # 缓存，下一次同问/相近问题即可命中。
         query_infos = [query_info]
         expansion_timeout = False
         if should_expand(question) and not query_info.has_structured_clue:
+            t_race = time.perf_counter()
             variants = await self._race_expansions(question)
+            latency["race_ms"] = int((time.perf_counter() - t_race) * 1000)
             if variants is None:
                 expansion_timeout = True
             else:
                 for variant in variants:
                     query_infos.append(analyze(variant))
-        latency["rewrite"] = int((time.perf_counter() - t_rewrite) * 1000)
+        if encode_task is not None:
+            t_encode = time.perf_counter()
+            try:
+                encoded = await encode_task
+                # 复用这次编码给语义缓存写回用（省一次 300ms 的 bge 编码）
+                if semantic_vector is None and encoded:
+                    semantic_vector = encoded[0]
+            except Exception as exc:  # pragma: no cover - 编码失败由检索阶段兜底
+                logger.debug("预编码失败（检索阶段会重试）: {}", exc)
+            latency["pre_encode_ms"] = int((time.perf_counter() - t_encode) * 1000)
         if expansion_timeout:
             latency["expansion"] = "timeout"
 
-        # ③ 检索（向量 + 关键词并行 + RRF + 去重；扩展式走加权多路融合）
+        # ③ 检索（向量 + 关键词 + RRF + 去重；扩展式走加权多路融合。
+        # 单查询时两通道串行：bge 编码已吃满 CPU，并行反而抢核，见 hybrid_retriever.retrieve）
         t_retrieve = time.perf_counter()
         try:
             items = await hybrid_retriever.retrieve_multi(
                 db,
                 query_infos,
-                mode=payload.get("mode") or "hybrid",
+                mode=mode,
                 kb_ids=payload.get("kb_ids"),
                 categories=payload.get("categories"),
                 timeliness=payload.get("timeliness"),
@@ -240,7 +387,9 @@ class QaService:
 
         # ⑤ 拒答判定（前置，docs/05 §5）
         citations = citation_mod.build_citations(items)
+        t_pre_refuse = time.perf_counter()
         refused_reason = self._pre_refuse(items, question)
+        latency["pre_refuse"] = int((time.perf_counter() - t_pre_refuse) * 1000)
         answer_text = ""
         answer_type = AnswerType.answered.value
         token_usage: dict = {}
@@ -252,10 +401,14 @@ class QaService:
             citations_used: List[Citation] = []
         else:
             # ⑥ Prompt 组装 + ⑦ LLM 流式生成
+            t_prompt = time.perf_counter()
             messages = build_messages(query_info.effective_query, items)
             llm = llm_factory.get_llm()
             model_name = getattr(llm, "model_name", settings.llm_model)
             assistant_msg_id = self._save_assistant_placeholder(db, session, user, user_msg, payload)
+            latency["prompt"] = int((time.perf_counter() - t_prompt) * 1000)
+            # 「模型首字」= 从 meta 发出到第一个 token，含 SSE 下发与 LLM 排队/TTFT
+            t_meta = time.perf_counter()
 
             # meta 事件：检索完成立即下发引用列表（docs/05 §8.1）
             yield (
@@ -277,6 +430,7 @@ class QaService:
                         continue
                     if not chunks:
                         latency["llm_ttft"] = int((time.perf_counter() - t0) * 1000)
+                        latency["llm_wait"] = int((time.perf_counter() - t_meta) * 1000)
                     chunks.append(delta)
                     yield ("token", {"delta": delta})
             except asyncio.CancelledError:
@@ -304,8 +458,30 @@ class QaService:
             # ⑧ 溯源解析 + 后置拒答判定（docs/05 §5 后置规则）
             citations_used = citation_mod.resolve(answer_text, citations)
             final_answer = answer_text
+            no_coverage = False
             if not citations_used or self._is_refusal_text(answer_text):
-                if citations:
+                # 模型已经拒答：先分清「库里没有这个主题」还是「有相关条文但没答上」
+                # （docs/05 §5.1）。判据是问题内容 4-gram 在证据里的命中率，
+                # 与关键词分词无关，避免把「非银行支付机构」这类长实体判丢。
+                coverage = (
+                    coverage_mod.assess(question, items, query_info.keywords)
+                    if items
+                    else None
+                )
+                if coverage is not None and not coverage.covered:
+                    logger.debug("无覆盖拒答: {}", coverage.as_dict())
+                    no_coverage = True
+                    answer_type = AnswerType.refused.value
+                    note = build_no_coverage_note(
+                        coverage.missing_terms, coverage.containment
+                    )
+                    prefix = answer_text.strip()
+                    # 模型文本已流出无法撤回，只能在后面补一段说明并把「无关条文清单」去掉
+                    final_answer = f"{prefix}{note}" if prefix else note.lstrip("\n")
+                    yield ("token", {"delta": note if prefix else final_answer})
+                    answer_text = final_answer
+                    citations_used = []
+                elif citations:
                     # 证据存在但模型没给出结论：降级为「部分命中」
                     # （docs/05 §5）——保留检索到的最相关条文与角标，而不是空拒答，
                     # 这样用户至少能看到库里有什么、并据此改写提问。
@@ -326,8 +502,16 @@ class QaService:
                         answer_text = final_answer
                         yield ("token", {"delta": answer_text})
                     citations_used = []
-            confidence = scorer.score(
-                answer_text, citations, [c.score for c in citations], citations_used
+            # 可信度用「按通道权重和归一化」的融合分（retrieve_multi 写入的 score_norm）：
+            # 直接用 item.score 会让路数参与评分——检索式扩展命中（缓存热）后路数从 1 涨到
+            # 4，同一批证据的 RRF 分被放大 ~3 倍，s1/s3 顶到 1.0，可信度从 52 漂到 80。
+            # 无覆盖时证据本身与问题无关，分数没有解释力，直接给 0（前端显示「可信度低」）。
+            confidence = 0.0 if no_coverage else scorer.score(
+                answer_text,
+                citations,
+                # items 已按融合分降序，取 Top-5 与 docs/05 §9 的 s3 口径一致
+                [i.score_norm or i.score for i in items[:5]],
+                citations_used,
             )
             latency["total"] = int((time.perf_counter() - t0) * 1000)
             # 计时口径拆分（①，开关 answer_metrics_enabled）：
@@ -346,29 +530,43 @@ class QaService:
                 latency, citations_used, confidence, token_usage, model_name, t0,
             )
             suggestions = self._suggestions(db, items)
-            # P0 一致性：写入答案缓存，供后续同键提问直接回放
+            # P0 一致性：写入答案缓存，供后续同键提问直接回放；
+            # 同时写语义缓存（带问题向量），供「换个说法」的提问命中。
+            cached_payload = {
+                "answer": final_answer,
+                "answer_type": answer_type,
+                "confidence": confidence,
+                "citations": [c.to_dict() for c in citations],
+                "used_citations": [c.cite_index for c in citations_used],
+                "suggestions": suggestions,
+                "model_name": model_name,
+                "token_usage": token_usage,
+                "prompt_version": effective_prompt_version(),
+            }
             if cache_key:
-                answer_cache.put_answer(
-                    cache_key,
-                    question,
-                    {
-                        "answer": final_answer,
-                        "answer_type": answer_type,
-                        "confidence": confidence,
-                        "citations": [c.to_dict() for c in citations],
-                        "used_citations": [c.cite_index for c in citations_used],
-                        "suggestions": suggestions,
-                        "model_name": model_name,
-                        "token_usage": token_usage,
-                        "prompt_version": effective_prompt_version(),
-                    },
+                answer_cache.put_answer(cache_key, question, cached_payload)
+            # 语义缓存默认不收拒答：拒答是「库里没有」的结论，换一种说法问同一件事
+            # 仍应重新检索一遍（也许新说法能召回），而不是把「答不了」扩散出去。
+            if (
+                semantic_vector is not None
+                and cache_scope
+                and (
+                    answer_type != AnswerType.refused.value
+                    or settings.answer_cache_semantic_cache_refusals
+                )
+            ):
+                semantic_cache.put(
+                    cache_scope,
+                    answer_cache.normalize_question(question),
+                    semantic_vector,
+                    cached_payload,
                 )
             yield (
                 "done",
                 {
                     "answer_type": answer_type,
                     "confidence": confidence,
-                    "confidence_level": scorer.level(confidence),
+                    "confidence_level": self._confidence_level(answer_type, confidence),
                     "latency_ms": latency["total"],
                     "latency_detail": dict(latency),
                     "token_usage": token_usage,
@@ -397,29 +595,39 @@ class QaService:
             db, assistant_msg_id, answer_text, answer_type, payload,
             latency, [], confidence, {}, "", t0,
         )
-        # 拒答话术是确定性模板，同样写入缓存（回放时也会带「缓存命中」标记）
+        # 拒答话术是确定性模板，同样写入精确缓存（回放时也会带「缓存命中」标记）；
+        # 语义缓存默认不收拒答（answer_cache_semantic_cache_refusals=false），
+        # 避免一条「答不了」被相似问题复用。
         if cache_key:
-            answer_cache.put_answer(
-                cache_key,
-                question,
-                {
-                    "answer": answer_text,
-                    "answer_type": answer_type,
-                    "confidence": confidence,
-                    "citations": [c.to_dict() for c in citations],
-                    "used_citations": [],
-                    "suggestions": [],
-                    "model_name": "",
-                    "token_usage": {},
-                    "prompt_version": effective_prompt_version(),
-                },
-            )
+            refused_payload = {
+                "answer": answer_text,
+                "answer_type": answer_type,
+                "confidence": confidence,
+                "citations": [c.to_dict() for c in citations],
+                "used_citations": [],
+                "suggestions": [],
+                "model_name": "",
+                "token_usage": {},
+                "prompt_version": effective_prompt_version(),
+            }
+            answer_cache.put_answer(cache_key, question, refused_payload)
+            if (
+                semantic_vector is not None
+                and cache_scope
+                and settings.answer_cache_semantic_cache_refusals
+            ):
+                semantic_cache.put(
+                    cache_scope,
+                    answer_cache.normalize_question(question),
+                    semantic_vector,
+                    refused_payload,
+                )
         yield (
             "done",
             {
                 "answer_type": answer_type,
                 "confidence": confidence,
-                "confidence_level": scorer.level(confidence),
+                "confidence_level": self._confidence_level(answer_type, confidence),
                 "latency_ms": latency["total"],
                 "latency_detail": dict(latency),
                 "token_usage": {},
@@ -613,10 +821,28 @@ class QaService:
             similarities = [item.vector_similarity for item in items if item.vector_similarity is not None]
             if not similarities or max(similarities) < threshold:
                 return build_refusal_answer(question)
-        normalized_top1 = items[0].score / (settings.rrf_ref or 0.03)
+        # 用归一化分（score_norm）比较：原始 score 随检索路数（检索式扩展缓存冷热）线性
+        # 放大，热问时会凭空越过拒答门槛（同 docs/05 §9 的漂移问题）。
+        normalized_top1 = (items[0].score_norm or items[0].score) / (
+            settings.rrf_ref or 0.03
+        )
         if normalized_top1 < settings.retrieval_min_score:
             return build_refusal_answer(question)
         return None
+
+    @staticmethod
+    def _confidence_level(answer_type: str, confidence: Optional[float]) -> Optional[str]:
+        """可信度档位（docs/06 §5.8）：拒答/寒暄没有可评分的答案，返回 None。
+
+        拒答（含无覆盖）时的 0 分不是「几乎可信」，而是「没有依据可言」；若照常下发
+        `low`，前端会渲染成「可信度低 0分」，看起来像算错了。返回 None 让前端不渲染
+        这个标签（前端另有兜底，历史数据里的 refused 消息同样不显示）。
+        """
+        if answer_type in (AnswerType.refused.value, AnswerType.smalltalk.value):
+            return None
+        if confidence is None:
+            return None
+        return scorer.level(confidence)
 
     @staticmethod
     def _is_refusal_text(text: str) -> bool:
@@ -643,14 +869,26 @@ class QaService:
         return "\n".join(lines)
 
     @staticmethod
-    def _answer_cache_key(db: Session, question: str, payload: dict) -> Optional[str]:
-        """答案缓存的键（P0 一致性）；指纹计算失败时返回 None（跳过缓存，不影响问答）。"""
+    def _answer_cache_scope_key(
+        db: Session, question: str, payload: dict
+    ) -> Tuple[Optional[str], Optional[str]]:
+        """返回 (语义 scope, 精确键)；指纹计算失败时返回 (None, None)，不影响问答。"""
         try:
             fingerprint = answer_cache.index_fingerprint(db)
         except Exception as exc:  # pragma: no cover - 指纹是优化项，失败不应阻断问答
             logger.debug("索引指纹计算失败，本次跳过答案缓存: {}", exc)
-            return None
-        return answer_cache.make_key(
+            return None, None
+        scope = answer_cache.make_scope(
+            kb_ids=payload.get("kb_ids"),
+            mode=payload.get("mode"),
+            categories=payload.get("categories"),
+            timeliness=payload.get("timeliness"),
+            top_k=payload.get("top_k") or settings.final_top_n,
+            fingerprint=fingerprint,
+            prompt_version=effective_prompt_version(),
+            model=settings.llm_model,
+        )
+        key = answer_cache.make_key(
             question=question,
             kb_ids=payload.get("kb_ids"),
             mode=payload.get("mode"),
@@ -661,6 +899,31 @@ class QaService:
             prompt_version=effective_prompt_version(),
             model=settings.llm_model,
         )
+        return scope, key
+
+    async def _semantic_equivalent(self, asked: str, cached: str) -> bool:
+        """LLM 复核：两个问题是否在问同一件事（GPTCache 两步法的第二步）。
+
+        只在 ``answer_cache_semantic_verify=true`` 时调用：先用较低的
+        ``verify_threshold`` 粗筛出候选，再让它挡掉「数字相同但问的不是一回事」
+        这类高相似度误命中。失败/超时一律按未命中处理 —— 宁可多检索一次，
+        也不回放错答案。
+        """
+        prompt = (
+            "判断下面两个用户问题是否在问同一件事，即能否用同一个答案回答。\n"
+            "只要问的对象、指标或结论不同，就判为“否”。\n"
+            f"问题A：{asked}\n"
+            f"问题B：{cached}\n"
+            "只输出一个字：是 或 否。"
+        )
+        try:
+            llm = llm_factory.get_llm()
+            reply = await asyncio.wait_for(llm.ainvoke(prompt), timeout=3.0)
+            text = str(getattr(reply, "content", reply)).strip()
+            return text.startswith("是") or text.lower().startswith("yes")
+        except Exception as exc:  # pragma: no cover - 复核失败不影响主流程
+            logger.debug("语义复核调用失败，按未命中处理: {}", exc)
+            return False
 
     async def _replay_cached(
         self,
@@ -673,11 +936,15 @@ class QaService:
         cached: dict,
         latency: dict,
         t0: float,
+        cache_kind: str = "hit",
+        score: Optional[float] = None,
+        matched_question: str = "",
     ) -> AsyncIterator[Tuple[str, dict]]:
-        """回放答案缓存（P0 一致性）：事件序列与正常回答一致，但不再调 LLM/检索。
+        """回放答案缓存：事件序列与正常回答一致，但不再调 LLM/检索。
 
         meta 阶段就把引用下发，token 按 120 字分块立即推送，前端体验与流式一致；
-        latency_detail 带 ``cache="hit"``，便于报告区分「缓存回放」与「真实生成」。
+        latency_detail 带 ``cache="hit"|"semantic"``，语义命中再带 ``cache_score`` 与
+        ``cache_matched``，便于报告区分「精确回放 / 语义回放 / 真实生成」。
         """
         assistant_msg_id = self._save_assistant_placeholder(db, session, user, user_msg, payload)
         citations = [
@@ -685,8 +952,13 @@ class QaService:
             for d in (cached.get("citations") or [])
             if isinstance(d, dict)
         ]
-        latency["llm_ttft"] = int((time.perf_counter() - t0) * 1000)
-        latency["cache"] = "hit"
+        latency["prepare"] = int((time.perf_counter() - t0) * 1000)
+        latency["llm_ttft"] = latency["prepare"]
+        latency["cache"] = cache_kind
+        if score is not None:
+            latency["cache_score"] = round(float(score), 4)
+        if matched_question:
+            latency["cache_matched"] = matched_question
         yield (
             "meta",
             {
@@ -724,7 +996,7 @@ class QaService:
             {
                 "answer_type": str(cached.get("answer_type") or AnswerType.answered.value),
                 "confidence": cached.get("confidence"),
-                "confidence_level": scorer.level(cached.get("confidence")),
+                "confidence_level": self._confidence_level(str(cached.get("answer_type") or AnswerType.answered.value), cached.get("confidence")),
                 "latency_ms": latency["total"],
                 "latency_detail": dict(latency),
                 "token_usage": cached.get("token_usage") or {},
@@ -753,7 +1025,8 @@ class QaService:
         不写入答案缓存（话术是确定性的，缓存没有意义）。
         """
         assistant_msg_id = self._save_assistant_placeholder(db, session, user, user_msg, payload)
-        latency["llm_ttft"] = int((time.perf_counter() - t0) * 1000)
+        latency["prepare"] = int((time.perf_counter() - t0) * 1000)
+        latency["llm_ttft"] = latency["prepare"]
         latency["smalltalk"] = 1
         yield (
             "meta",
@@ -837,6 +1110,8 @@ class QaService:
         message.answer_type = answer_type
         message.confidence = confidence
         message.latency_ms = int((time.perf_counter() - t0) * 1000)
+        # 首字分层拆解写进落库与 done 事件，前端「耗时明细」直接渲染，无需自己拼口径
+        latency["stages"] = latency_stages(latency)
         message.latency_detail = dict(latency)
         message.model_name = model_name or None
         message.token_usage = dict(token_usage) if token_usage else None
