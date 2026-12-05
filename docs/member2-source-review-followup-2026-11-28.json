@@ -1,0 +1,5119 @@
+{
+  "input": "D:\\PROJECT\\xinyada\\_archive\\2026-11-28\\backup-before-followup\\知识点总表_已核验.xlsx",
+  "output": "D:\\PROJECT\\xinyada\\tmp\\source-review-20261128\\知识点总表_复核完成.xlsx",
+  "knowledge_points_reviewed": 90,
+  "input_sha256": "c99d4ac3fe730c0c4f694bc9bef1d16c38c04454bc2363994d1c6a0f300edada",
+  "output_sha256": "20e0734c6216363167a8bb9ca086d703f1839ab803f02cdc8a17551f54d6fa87",
+  "resolved": [
+    {
+      "code": "KP-INS-0347",
+      "source_file": "insurance_保险销售行为管理办法.pdf",
+      "article_no": "第二十八条",
+      "page_start": 12,
+      "page_end": 12,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "passed",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-SEC-0020",
+      "source_file": "securities_中华人民共和国证券法.pdf",
+      "article_no": "第十一条",
+      "page_start": 5,
+      "page_end": 5,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "passed",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-SEC-0032",
+      "source_file": "securities_中华人民共和国证券法.pdf",
+      "article_no": "第十六条",
+      "page_start": 7,
+      "page_end": 7,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "rejected",
+      "review_after": "rejected"
+    },
+    {
+      "code": "KP-BANK-0174",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第二十四条",
+      "page_start": 7,
+      "page_end": 7,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0193",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第三十四条",
+      "page_start": 10,
+      "page_end": 11,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0211",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第四十三条",
+      "page_start": 14,
+      "page_end": 14,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "passed",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0229",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第五十三条",
+      "page_start": 17,
+      "page_end": 17,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0279",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第八十二条",
+      "page_start": 26,
+      "page_end": 27,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0288",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第八十七条",
+      "page_start": 28,
+      "page_end": 28,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0311",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第九十四条",
+      "page_start": 34,
+      "page_end": 34,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0358",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百二十一条",
+      "page_start": 41,
+      "page_end": 42,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0361",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百二十三条",
+      "page_start": 42,
+      "page_end": 42,
+      "method": "PDF条号限定后精确匹配；PDF第42页公式及下标已可视复核（公式以等价文本表示）",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0362",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百二十三条",
+      "page_start": 42,
+      "page_end": 42,
+      "method": "PDF条号限定后精确匹配；PDF第42页公式及下标已可视复核（公式以等价文本表示）",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0398",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百五十五条",
+      "page_start": 52,
+      "page_end": 53,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0433",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百七十八条",
+      "page_start": 61,
+      "page_end": 61,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "passed",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0440",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百八十一条",
+      "page_start": 63,
+      "page_end": 63,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "passed",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0458",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百八十一条",
+      "page_start": 64,
+      "page_end": 64,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "rejected",
+      "review_after": "rejected"
+    },
+    {
+      "code": "KP-BANK-0471",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百九十二条",
+      "page_start": 67,
+      "page_end": 67,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0487",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第二百条",
+      "page_start": 70,
+      "page_end": 70,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0489",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第二百条",
+      "page_start": 70,
+      "page_end": 70,
+      "method": "PDF条号限定后精确匹配",
+      "review_before": "passed",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0653",
+      "source_file": "banking_存款保险条例.docx",
+      "article_no": "第二条",
+      "page_start": null,
+      "page_end": null,
+      "method": "DOCX条号与引文核对通过；无固定物理页码",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0654",
+      "source_file": "banking_存款保险条例.docx",
+      "article_no": "第三条",
+      "page_start": null,
+      "page_end": null,
+      "method": "DOCX条号与引文核对通过；无固定物理页码",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0655",
+      "source_file": "banking_存款保险条例.docx",
+      "article_no": "第四条",
+      "page_start": null,
+      "page_end": null,
+      "method": "DOCX条号与引文核对通过；无固定物理页码",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0656",
+      "source_file": "banking_存款保险条例.docx",
+      "article_no": "第五条",
+      "page_start": null,
+      "page_end": null,
+      "method": "DOCX条号与引文核对通过；无固定物理页码",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0657",
+      "source_file": "banking_存款保险条例.docx",
+      "article_no": "第五条",
+      "page_start": null,
+      "page_end": null,
+      "method": "DOCX条号与引文核对通过；无固定物理页码",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0658",
+      "source_file": "banking_存款保险条例.docx",
+      "article_no": "第六条",
+      "page_start": null,
+      "page_end": null,
+      "method": "DOCX条号与引文核对通过；无固定物理页码",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0659",
+      "source_file": "banking_存款保险条例.docx",
+      "article_no": "第八条",
+      "page_start": null,
+      "page_end": null,
+      "method": "DOCX条号与引文核对通过；无固定物理页码",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0660",
+      "source_file": "banking_存款保险条例.docx",
+      "article_no": "第九条",
+      "page_start": null,
+      "page_end": null,
+      "method": "DOCX条号与引文核对通过；无固定物理页码",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0661",
+      "source_file": "banking_存款保险条例.docx",
+      "article_no": "第十条",
+      "page_start": null,
+      "page_end": null,
+      "method": "DOCX条号与引文核对通过；无固定物理页码",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0662",
+      "source_file": "banking_存款保险条例.docx",
+      "article_no": "第十一条",
+      "page_start": null,
+      "page_end": null,
+      "method": "DOCX条号与引文核对通过；无固定物理页码",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0663",
+      "source_file": "banking_存款保险条例.docx",
+      "article_no": "第十八条",
+      "page_start": null,
+      "page_end": null,
+      "method": "DOCX条号与引文核对通过；无固定物理页码",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0664",
+      "source_file": "banking_存款保险条例.docx",
+      "article_no": "第十九条",
+      "page_start": null,
+      "page_end": null,
+      "method": "DOCX条号与引文核对通过；无固定物理页码",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0665",
+      "source_file": "banking_存款保险条例.docx",
+      "article_no": "第二十一条",
+      "page_start": null,
+      "page_end": null,
+      "method": "DOCX条号与引文核对通过；无固定物理页码",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0140",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第六条",
+      "page_start": 1,
+      "page_end": 3,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0146",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第六条",
+      "page_start": 2,
+      "page_end": 3,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0152",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第十一条",
+      "page_start": 3,
+      "page_end": 4,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0162",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第十五条",
+      "page_start": 5,
+      "page_end": 6,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0167",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第十九条",
+      "page_start": 6,
+      "page_end": 6,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文；第6页原图三项公式已可视核对",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0179",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第二十八条",
+      "page_start": 8,
+      "page_end": 9,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0180",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第二十八条",
+      "page_start": 8,
+      "page_end": 9,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0192",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第三十四条",
+      "page_start": 10,
+      "page_end": 11,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0196",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第三十五条",
+      "page_start": 11,
+      "page_end": 12,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0198",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第三十五条",
+      "page_start": 11,
+      "page_end": 12,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0203",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第三十七条",
+      "page_start": 12,
+      "page_end": 13,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0216",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第四十五条",
+      "page_start": 14,
+      "page_end": 15,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0219",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第四十七条",
+      "page_start": 15,
+      "page_end": 16,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0234",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第五十八条",
+      "page_start": 17,
+      "page_end": 18,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0236",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第六十条",
+      "page_start": 18,
+      "page_end": 19,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0243",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第六十五条",
+      "page_start": 19,
+      "page_end": 20,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0245",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第六十六条",
+      "page_start": 20,
+      "page_end": 21,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0246",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第六十六条",
+      "page_start": 20,
+      "page_end": 21,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0253",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第七十条",
+      "page_start": 21,
+      "page_end": 22,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0255",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第七十一条",
+      "page_start": 22,
+      "page_end": 23,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0264",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第七十三条",
+      "page_start": 23,
+      "page_end": 24,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0271",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第七十六条",
+      "page_start": 24,
+      "page_end": 25,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0276",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第八十条",
+      "page_start": 25,
+      "page_end": 26,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0283",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第八十二条",
+      "page_start": 26,
+      "page_end": 27,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0285",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第八十四条",
+      "page_start": 27,
+      "page_end": 28,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0289",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第八十八条",
+      "page_start": 28,
+      "page_end": 29,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0299",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第九十二条",
+      "page_start": 31,
+      "page_end": 32,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0306",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第九十三条",
+      "page_start": 32,
+      "page_end": 34,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0328",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百零二条",
+      "page_start": 36,
+      "page_end": 37,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0330",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百零二条",
+      "page_start": 36,
+      "page_end": 37,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0345",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百一十三条",
+      "page_start": 39,
+      "page_end": 40,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0353",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百一十八条",
+      "page_start": 40,
+      "page_end": 41,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0354",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百一十八条",
+      "page_start": 40,
+      "page_end": 41,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0369",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百三十条",
+      "page_start": 44,
+      "page_end": 45,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0372",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百三十三条",
+      "page_start": 45,
+      "page_end": 46,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0375",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百三十六条",
+      "page_start": 46,
+      "page_end": 47,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0378",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百三十九条",
+      "page_start": 47,
+      "page_end": 48,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0381",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百四十一条",
+      "page_start": 48,
+      "page_end": 49,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0386",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百四十六条",
+      "page_start": 49,
+      "page_end": 50,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0395",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百五十二条",
+      "page_start": 51,
+      "page_end": 52,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0401",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百五十八条",
+      "page_start": 53,
+      "page_end": 54,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0410",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百六十五条",
+      "page_start": 55,
+      "page_end": 56,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0415",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百六十八条",
+      "page_start": 56,
+      "page_end": 57,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0421",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百七十一条",
+      "page_start": 57,
+      "page_end": 58,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0424",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百七十四条",
+      "page_start": 58,
+      "page_end": 59,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0426",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百七十六条",
+      "page_start": 59,
+      "page_end": 60,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0428",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百七十八条",
+      "page_start": 60,
+      "page_end": 61,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0434",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百七十九条",
+      "page_start": 61,
+      "page_end": 62,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0435",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百七十九条",
+      "page_start": 61,
+      "page_end": 62,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0438",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百八十一条",
+      "page_start": 62,
+      "page_end": 64,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0459",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百八十二条",
+      "page_start": 64,
+      "page_end": 65,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0463",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百八十六条",
+      "page_start": 65,
+      "page_end": 66,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0468",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百八十九条",
+      "page_start": 66,
+      "page_end": 67,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0473",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第一百九十三条",
+      "page_start": 67,
+      "page_end": 68,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0493",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第二百零二条",
+      "page_start": 70,
+      "page_end": 71,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0495",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第二百零四条",
+      "page_start": 71,
+      "page_end": 72,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    },
+    {
+      "code": "KP-BANK-0498",
+      "source_file": "banking_商业银行资本管理办法.pdf",
+      "article_no": "第二百零六条",
+      "page_start": 72,
+      "page_end": 73,
+      "method": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文",
+      "review_before": "doubted",
+      "review_after": "passed"
+    }
+  ],
+  "complete_article_resolved": [
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十八条:29",
+      "file": "insurance_保险销售行为管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 12,
+      "page_end": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十七条:304",
+      "file": "banking_商业银行流动性风险管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 11,
+      "page_end": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十八条:555",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十四条:561",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 7,
+      "page_end": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十四条:571",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 10,
+      "page_end": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十一条:578",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 13,
+      "page_end": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十三条:580",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 14,
+      "page_end": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十三条:590",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 17,
+      "page_end": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十二条:619",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 26,
+      "page_end": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十七条:624",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 28,
+      "page_end": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十四条:631",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 34,
+      "page_end": 34
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零三条:640",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 37,
+      "page_end": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零七条:644",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 37,
+      "page_end": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十条:647",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 38,
+      "page_end": 38
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十二条:649",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 39,
+      "page_end": 39
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十五条:652",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 40,
+      "page_end": 40
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十一条:658",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 41,
+      "page_end": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十三条:660",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "第42页文字及原图公式已核对；公式见同条知识点等价转写",
+      "page_start": 42,
+      "page_end": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十九条:666",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 44,
+      "page_end": 44
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十九条:676",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 47,
+      "page_end": 48
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十五条:692",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 52,
+      "page_end": 53
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十二条:729",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 67,
+      "page_end": 67
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二百条:737",
+      "file": "banking_商业银行资本管理办法.pdf",
+      "method": "按PDF条文边界复核，移除误并章节标题并恢复项序号",
+      "page_start": 70,
+      "page_end": 70
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第一条:1315",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二条:1316",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第三条:1317",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第四条:1318",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第五条:1319",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第六条:1320",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第七条:1321",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第八条:1322",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第九条:1323",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十条:1324",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十一条:1325",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十二条:1326",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十三条:1327",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十四条:1328",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十五条:1329",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十六条:1330",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十七条:1331",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十八条:1332",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十九条:1333",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十条:1334",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十一条:1335",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十二条:1336",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十三条:1337",
+      "file": "banking_存款保险条例.docx",
+      "method": "DOCX条号原文已核对，无固定物理页码",
+      "page_start": null,
+      "page_end": null
+    }
+  ],
+  "complete_article_pending": [],
+  "source_sha256": {
+    "insurance_保险销售行为管理办法.pdf": "712e20c20b410b668f789db1bcc1147112fd6e7ecfcf511cfba98c24b6240e1c",
+    "securities_中华人民共和国证券法.pdf": "ec3ca458d786a4b82250c40ba93606ea34ed4126cb6ec2de8df3e45ee4a5ac72",
+    "banking_商业银行资本管理办法.pdf": "3544a7763aa856e7ecd9edced1b6013e266061fbdcc0f1d4237f26b8b27c2166",
+    "banking_存款保险条例.docx": "bec4c30d6d24a90c55e3b169b1a434993a3f32eab77904a463cc4328a75cefd9",
+    "banking_商业银行流动性风险管理办法.pdf": "960818c95d03f3fdd840844a26d2ca96647a7c00cdfa67be8aed0d3a7413446a"
+  },
+  "changes": [
+    {
+      "sheet": "知识点总表",
+      "code": "KP-INS-0347",
+      "field": "content",
+      "before": "根据《保险销售行为管理办法》第二十八条：\n保险公司、保险中介机构、保险销售人员在销售保险时，发现投保人具有下列情形之一的，应当建议投保人终止投保：\n投保人的保险需求与所销售的保险产品明显不符的；\n投保人持续承担保险费的能力明显不足的；\n投保人已购买以补偿损失为目的的同类型保险，继续投保属于重复保险或者超额保险的。\n投保人不接受终止投保建议，仍然要求订立保险合同的，保险公司、保险中介机构应当向投保人说明有关风险，并确认销售行为的继续是出于投保人的自身意愿。",
+      "after": "根据《保险销售行为管理办法》第二十八条：\n保险公司、保险中介机构、保险销售人员在销售保险时，发现投保人具有下列情形之一的，应当建议投保人终止投保：（一）投保人的保险需求与所销售的保险产品明显不符的；（二）投保人持续承担保险费的能力明显不足的；（三）投保人已购买以补偿损失为目的的同类型保险，继续投保属于重复保险或者超额保险的。投保人不接受终止投保建议，仍然要求订立保险合同的，保险公司、保险中介机构应当向投保人说明有关风险，并确认销售行为的继续是出于投保人的自身意愿。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-INS-0347",
+      "field": "quote_text",
+      "before": "保险公司、保险中介机构、保险销售人员在销售保险时，发现投保人具有下列情形之一的，应当建议投保人终止投保：\n投保人的保险需求与所销售的保险产品明显不符的；\n投保人持续承担保险费的能力明显不足的；\n投保人已购买以补偿损失为目的的同类型保险，继续投保属于重复保险或者超额保险的。\n投保人不接受终止投保建议，仍然要求订立保险合同的，保险公司、保险中介机构应当向投保人说明有关风险，并确认销售行为的继续是出于投保人的自身意愿。",
+      "after": "保险公司、保险中介机构、保险销售人员在销售保险时，发现投保人具有下列情形之一的，应当建议投保人终止投保：（一）投保人的保险需求与所销售的保险产品明显不符的；（二）投保人持续承担保险费的能力明显不足的；（三）投保人已购买以补偿损失为目的的同类型保险，继续投保属于重复保险或者超额保险的。投保人不接受终止投保建议，仍然要求订立保险合同的，保险公司、保险中介机构应当向投保人说明有关风险，并确认销售行为的继续是出于投保人的自身意愿。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-INS-0347",
+      "field": "review_note",
+      "before": null,
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-INS-0347",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-INS-0347",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-INS-0347",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-SEC-0020",
+      "field": "title",
+      "before": "依照本法规定聘请保荐人的，还如何报送保荐人出具的发行保荐书？",
+      "after": "设立股份有限公司公开发行股票时，聘请保荐人的还需报送什么？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-SEC-0020",
+      "field": "content",
+      "before": "根据《中华人民共和国证券法》第十一条：\n依照《中华人民共和国证券法》规定聘请保荐人的，还应当报送保荐人出具的发行保荐书。\n适用条件与同条上下文：\n设立股份有限公司公开发行股票，应当符合《中华人民共和国公司法》规定的条件和经国务院批准的国务院证券监督管理机构规定的其他条件，向国务院证券监督管理机构报送募股申请和下列文件：\n（一）公司章程；\n（二）发起人协议；\n（三）发起人姓名或者名称，发起人认购的股份数、出资种类及验资证明；\n（四）招股说明书；\n（五）代收股款银行的名称及地址；\n（六）承销机构名称及有关的协议。\n依照《中华人民共和国证券法》规定聘请保荐人的，还应当报送保荐人出具的发行保荐书。\n法律、行政法规规定设立公司必须报经批准的，还应当提交相应的批准文件。",
+      "after": "根据《中华人民共和国证券法》第十一条，设立股份有限公司公开发行股票时，依照该法规定聘请保荐人的，还应当报送保荐人出具的发行保荐书。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-SEC-0020",
+      "field": "review_note",
+      "before": null,
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-SEC-0020",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-SEC-0020",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 5
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-SEC-0020",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-SEC-0032",
+      "field": "title",
+      "before": "依照本法规定聘请保荐人的，还如何报送保荐人出具的发行保荐书？",
+      "after": "申请公开发行公司债券时，聘请保荐人的还需报送什么？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-SEC-0032",
+      "field": "content",
+      "before": "根据《中华人民共和国证券法》第十六条：\n依照《中华人民共和国证券法》规定聘请保荐人的，还应当报送保荐人出具的发行保荐书。\n适用条件与同条上下文：\n申请公开发行公司债券，应当向国务院授权的部门或者国务院证券监督管理机构报送下列文件：\n（一）公司营业执照；\n（二）公司章程；\n（三）公司债券募集办法；\n（四）国务院授权的部门或者国务院证券监督管理机构规定的其他文件。\n依照《中华人民共和国证券法》规定聘请保荐人的，还应当报送保荐人出具的发行保荐书。",
+      "after": "根据《中华人民共和国证券法》第十六条，申请公开发行公司债券时，依照该法规定聘请保荐人的，还应当报送保荐人出具的发行保荐书。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-SEC-0032",
+      "field": "page_no",
+      "before": "7",
+      "after": 7
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-SEC-0032",
+      "field": "review_note",
+      "before": "与KP-SEC-0020重复，保留该编号。",
+      "after": "原文已核对；保留原重复候选剔除决定，未发布。"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-SEC-0032",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-SEC-0032",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-SEC-0032",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0174",
+      "field": "title",
+      "before": "商业银行在计算调整后表内外资产余额时,除本办法附件19另有规定外，不考虑抵质押品、保证和信用衍生工具等信用风险缓释因素有哪些具体规定？",
+      "after": "计算调整后表内外资产余额时，能否考虑信用风险缓释因素？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0174",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第二十四条：\n商业银行在计算调整后表内外资产余额时,除《商业银行资本管理办法》附件19另有规定外，不考虑抵质押品、保证和信用衍生工具等信用风险缓释因素。\n资本监管要求",
+      "after": "根据《商业银行资本管理办法》第二十四条：\n商业银行在计算调整后表内外资产余额时,除《商业银行资本管理办法》附件19另有规定外，不考虑抵质押品、保证和信用衍生工具等信用风险缓释因素。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0174",
+      "field": "quote_text",
+      "before": "商业银行在计算调整后表内外资产余额时,除本办法附件19另有规定外，不考虑抵质押品、保证和信用衍生工具等信用风险缓释因素。\n资本监管要求",
+      "after": "商业银行在计算调整后表内外资产余额时,除本办法附件19另有规定外，不考虑抵质押品、保证和信用衍生工具等信用风险缓释因素。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0174",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0174",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0174",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0174",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0174",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0193",
+      "field": "title",
+      "before": "什么是超额损失准备？",
+      "after": "权重法和内部评级法中的超额损失准备如何定义、计入二级资本？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0193",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第三十四条：\n二级资本包括：\n（一）二级资本工具及其溢价。\n商业银行发行的二级资本工具在距到期日前最后五年，可计入二级资本的金额，应按100％、80％、60％、40％、20％的比例逐年减计。\n（二）超额损失准备。\n1.商业银行采用权重法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的1.25％。\n前款所称超额损失准备是指商业银行实际计提的损失准备超过损失准备最低要求的部分。损失准备最低要求由国家金融监督管理总局另行规定。\n2.商业银行采用内部评级法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的0.6％。\n前款所称超额损失准备是指商业银行实际计提的损失准备超过预期损失的部分。\n（三）少数股东资本可计入部分。\n资本扣除项",
+      "after": "根据《商业银行资本管理办法》第三十四条，采用权重法时，超额损失准备指实际计提的损失准备超过损失准备最低要求的部分，可计入二级资本，但不超过信用风险加权资产的1.25%；最低要求由金融监管总局另行规定。采用内部评级法时，超额损失准备指实际计提的损失准备超过预期损失的部分，可计入二级资本，但不超过信用风险加权资产的0.6%。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0193",
+      "field": "quote_text",
+      "before": "二级资本包括：\n（一）二级资本工具及其溢价。\n商业银行发行的二级资本工具在距到期日前最后五年，可计入二级资本的金额，应按100％、80％、60％、40％、20％的比例逐年减计。\n（二）超额损失准备。\n1.商业银行采用权重法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的1.25％。\n前款所称超额损失准备是指商业银行实际计提的损失准备超过损失准备最低要求的部分。损失准备最低要求由国家金融监督管理总局另行规定。\n2.商业银行采用内部评级法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的0.6％。\n前款所称超额损失准备是指商业银行实际计提的损失准备超过预期损失的部分。\n（三）少数股东资本可计入部分。\n资本扣除项",
+      "after": "二级资本包括：（一）二级资本工具及其溢价。商业银行发行的二级资本工具在距到期日前最后五年，可计入二级资本的金额，应按100％、80％、60％、40％、20％的比例逐年减计。（二）超额损失准备。1.商业银行采用权重法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的1.25％。前款所称超额损失准备是指商业银行实际计提的损失准备超过损失准备最低要求的部分。损失准备最低要求由国家金融监督管理总局另行规定。2.商业银行采用内部评级法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的0.6％。前款所称超额损失准备是指商业银行实际计提的损失准备超过预期损失的部分。（三）少数股东资本可计入部分。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0193",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0193",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0193",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 10
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0193",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0193",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0211",
+      "field": "title",
+      "before": "附属公司核心一级资本用于满足核心一级资本最低要求时，如何确定可计入并表的金额？",
+      "after": "附属公司少数股东核心一级资本可计入并表的限额如何确定？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0211",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第四十三条：\n最低要求和储备资本要求为下面两项中较小者：\n适用条件与同条上下文：\n附属公司核心一级资本中少数股东资本用于满足核心一级资本最低要求和储备资本要求的部分，可计入并表核心一级资本。\n最低要求和储备资本要求为下面两项中较小者：\n附属公司核心一级资本最低要求加储备资本要求。\n（二）母公司并表核心一级资本最低要求与储备资本要求归属于附属公司的部分。",
+      "after": "根据《商业银行资本管理办法》第四十三条：\n附属公司核心一级资本中少数股东资本用于满足核心一级资本最低要求和储备资本要求的部分，可计入并表核心一级资本。最低要求和储备资本要求为下面两项中较小者：（一）附属公司核心一级资本最低要求加储备资本要求。（二）母公司并表核心一级资本最低要求与储备资本要求归属于附属公司的部分。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0211",
+      "field": "quote_text",
+      "before": "最低要求和储备资本要求为下面两项中较小者：",
+      "after": "附属公司核心一级资本中少数股东资本用于满足核心一级资本最低要求和储备资本要求的部分，可计入并表核心一级资本。最低要求和储备资本要求为下面两项中较小者：（一）附属公司核心一级资本最低要求加储备资本要求。（二）母公司并表核心一级资本最低要求与储备资本要求归属于附属公司的部分。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0211",
+      "field": "review_note",
+      "before": "已核对原文引文和页码；标题已改为区分核心一级资本、一级资本与总资本的具体问题。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0211",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0211",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0211",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0229",
+      "field": "title",
+      "before": "商业银行如何按照相关办法附件12的规定计量银行账簿资产管理产品的信用风险加权资产？",
+      "after": "银行账簿资产管理产品的信用风险加权资产按哪个附件计量？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0229",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第五十三条：\n商业银行应按照《商业银行资本管理办法》附件12的规定计量银行账簿资产管理产品的信用风险加权资产。\n权重法",
+      "after": "根据《商业银行资本管理办法》第五十三条：\n商业银行应按照《商业银行资本管理办法》附件12的规定计量银行账簿资产管理产品的信用风险加权资产。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0229",
+      "field": "quote_text",
+      "before": "商业银行应按照本办法附件12的规定计量银行账簿资产管理产品的信用风险加权资产。\n权重法",
+      "after": "商业银行应按照本办法附件12的规定计量银行账簿资产管理产品的信用风险加权资产。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0229",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0229",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0229",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0229",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0229",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0279",
+      "field": "title",
+      "before": "商业银行各类表外项目的信用转换系数有哪些具体规定？",
+      "after": "商业银行各类表外项目的信用转换系数及例外条件是什么？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0279",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第八十二条：\n商业银行各类表外项目的信用转换系数。\n（一）等同于贷款的授信业务的信用转换系数为100%。\n（二）贷款承诺的信用转换系数为40%，其中可随时无条件撤销的贷款承诺的信用转换系数为10%。满足《商业银行资本管理办法》附件3规定的特定条件的可随时无条件撤销的贷款承诺可豁免计量信用风险加权资产。\n未使用的信用卡授信额度的信用转换系数为40%，但符合以下条件的未使用的信用卡授信额度的信用转换系数为20%。\n1.授信对象为自然人，授信方式为无担保循环授信。\n2.对同一持卡人的授信额度不超过100万元人民币。\n3.商业银行应至少每年一次评估持卡人的信用程度，按季监控授信额度的使用情况；若持卡人信用状况恶化，商业银行有权降低甚至取消授信额度。\n（四）票据发行便利和循环认购便利的信用转换系数为50%。\n（五）银行借出的证券或用作抵押物的证券，信用转换系数为100%。\n（六）与贸易直接相关的短期或有项目，信用转换系数为20%，其中基于服务贸易的国内信用证的信用转换系数为50%。\n（七）与交易直接相关的或有项目，信用转换系数为50%。\n（八）信用风险仍在银行的资产销售与购买协议，信用转换系数为100%。\n（九）远期资产购买、远期定期存款、部分交款的股票及证券，信用转换系数为100%。\n（十）其他表外项目的信用转换系数均为100%。",
+      "after": "根据《商业银行资本管理办法》第八十二条：\n商业银行各类表外项目的信用转换系数。（一）等同于贷款的授信业务的信用转换系数为100%。（二）贷款承诺的信用转换系数为40%，其中可随时无条件撤销的贷款承诺的信用转换系数为10%。满足《商业银行资本管理办法》附件3规定的特定条件的可随时无条件撤销的贷款承诺可豁免计量信用风险加权资产。（三）未使用的信用卡授信额度的信用转换系数为40%，但符合以下条件的未使用的信用卡授信额度的信用转换系数为20%。1.授信对象为自然人，授信方式为无担保循环授信。2.对同一持卡人的授信额度不超过100万元人民币。3.商业银行应至少每年一次评估持卡人的信用程度，按季监控授信额度的使用情况；若持卡人信用状况恶化，商业银行有权降低甚至取消授信额度。（四）票据发行便利和循环认购便利的信用转换系数为50%。（五）银行借出的证券或用作抵押物的证券，信用转换系数为100%。（六）与贸易直接相关的短期或有项目，信用转换系数为20%，其中基于服务贸易的国内信用证的信用转换系数为50%。（七）与交易直接相关的或有项目，信用转换系数为50%。（八）信用风险仍在银行的资产销售与购买协议，信用转换系数为100%。（九）远期资产购买、远期定期存款、部分交款的股票及证券，信用转换系数为100%。（十）其他表外项目的信用转换系数均为100%。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0279",
+      "field": "quote_text",
+      "before": "商业银行各类表外项目的信用转换系数。\n（一）等同于贷款的授信业务的信用转换系数为100%。\n（二）贷款承诺的信用转换系数为40%，其中可随时无条件撤销的贷款承诺的信用转换系数为10%。满足本办法附件3规定的特定条件的可随时无条件撤销的贷款承诺可豁免计量信用风险加权资产。\n未使用的信用卡授信额度的信用转换系数为40%，但符合以下条件的未使用的信用卡授信额度的信用转换系数为20%。\n1.授信对象为自然人，授信方式为无担保循环授信。\n2.对同一持卡人的授信额度不超过100万元人民币。\n3.商业银行应至少每年一次评估持卡人的信用程度，按季监控授信额度的使用情况；若持卡人信用状况恶化，商业银行有权降低甚至取消授信额度。\n（四）票据发行便利和循环认购便利的信用转换系数为50%。\n（五）银行借出的证券或用作抵押物的证券，信用转换系数为100%。\n（六）与贸易直接相关的短期或有项目，信用转换系数为20%，其中基于服务贸易的国内信用证的信用转换系数为50%。\n（七）与交易直接相关的或有项目，信用转换系数为50%。\n（八）信用风险仍在银行的资产销售与购买协议，信用转换系数为100%。\n（九）远期资产购买、远期定期存款、部分交款的股票及证券，信用转换系数为100%。\n（十）其他表外项目的信用转换系数均为100%。",
+      "after": "商业银行各类表外项目的信用转换系数。（一）等同于贷款的授信业务的信用转换系数为100%。（二）贷款承诺的信用转换系数为40%，其中可随时无条件撤销的贷款承诺的信用转换系数为10%。满足本办法附件3规定的特定条件的可随时无条件撤销的贷款承诺可豁免计量信用风险加权资产。（三）未使用的信用卡授信额度的信用转换系数为40%，但符合以下条件的未使用的信用卡授信额度的信用转换系数为20%。1.授信对象为自然人，授信方式为无担保循环授信。2.对同一持卡人的授信额度不超过100万元人民币。3.商业银行应至少每年一次评估持卡人的信用程度，按季监控授信额度的使用情况；若持卡人信用状况恶化，商业银行有权降低甚至取消授信额度。（四）票据发行便利和循环认购便利的信用转换系数为50%。（五）银行借出的证券或用作抵押物的证券，信用转换系数为100%。（六）与贸易直接相关的短期或有项目，信用转换系数为20%，其中基于服务贸易的国内信用证的信用转换系数为50%。（七）与交易直接相关的或有项目，信用转换系数为50%。（八）信用风险仍在银行的资产销售与购买协议，信用转换系数为100%。（九）远期资产购买、远期定期存款、部分交款的股票及证券，信用转换系数为100%。（十）其他表外项目的信用转换系数均为100%。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0279",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0279",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0279",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 26
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0279",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0279",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0288",
+      "field": "title",
+      "before": "合格质物质押的风险暴露的风险权重应的最低要求是多少？",
+      "after": "合格质物质押风险暴露的风险权重最低为多少，有何例外？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0288",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第八十七条：\n合格质物质押的风险暴露的风险权重应不低于20%，满足《商业银行资本管理办法》附件3规定的特定条件的风险暴露不受上述底线约束。\n内部评级法",
+      "after": "根据《商业银行资本管理办法》第八十七条：\n合格质物质押的风险暴露的风险权重应不低于20%，满足《商业银行资本管理办法》附件3规定的特定条件的风险暴露不受上述底线约束。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0288",
+      "field": "quote_text",
+      "before": "合格质物质押的风险暴露的风险权重应不低于20%，满足本办法附件3规定的特定条件的风险暴露不受上述底线约束。\n内部评级法",
+      "after": "合格质物质押的风险暴露的风险权重应不低于20%，满足本办法附件3规定的特定条件的风险暴露不受上述底线约束。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0288",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0288",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0288",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0288",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0288",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0311",
+      "field": "title",
+      "before": "商业银行如何按照以下方法确定有效期限？",
+      "after": "内部评级法下风险暴露的有效期限及短期例外如何确定？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0311",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第九十四条：\n商业银行应按照以下方法确定有效期限：\n（一）商业银行采用初级内部评级法，非零售风险暴露的有效期限为2.5年。回购类交易的有效期限为0.5年。\n（二）商业银行采用高级内部评级法，有效期限为内部估计的有效期限与1年中的较大值，但最大不超过5年。中小企业风险暴露的有效期限可以采用2.5年。\n（三）对于下列短期风险暴露，有效期限为内部估计的有效期限与1天中的较大值：\n1．原始期限1年以内全额抵押的场外衍生品交易、保证金贷款、回购交易和证券借贷交易。交易文件中必须包括按日重新估值并调整保证金，且在交易对手违约或未能补足保证金时可以及时平仓或处置抵押品的条款。\n2.原始期限1年以内自我清偿性的贸易融资，包括开立的和保兑的信用证。\n3.原始期限3个月以内的其他短期风险暴露，包括：场外衍生品交易、保证金贷款、回购交易、证券借贷，短期贷款和存款，证券和外汇清算而产生的风险暴露，以电汇方式进行现金清算产生的风险暴露等。\n市场风险加权资产计量\n一般规定",
+      "after": "根据《商业银行资本管理办法》第九十四条：\n商业银行应按照以下方法确定有效期限：（一）商业银行采用初级内部评级法，非零售风险暴露的有效期限为2.5年。回购类交易的有效期限为0.5年。（二）商业银行采用高级内部评级法，有效期限为内部估计的有效期限与1年中的较大值，但最大不超过5年。中小企业风险暴露的有效期限可以采用2.5年。（三）对于下列短期风险暴露，有效期限为内部估计的有效期限与1天中的较大值：1．原始期限1年以内全额抵押的场外衍生品交易、保证金贷款、回购交易和证券借贷交易。交易文件中必须包括按日重新估值并调整保证金，且在交易对手违约或未能补足保证金时可以及时平仓或处置抵押品的条款。2.原始期限1年以内自我清偿性的贸易融资，包括开立的和保兑的信用证。3.原始期限3个月以内的其他短期风险暴露，包括：场外衍生品交易、保证金贷款、回购交易、证券借贷，短期贷款和存款，证券和外汇清算而产生的风险暴露，以电汇方式进行现金清算产生的风险暴露等。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0311",
+      "field": "quote_text",
+      "before": "商业银行应按照以下方法确定有效期限：\n（一）商业银行采用初级内部评级法，非零售风险暴露的有效期限为2.5年。回购类交易的有效期限为0.5年。\n（二）商业银行采用高级内部评级法，有效期限为内部估计的有效期限与1年中的较大值，但最大不超过5年。中小企业风险暴露的有效期限可以采用2.5年。\n（三）对于下列短期风险暴露，有效期限为内部估计的有效期限与1天中的较大值：\n1．原始期限1年以内全额抵押的场外衍生品交易、保证金贷款、回购交易和证券借贷交易。交易文件中必须包括按日重新估值并调整保证金，且在交易对手违约或未能补足保证金时可以及时平仓或处置抵押品的条款。\n2.原始期限1年以内自我清偿性的贸易融资，包括开立的和保兑的信用证。\n3.原始期限3个月以内的其他短期风险暴露，包括：场外衍生品交易、保证金贷款、回购交易、证券借贷，短期贷款和存款，证券和外汇清算而产生的风险暴露，以电汇方式进行现金清算产生的风险暴露等。\n市场风险加权资产计量\n一般规定",
+      "after": "商业银行应按照以下方法确定有效期限：（一）商业银行采用初级内部评级法，非零售风险暴露的有效期限为2.5年。回购类交易的有效期限为0.5年。（二）商业银行采用高级内部评级法，有效期限为内部估计的有效期限与1年中的较大值，但最大不超过5年。中小企业风险暴露的有效期限可以采用2.5年。（三）对于下列短期风险暴露，有效期限为内部估计的有效期限与1天中的较大值：1．原始期限1年以内全额抵押的场外衍生品交易、保证金贷款、回购交易和证券借贷交易。交易文件中必须包括按日重新估值并调整保证金，且在交易对手违约或未能补足保证金时可以及时平仓或处置抵押品的条款。2.原始期限1年以内自我清偿性的贸易融资，包括开立的和保兑的信用证。3.原始期限3个月以内的其他短期风险暴露，包括：场外衍生品交易、保证金贷款、回购交易、证券借贷，短期贷款和存款，证券和外汇清算而产生的风险暴露，以电汇方式进行现金清算产生的风险暴露等。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0311",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0311",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0311",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 34
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0311",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 34
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0311",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0358",
+      "field": "title",
+      "before": "商业银行采用标准法，经国家金融监督管理总局或其派出机构验收通过后，可采用自身损失数据自行计算内部损失乘数有哪些具体规定？",
+      "after": "采用自身损失数据计算内部损失乘数需要满足什么条件？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0358",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百二十一条：\n商业银行采用标准法，经国家金融监督管理总局或其派出机构验收通过后，可采用自身损失数据自行计算内部损失乘数；未经国家金融监督管理总局或其派出机构验收通过的，应采用《商业银行资本管理办法》附件18中给定的内部损失乘数。\n基本指标法",
+      "after": "根据《商业银行资本管理办法》第一百二十一条：\n商业银行采用标准法，经国家金融监督管理总局或其派出机构验收通过后，可采用自身损失数据自行计算内部损失乘数；未经国家金融监督管理总局或其派出机构验收通过的，应采用《商业银行资本管理办法》附件18中给定的内部损失乘数。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0358",
+      "field": "quote_text",
+      "before": "商业银行采用标准法，经国家金融监督管理总局或其派出机构验收通过后，可采用自身损失数据自行计算内部损失乘数；未经国家金融监督管理总局或其派出机构验收通过的，应采用本办法附件18中给定的内部损失乘数。\n基本指标法",
+      "after": "商业银行采用标准法，经国家金融监督管理总局或其派出机构验收通过后，可采用自身损失数据自行计算内部损失乘数；未经国家金融监督管理总局或其派出机构验收通过的，应采用本办法附件18中给定的内部损失乘数。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0358",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0358",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0358",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 41
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0358",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0358",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0361",
+      "field": "title",
+      "before": "商业银行采用基本指标法如何按照以下公式计量操作风险资本要求？",
+      "after": "基本指标法如何计算商业银行操作风险资本要求？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0361",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百二十三条：\n商业银行采用基本指标法，应按照以下公式计量操作风险资本要求：\n其中：\n（一）为按基本指标法计量的操作风险资本要求。\n（二）GI为近三年中每年正的总收入。\n（三）n为近三年中总收入为正的年数。\n（四）α为15%。\n商业银行内部资本充足评估程序",
+      "after": "根据《商业银行资本管理办法》第一百二十三条，基本指标法操作风险资本要求为 K_BIA = [Σ(i=1…n)(GI_i × α)] / n。GI_i为近三年中每年正的总收入，n为近三年中总收入为正的年数，α为15%。即将正总收入年份的总收入分别乘15%后求和，再除以正总收入年份的年数。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0361",
+      "field": "quote_text",
+      "before": "商业银行采用基本指标法，应按照以下公式计量操作风险资本要求：\n其中：\n（一）为按基本指标法计量的操作风险资本要求。\n（二）GI为近三年中每年正的总收入。\n（三）n为近三年中总收入为正的年数。\n（四）α为15%。\n商业银行内部资本充足评估程序",
+      "after": "商业银行采用基本指标法，应按照以下公式计量操作风险资本要求：其中：（一）KBIA为按基本指标法计量的操作风险资本要求。（二）GI为近三年中每年正的总收入。（三）n为近三年中总收入为正的年数。（四）α为15%。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0361",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0361",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "passed；第42页原图公式已核对。"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0361",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0361",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0361",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配；PDF第42页公式及下标已可视复核（公式以等价文本表示）"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0362",
+      "field": "title",
+      "before": "操作风险基本指标法公式中的符号如何定义？",
+      "after": "基本指标法公式中的K_BIA、GI、n和α分别表示什么？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0362",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百二十三条：\n其中：\n（一）为按基本指标法计量的操作风险资本要求。\n（二）GI为近三年中每年正的总收入。\n（三）n为近三年中总收入为正的年数。\n（四）α为15%。\n适用条件与同条上下文：\n商业银行采用基本指标法，应按照以下公式计量操作风险资本要求：\n其中：\n（一）为按基本指标法计量的操作风险资本要求。\n（二）GI为近三年中每年正的总收入。\n（三）n为近三年中总收入为正的年数。\n（四）α为15%。\n商业银行内部资本充足评估程序",
+      "after": "根据《商业银行资本管理办法》第一百二十三条，K_BIA为按基本指标法计量的操作风险资本要求；GI为近三年中每年正的总收入；n为近三年中总收入为正的年数；α为15%。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0362",
+      "field": "quote_text",
+      "before": "其中：\n（一）为按基本指标法计量的操作风险资本要求。\n（二）GI为近三年中每年正的总收入。\n（三）n为近三年中总收入为正的年数。\n（四）α为15%。",
+      "after": "其中：（一）KBIA为按基本指标法计量的操作风险资本要求。（二）GI为近三年中每年正的总收入。（三）n为近三年中总收入为正的年数。（四）α为15%。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0362",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0362",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "passed；第42页原图公式已核对。"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0362",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0362",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0362",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配；PDF第42页公式及下标已可视复核（公式以等价文本表示）"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0398",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百五十五条：\n商业银行应建立完整的文档管理平台，为内部审计部门及国家金融监督管理总局对资本管理的评估提供支持。文档应至少包括：\n（一）董事会、高级管理层和相关部门的职责、独立性以及履职情况。\n（二）关于资本管理、风险管理等政策流程的制度文件。\n（三）资本规划、资本充足率管理计划、内部资本充足评估报告、风险计量模型验证报告、压力测试报告、审计报告以及上述报告的相关重要文档。\n（四）关于资本管理的会议纪要和重要决策意见。\n监督检查\n监督检查内容",
+      "after": "根据《商业银行资本管理办法》第一百五十五条：\n商业银行应建立完整的文档管理平台，为内部审计部门及国家金融监督管理总局对资本管理的评估提供支持。文档应至少包括：（一）董事会、高级管理层和相关部门的职责、独立性以及履职情况。（二）关于资本管理、风险管理等政策流程的制度文件。（三）资本规划、资本充足率管理计划、内部资本充足评估报告、风险计量模型验证报告、压力测试报告、审计报告以及上述报告的相关重要文档。（四）关于资本管理的会议纪要和重要决策意见。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0398",
+      "field": "quote_text",
+      "before": "商业银行应建立完整的文档管理平台，为内部审计部门及国家金融监督管理总局对资本管理的评估提供支持。文档应至少包括：\n（一）董事会、高级管理层和相关部门的职责、独立性以及履职情况。\n（二）关于资本管理、风险管理等政策流程的制度文件。\n（三）资本规划、资本充足率管理计划、内部资本充足评估报告、风险计量模型验证报告、压力测试报告、审计报告以及上述报告的相关重要文档。\n（四）关于资本管理的会议纪要和重要决策意见。\n监督检查\n监督检查内容",
+      "after": "商业银行应建立完整的文档管理平台，为内部审计部门及国家金融监督管理总局对资本管理的评估提供支持。文档应至少包括：（一）董事会、高级管理层和相关部门的职责、独立性以及履职情况。（二）关于资本管理、风险管理等政策流程的制度文件。（三）资本规划、资本充足率管理计划、内部资本充足评估报告、风险计量模型验证报告、压力测试报告、审计报告以及上述报告的相关重要文档。（四）关于资本管理的会议纪要和重要决策意见。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0398",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0398",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0398",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 52
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0398",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 53
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0398",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0433",
+      "field": "title",
+      "before": "国家金融监督管理总局在什么条件下可以根据实际情况对最低利润留存比例要求进行调整？",
+      "after": "最低利润留存比例要求可以由谁根据实际情况调整？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0433",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百七十八条：\n国家金融监督管理总局有权根据实际情况对最低利润留存比例要求进行调整。\n适用条件与同条上下文：\n对于资本充足率、一级资本充足率和核心一级资本充足率均满足最低资本要求，但不满足储备资本要求的商业银行，其利润留存比例不得低于以下标准：\n核心一级资本充足率区间\n最低利润留存比例要求\n（占可分配利润的百分比）\n5%—5.625%（含）\n100%\n5.625%—6.25%（含）\n80%\n6.25%—6.875%（含）\n60%\n6.875%—7.5%（含）\n40%\n全球系统重要性银行最低利润留存比例要求适用《商业银行资本管理办法》第一百八十一条。\n若商业银行没有足够的其他一级资本或二级资本，而使用核心一级资本来满足一级资本充足率或资本充足率最低要求，核心一级资本净额扣除用于满足核心一级资本充足率最低要求的部分后、用于满足一级资本充足率或资本充足率最低要求的部分，不能计入上表的核心一级资本充足率区间。\n国家金融监督管理总局有权根据实际情况对最低利润留存比例要求进行调整。\n第一百八十一条相关依据：对于资本充足率、一级资本充足率和核心一级资本充足率均满足最低资本要求，并满足最低杠杆率要求和总损失吸收能力要求，但不满足储备资本要求、逆周期资本要求、附加资本要求或附加杠杆率要求中任一要求的全球系统重要性银行，其利润留存比例不得低于以下标准：\n全球系统重要性银行附加资本要求\n核心一级资本充足率区间\n杠杆率区间\n最低利润留存比例要求（占可分配利润的百分比）\n3.50%\n5%—6.5%（含）\n4%—4.4375%（含）\n100%\n6.5%—8%（含）\n4.4375%—4.875%（含）\n80%\n8%—9.5%（含）\n4.875%—5.3125%（含）\n60%\n9.5%—11%（含）\n5.3125%—5.75%（含）\n40%\n2.50%\n5%—6.25%（含）\n4%—4.3125%（含）\n100%\n6.25%—7.5%（含）\n4.3125%—4.625%（含）\n80%\n7.5%—8.75%（含）\n4.625%—4.9375%（含）\n60%\n8.75%—10%（含）\n4.9375%—5.25%（含）\n40%\n2%\n5%—6.125%（含）\n4%—4.25%（含）\n100%\n6.125%—7.25%（含）\n4.25%—4.5%（含）\n80%\n7.25%—8.375%（含）\n4.5%—4.75%（含）\n60%\n8.375%—9.5%（含）\n4.75%—5%（含）\n40%\n1.50%\n5%—6%（含）\n4%—4.1875%（含）\n100%\n6%—7%（含）\n4.1875%—4.375%（含）\n80%\n7%—8%（含）\n4.375%—4.5625%（含）\n60%\n8%—9%（含）\n4.5625%—4.75%（含）\n40%\n1%\n5%—5.875%（含）\n4%—4.125%（含）\n100%\n5.875%—6.75%（含）\n4.125%—4.25%（含）\n80%\n6.75%—7.625%（含）\n4.25%—4.375%（含）\n60%\n7.625%—8.5%（含）\n4.375%—4.5%（含）\n40%\n若全球系统重要性银行没有足够的其他一级资本或二级资本，而使用核心一级资本来满足一级资本充足率、资本充足率最低要求或总损失吸收能力要求，核心一级资本净额扣除用于满足核心一级资本充足率最低要求的部分后、用于满足一级资本充足率、资本充足率最低要求或总损失吸收能力要求的部分，不能计入上表的核心一级资本充足率区间。\n全球系统重要性银行核心一级资本充足率或杠杆率任意一项处于上表的指标区间，其利润留存比例不得低于相应的标准；若核心一级资本充足率和杠杆率均处于上表的指标区间，其利润留存比例应采用二者孰高原则确定。\n国家金融监督管理总局有权根据实际情况对最低利润留存比例要求进行调整。",
+      "after": "根据《商业银行资本管理办法》第一百七十八条，国家金融监督管理总局有权根据实际情况调整该条所规定的最低利润留存比例要求。全球系统重要性银行的相应要求适用第一百八十一条。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0433",
+      "field": "review_note",
+      "before": "已核对PDF条文引文及实际页码；正文与所引制度事实一致。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0433",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 61
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0433",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 61
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0433",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0440",
+      "field": "review_note",
+      "before": "已对照PDF第63页表头，确认最低利润留存比例按可分配利润百分比表示。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0440",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 63
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0440",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 63
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0440",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0458",
+      "field": "title",
+      "before": "国家金融监督管理总局在什么条件下可以根据实际情况对最低利润留存比例要求进行调整？",
+      "after": "全球系统重要性银行的最低利润留存比例要求可以由谁调整？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0458",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百八十一条：\n国家金融监督管理总局有权根据实际情况对最低利润留存比例要求进行调整。\n适用条件与同条上下文：\n对于资本充足率、一级资本充足率和核心一级资本充足率均满足最低资本要求，并满足最低杠杆率要求和总损失吸收能力要求，但不满足储备资本要求、逆周期资本要求、附加资本要求或附加杠杆率要求中任一要求的全球系统重要性银行，其利润留存比例不得低于以下标准：\n全球系统重要性银行附加资本要求\n核心一级资本充足率区间\n杠杆率区间\n最低利润留存比例要求（占可分配利润的百分比）\n3.50%\n5%—6.5%（含）\n4%—4.4375%（含）\n100%\n6.5%—8%（含）\n4.4375%—4.875%（含）\n80%\n8%—9.5%（含）\n4.875%—5.3125%（含）\n60%\n9.5%—11%（含）\n5.3125%—5.75%（含）\n40%\n2.50%\n5%—6.25%（含）\n4%—4.3125%（含）\n100%\n6.25%—7.5%（含）\n4.3125%—4.625%（含）\n80%\n7.5%—8.75%（含）\n4.625%—4.9375%（含）\n60%\n8.75%—10%（含）\n4.9375%—5.25%（含）\n40%\n2%\n5%—6.125%（含）\n4%—4.25%（含）\n100%\n6.125%—7.25%（含）\n4.25%—4.5%（含）\n80%\n7.25%—8.375%（含）\n4.5%—4.75%（含）\n60%\n8.375%—9.5%（含）\n4.75%—5%（含）\n40%\n1.50%\n5%—6%（含）\n4%—4.1875%（含）\n100%\n6%—7%（含）\n4.1875%—4.375%（含）\n80%\n7%—8%（含）\n4.375%—4.5625%（含）\n60%\n8%—9%（含）\n4.5625%—4.75%（含）\n40%\n1%\n5%—5.875%（含）\n4%—4.125%（含）\n100%\n5.875%—6.75%（含）\n4.125%—4.25%（含）\n80%\n6.75%—7.625%（含）\n4.25%—4.375%（含）\n60%\n7.625%—8.5%（含）\n4.375%—4.5%（含）\n40%\n若全球系统重要性银行没有足够的其他一级资本或二级资本，而使用核心一级资本来满足一级资本充足率、资本充足率最低要求或总损失吸收能力要求，核心一级资本净额扣除用于满足核心一级资本充足率最低要求的部分后、用于满足一级资本充足率、资本充足率最低要求或总损失吸收能力要求的部分，不能计入上表的核心一级资本充足率区间。\n全球系统重要性银行核心一级资本充足率或杠杆率任意一项处于上表的指标区间，其利润留存比例不得低于相应的标准；若核心一级资本充足率和杠杆率均处于上表的指标区间，其利润留存比例应采用二者孰高原则确定。\n国家金融监督管理总局有权根据实际情况对最低利润留存比例要求进行调整。",
+      "after": "根据《商业银行资本管理办法》第一百八十一条，国家金融监督管理总局有权根据实际情况调整全球系统重要性银行的最低利润留存比例要求。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0458",
+      "field": "page_no",
+      "before": 61,
+      "after": 64
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0458",
+      "field": "review_note",
+      "before": "与KP-BANK-0433为同一事实的重复候选，保留本行记录但不纳入有效知识点。",
+      "after": "原文已核对；保留原重复候选剔除决定，未发布。"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0458",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 64
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0458",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 64
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0458",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0471",
+      "field": "title",
+      "before": "商业银行第三支柱信息披露频率分为哪些类别？",
+      "after": "商业银行第三支柱信息披露的频率和期限如何规定？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0471",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百九十二条：\n商业银行第三支柱信息披露频率分为临时、季度、半年及年度披露。商业银行应分别按照《商业银行资本管理办法》附件22和附件23中各披露表格要求的内容和频率，充分披露第三支柱相关信息。\n临时信息应及时披露，季度信息披露时间为每个会计年度的第三个月和第九个月结束后的一个月内，半年度信息披露时间为每个会计年度的上半年结束后的两个月内，年度信息披露时间为每个会计年度结束后的四个月内。季度、半年及年度的第三支柱信息披露应不晚于同期的财务报告发布。因特殊原因不能按时披露的，应至少提前15个工作日向国家金融监督管理总局或其派出机构申请延迟披露。\n附  则",
+      "after": "根据《商业银行资本管理办法》第一百九十二条：\n商业银行第三支柱信息披露频率分为临时、季度、半年及年度披露。商业银行应分别按照《商业银行资本管理办法》附件22和附件23中各披露表格要求的内容和频率，充分披露第三支柱相关信息。临时信息应及时披露，季度信息披露时间为每个会计年度的第三个月和第九个月结束后的一个月内，半年度信息披露时间为每个会计年度的上半年结束后的两个月内，年度信息披露时间为每个会计年度结束后的四个月内。季度、半年及年度的第三支柱信息披露应不晚于同期的财务报告发布。因特殊原因不能按时披露的，应至少提前15个工作日向国家金融监督管理总局或其派出机构申请延迟披露。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0471",
+      "field": "quote_text",
+      "before": "商业银行第三支柱信息披露频率分为临时、季度、半年及年度披露。商业银行应分别按照本办法附件22和附件23中各披露表格要求的内容和频率，充分披露第三支柱相关信息。\n临时信息应及时披露，季度信息披露时间为每个会计年度的第三个月和第九个月结束后的一个月内，半年度信息披露时间为每个会计年度的上半年结束后的两个月内，年度信息披露时间为每个会计年度结束后的四个月内。季度、半年及年度的第三支柱信息披露应不晚于同期的财务报告发布。因特殊原因不能按时披露的，应至少提前15个工作日向国家金融监督管理总局或其派出机构申请延迟披露。\n附  则",
+      "after": "商业银行第三支柱信息披露频率分为临时、季度、半年及年度披露。商业银行应分别按照本办法附件22和附件23中各披露表格要求的内容和频率，充分披露第三支柱相关信息。临时信息应及时披露，季度信息披露时间为每个会计年度的第三个月和第九个月结束后的一个月内，半年度信息披露时间为每个会计年度的上半年结束后的两个月内，年度信息披露时间为每个会计年度结束后的四个月内。季度、半年及年度的第三支柱信息披露应不晚于同期的财务报告发布。因特殊原因不能按时披露的，应至少提前15个工作日向国家金融监督管理总局或其派出机构申请延迟披露。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0471",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0471",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0471",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 67
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0471",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 67
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0471",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0487",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第二百条：\n2029年1月1日前，第一档商业银行计量并表资本充足率可按照以下规则适当简化资本并表处理方式，鼓励有条件的商业银行按照集团统一的计量方法进行资本并表。\n对符合第二档商业银行标准的附属机构，可按照第二档商业银行信用风险和操作风险计量规则所计量的风险加权资产结果直接并表。\n对满足市场风险简化标准法适用条件的附属机构，可按照市场风险简化标准法的风险加权资产计量结果直接并表。\n对符合第三档商业银行标准的附属机构，按照附件23规定的计量规则所计量的风险加权资产结果直接并表。",
+      "after": "根据《商业银行资本管理办法》第二百条：\n2029年1月1日前，第一档商业银行计量并表资本充足率可按照以下规则适当简化资本并表处理方式，鼓励有条件的商业银行按照集团统一的计量方法进行资本并表。（一）对符合第二档商业银行标准的附属机构，可按照第二档商业银行信用风险和操作风险计量规则所计量的风险加权资产结果直接并表。（二）对满足市场风险简化标准法适用条件的附属机构，可按照市场风险简化标准法的风险加权资产计量结果直接并表。对符合第三档商业银行标准的附属机构，按照附件23规定的计量规则所计量的风险加权资产结果直接并表。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0487",
+      "field": "quote_text",
+      "before": "2029年1月1日前，第一档商业银行计量并表资本充足率可按照以下规则适当简化资本并表处理方式，鼓励有条件的商业银行按照集团统一的计量方法进行资本并表。\n对符合第二档商业银行标准的附属机构，可按照第二档商业银行信用风险和操作风险计量规则所计量的风险加权资产结果直接并表。\n对满足市场风险简化标准法适用条件的附属机构，可按照市场风险简化标准法的风险加权资产计量结果直接并表。\n对符合第三档商业银行标准的附属机构，按照附件23规定的计量规则所计量的风险加权资产结果直接并表。",
+      "after": "2029年1月1日前，第一档商业银行计量并表资本充足率可按照以下规则适当简化资本并表处理方式，鼓励有条件的商业银行按照集团统一的计量方法进行资本并表。（一）对符合第二档商业银行标准的附属机构，可按照第二档商业银行信用风险和操作风险计量规则所计量的风险加权资产结果直接并表。（二）对满足市场风险简化标准法适用条件的附属机构，可按照市场风险简化标准法的风险加权资产计量结果直接并表。对符合第三档商业银行标准的附属机构，按照附件23规定的计量规则所计量的风险加权资产结果直接并表。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0487",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0487",
+      "field": "review_note",
+      "before": "条文号可定位且引文在完整条文表中存在，但PDF文字层未能逐字定位该引文；需人工对照页面确认。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0487",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 70
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0487",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 70
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0487",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0489",
+      "field": "title",
+      "before": "对满足市场风险简化标准法适用条件的附属机构，可按照市场风险简化标准法的风险加权资产计量结果直接并表有哪些具体规定？",
+      "after": "2029年前第一档银行的附属机构，何时可以直接并表简化标准法结果？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0489",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第二百条：\n对满足市场风险简化标准法适用条件的附属机构，可按照市场风险简化标准法的风险加权资产计量结果直接并表。\n适用条件与同条上下文：\n2029年1月1日前，第一档商业银行计量并表资本充足率可按照以下规则适当简化资本并表处理方式，鼓励有条件的商业银行按照集团统一的计量方法进行资本并表。\n对符合第二档商业银行标准的附属机构，可按照第二档商业银行信用风险和操作风险计量规则所计量的风险加权资产结果直接并表。\n对满足市场风险简化标准法适用条件的附属机构，可按照市场风险简化标准法的风险加权资产计量结果直接并表。\n对符合第三档商业银行标准的附属机构，按照附件23规定的计量规则所计量的风险加权资产结果直接并表。",
+      "after": "根据《商业银行资本管理办法》第二百条，2029年1月1日前，第一档商业银行计量并表资本充足率时，对满足市场风险简化标准法适用条件的附属机构，可以按照市场风险简化标准法的风险加权资产计量结果直接并表。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0489",
+      "field": "review_note",
+      "before": "已核对PDF条文引文及实际页码；正文与所引制度事实一致。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0489",
+      "field": "PDF起始页",
+      "before": null,
+      "after": 70
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0489",
+      "field": "PDF结束页",
+      "before": null,
+      "after": 70
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0489",
+      "field": "核验结论",
+      "before": "引文无唯一精确匹配，保留原值待核对",
+      "after": "PDF条号限定后精确匹配"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0653",
+      "field": "content",
+      "before": "在中华人民共和国境内设立、吸收存款的商业银行、农村合作银行、农村信用合作社等银行业金融机构，属于投保机构，应依照条例投保存款保险。境外分支机构等适用范围另有规定。",
+      "after": "根据《存款保险条例》第二条，在中国境内设立、吸收存款的商业银行、农村合作银行、农村信用合作社等银行业金融机构，应当投保存款保险。投保机构的境外分支机构和外国银行在中国境内设立的分支机构不适用该规定；中国与其他国家或地区另有存款保险安排的除外。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0653",
+      "field": "quote_text",
+      "before": "在中华人民共和国境内设立的商业银行、农村合作银行、农村信用合作社等吸收存款的银行业金融机构（以下统称投保机构），应当依照本条例的规定投保存款保险。",
+      "after": "在中华人民共和国境内设立的商业银行、农村合作银行、农村信用合作社等吸收存款的银行业金融机构（以下统称投保机构），应当依照本条例的规定投保存款保险。投保机构在中华人民共和国境外设立的分支机构，以及外国银行在中华人民共和国境内设立的分支机构不适用前款规定。但是，中华人民共和国与其他国家或者地区之间对存款保险制度另有安排的除外。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0653",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0653",
+      "field": "review_note",
+      "before": "根据当前DOCX原文整理；页码无法固定确认，官方来源网址已补，复核前保留存疑。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0653",
+      "field": "核验结论",
+      "before": "DOCX无固定物理页码",
+      "after": "DOCX条号与引文核对通过；无固定物理页码"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0654",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0654",
+      "field": "review_note",
+      "before": "根据当前DOCX原文整理；页码无法固定确认，官方来源网址已补，复核前保留存疑。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0654",
+      "field": "核验结论",
+      "before": "DOCX无固定物理页码",
+      "after": "DOCX条号与引文核对通过；无固定物理页码"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0655",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0655",
+      "field": "review_note",
+      "before": "根据当前DOCX原文整理；页码无法固定确认，官方来源网址已补，复核前保留存疑。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0655",
+      "field": "核验结论",
+      "before": "DOCX无固定物理页码",
+      "after": "DOCX条号与引文核对通过；无固定物理页码"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0656",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0656",
+      "field": "review_note",
+      "before": "根据当前DOCX原文整理；页码无法固定确认，官方来源网址已补，复核前保留存疑。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0656",
+      "field": "核验结论",
+      "before": "DOCX无固定物理页码",
+      "after": "DOCX条号与引文核对通过；无固定物理页码"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0657",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0657",
+      "field": "review_note",
+      "before": "根据当前DOCX原文整理；页码无法固定确认，官方来源网址已补，复核前保留存疑。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0657",
+      "field": "核验结论",
+      "before": "DOCX无固定物理页码",
+      "after": "DOCX条号与引文核对通过；无固定物理页码"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0658",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0658",
+      "field": "review_note",
+      "before": "根据当前DOCX原文整理；页码无法固定确认，官方来源网址已补，复核前保留存疑。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0658",
+      "field": "核验结论",
+      "before": "DOCX无固定物理页码",
+      "after": "DOCX条号与引文核对通过；无固定物理页码"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0659",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0659",
+      "field": "review_note",
+      "before": "根据当前DOCX原文整理；页码无法固定确认，官方来源网址已补，复核前保留存疑。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0659",
+      "field": "核验结论",
+      "before": "DOCX无固定物理页码",
+      "after": "DOCX条号与引文核对通过；无固定物理页码"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0660",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0660",
+      "field": "review_note",
+      "before": "根据当前DOCX原文整理；页码无法固定确认，官方来源网址已补，复核前保留存疑。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0660",
+      "field": "核验结论",
+      "before": "DOCX无固定物理页码",
+      "after": "DOCX条号与引文核对通过；无固定物理页码"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0661",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0661",
+      "field": "review_note",
+      "before": "根据当前DOCX原文整理；页码无法固定确认，官方来源网址已补，复核前保留存疑。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0661",
+      "field": "核验结论",
+      "before": "DOCX无固定物理页码",
+      "after": "DOCX条号与引文核对通过；无固定物理页码"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0662",
+      "field": "content",
+      "before": "基金运用须遵循安全、流动、保值增值原则，限于存放在中国人民银行、投资政府债券和较高信用等级债券，以及国务院批准的其他形式。",
+      "after": "根据《存款保险条例》第十一条，存款保险基金运用应遵循安全、流动、保值增值原则，限于存放在中国人民银行，投资政府债券、中央银行票据、信用等级较高的金融债券以及其他高等级债券，或者国务院批准的其他形式。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0662",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0662",
+      "field": "review_note",
+      "before": "根据当前DOCX原文整理；页码无法固定确认，官方来源网址已补，复核前保留存疑。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0662",
+      "field": "核验结论",
+      "before": "DOCX无固定物理页码",
+      "after": "DOCX条号与引文核对通过；无固定物理页码"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0663",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0663",
+      "field": "review_note",
+      "before": "根据当前DOCX原文整理；页码无法固定确认，官方来源网址已补，复核前保留存疑。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0663",
+      "field": "核验结论",
+      "before": "DOCX无固定物理页码",
+      "after": "DOCX条号与引文核对通过；无固定物理页码"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0664",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0664",
+      "field": "review_note",
+      "before": "根据当前DOCX原文整理；页码无法固定确认，官方来源网址已补，复核前保留存疑。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0664",
+      "field": "核验结论",
+      "before": "DOCX无固定物理页码",
+      "after": "DOCX条号与引文核对通过；无固定物理页码"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0665",
+      "field": "content",
+      "before": "投保机构未依法及时、足额交纳保费的，可被责令限期改正；逾期不改或情节严重的，相关情况可作为调整其适用费率的依据，并可按日加收未交保费部分0.05%的滞纳金。",
+      "after": "根据《存款保险条例》第二十一条，投保机构未依法及时、足额交纳保费的，由基金管理机构责令限期改正；逾期不改或情节严重的，予以记录并作为调整其适用费率的依据。基金管理机构可以公示主管人员和直接责任人员，还可以按日加收未交纳保费部分0.05%的滞纳金。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0665",
+      "field": "quote_text",
+      "before": "投保机构有前款规定情形的，存款保险基金管理机构可以对投保机构的主管人员和直接责任人员予以公示。投保机构有前款第二项规定情形的，存款保险基金管理机构还可以按日加收未交纳保费部分0.05%的滞纳金。",
+      "after": "投保机构有下列情形之一的，由存款保险基金管理机构责令限期改正；逾期不改正或者情节严重的，予以记录并作为调整该投保机构的适用费率的依据：（一）未依法投保；（二）未依法及时、足额交纳保费；（三）未按照规定报送信息、资料或者报送虚假的信息、资料；（四）拒绝或者妨碍存款保险基金管理机构依法进行的核查；（五）妨碍存款保险基金管理机构实施存款保险基金使用方案。投保机构有前款规定情形的，存款保险基金管理机构可以对投保机构的主管人员和直接责任人员予以公示。投保机构有前款第二项规定情形的，存款保险基金管理机构还可以按日加收未交纳保费部分0.05%的滞纳金。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0665",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0665",
+      "field": "review_note",
+      "before": "根据当前DOCX原文整理；页码无法固定确认，官方来源网址已补，复核前保留存疑。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0665",
+      "field": "核验结论",
+      "before": "DOCX无固定物理页码",
+      "after": "DOCX条号与引文核对通过；无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十八条:29",
+      "field": "text",
+      "before": "保险公司、保险中介机构、保险销售人员在销售保险时，发现投保人具有下列情形之一的，应当建议投保人终止投保：\n投保人的保险需求与所销售的保险产品明显不符的；\n投保人持续承担保险费的能力明显不足的；\n投保人已购买以补偿损失为目的的同类型保险，继续投保属于重复保险或者超额保险的。\n投保人不接受终止投保建议，仍然要求订立保险合同的，保险公司、保险中介机构应当向投保人说明有关风险，并确认销售行为的继续是出于投保人的自身意愿。",
+      "after": "保险公司、保险中介机构、保险销售人员在销售保险时，发现投保人具有下列情形之一的，应当建议投保人终止投保：（一）投保人的保险需求与所销售的保险产品明显不符的；（二）投保人持续承担保险费的能力明显不足的；（三）投保人已购买以补偿损失为目的的同类型保险，继续投保属于重复保险或者超额保险的。投保人不接受终止投保建议，仍然要求订立保险合同的，保险公司、保险中介机构应当向投保人说明有关风险，并确认销售行为的继续是出于投保人的自身意愿。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十八条:29",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "保险销售行为管理办法:第二十八条:29",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十七条:304",
+      "field": "text",
+      "before": "商业银行应当加强日间流动性风险管理，确保具有充足的日间流动性头寸和相关融资安排，及时满足正常和压力情景下的日间支付需求。\n商业银行的日间流动性风险管理应该符合以下要求：\n有效计量每日的预期现金流入总量和流出总量，日间各个时点现金流入和流出的规模、缺口等；\n及时监测业务行为变化，以及账面资金、日间信用额度、可用押品等可用资金变化等对日间流动性头寸的影响；\n具有充足的日间融资安排来满足日间支付需求，必要时可通过管理和使用押品来获取日间流动性；\n具有根据日间情况合理管控资金流出时点的能力；\n充分考虑非预期冲击对日间流动性的影响。\n商业银行应当结合历史数据对日间流动性状况进行回溯分析，并在必要时完善日间流动性风险管理。",
+      "after": "商业银行应当加强日间流动性风险管理，确保具有充足的日间流动性头寸和相关融资安排，及时满足正常和压力情景下的日间支付需求。商业银行的日间流动性风险管理应该符合以下要求：（一）有效计量每日的预期现金流入总量和流出总量，日间各个时点现金流入和流出的规模、缺口等；（二）及时监测业务行为变化，以及账面资金、日间信用额度、可用押品等可用资金变化等对日间流动性头寸的影响；（三）具有充足的日间融资安排来满足日间支付需求，必要时可通过管理和使用押品来获取日间流动性；（四）具有根据日间情况合理管控资金流出时点的能力；（五）充分考虑非预期冲击对日间流动性的影响。商业银行应当结合历史数据对日间流动性状况进行回溯分析，并在必要时完善日间流动性风险管理。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十七条:304",
+      "field": "page_end",
+      "before": null,
+      "after": 12
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行流动性风险管理办法:第二十七条:304",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十八条:555",
+      "field": "text",
+      "before": "国家金融监督管理总局及其派出机构有权根据商业银行及其附属机构股权结构变动、业务类别及风险状况确定和调整其并表资本监管指标的计算范围。\n资本监管指标计算公式",
+      "after": "国家金融监督管理总局及其派出机构有权根据商业银行及其附属机构股权结构变动、业务类别及风险状况确定和调整其并表资本监管指标的计算范围。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十八条:555",
+      "field": "page_end",
+      "before": null,
+      "after": 6
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第十八条:555",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十四条:561",
+      "field": "text",
+      "before": "商业银行在计算调整后表内外资产余额时,除本办法附件19另有规定外，不考虑抵质押品、保证和信用衍生工具等信用风险缓释因素。\n资本监管要求",
+      "after": "商业银行在计算调整后表内外资产余额时,除本办法附件19另有规定外，不考虑抵质押品、保证和信用衍生工具等信用风险缓释因素。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十四条:561",
+      "field": "page_end",
+      "before": null,
+      "after": 7
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二十四条:561",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十四条:571",
+      "field": "text",
+      "before": "二级资本包括：\n（一）二级资本工具及其溢价。\n商业银行发行的二级资本工具在距到期日前最后五年，可计入二级资本的金额，应按100％、80％、60％、40％、20％的比例逐年减计。\n（二）超额损失准备。\n1.商业银行采用权重法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的1.25％。\n前款所称超额损失准备是指商业银行实际计提的损失准备超过损失准备最低要求的部分。损失准备最低要求由国家金融监督管理总局另行规定。\n2.商业银行采用内部评级法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的0.6％。\n前款所称超额损失准备是指商业银行实际计提的损失准备超过预期损失的部分。\n（三）少数股东资本可计入部分。\n资本扣除项",
+      "after": "二级资本包括：（一）二级资本工具及其溢价。商业银行发行的二级资本工具在距到期日前最后五年，可计入二级资本的金额，应按100％、80％、60％、40％、20％的比例逐年减计。（二）超额损失准备。1.商业银行采用权重法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的1.25％。前款所称超额损失准备是指商业银行实际计提的损失准备超过损失准备最低要求的部分。损失准备最低要求由国家金融监督管理总局另行规定。2.商业银行采用内部评级法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的0.6％。前款所称超额损失准备是指商业银行实际计提的损失准备超过预期损失的部分。（三）少数股东资本可计入部分。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十四条:571",
+      "field": "page_end",
+      "before": null,
+      "after": 11
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第三十四条:571",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十一条:578",
+      "field": "text",
+      "before": "商业银行持有的外部总损失吸收能力非资本债务工具的扣除规则，由中国人民银行会同国家金融监督管理总局另行规定。\n少数股东资本的处理",
+      "after": "商业银行持有的外部总损失吸收能力非资本债务工具的扣除规则，由中国人民银行会同国家金融监督管理总局另行规定。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十一条:578",
+      "field": "page_end",
+      "before": null,
+      "after": 13
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十一条:578",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十三条:580",
+      "field": "text",
+      "before": "附属公司核心一级资本中少数股东资本用于满足核心一级资本最低要求和储备资本要求的部分，可计入并表核心一级资本。\n最低要求和储备资本要求为下面两项中较小者：\n附属公司核心一级资本最低要求加储备资本要求。\n（二）母公司并表核心一级资本最低要求与储备资本要求归属于附属公司的部分。",
+      "after": "附属公司核心一级资本中少数股东资本用于满足核心一级资本最低要求和储备资本要求的部分，可计入并表核心一级资本。最低要求和储备资本要求为下面两项中较小者：（一）附属公司核心一级资本最低要求加储备资本要求。（二）母公司并表核心一级资本最低要求与储备资本要求归属于附属公司的部分。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十三条:580",
+      "field": "page_end",
+      "before": null,
+      "after": 14
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第四十三条:580",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十三条:590",
+      "field": "text",
+      "before": "商业银行应按照本办法附件12的规定计量银行账簿资产管理产品的信用风险加权资产。\n权重法",
+      "after": "商业银行应按照本办法附件12的规定计量银行账簿资产管理产品的信用风险加权资产。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十三条:590",
+      "field": "page_end",
+      "before": null,
+      "after": 17
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第五十三条:590",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十二条:619",
+      "field": "text",
+      "before": "商业银行各类表外项目的信用转换系数。\n（一）等同于贷款的授信业务的信用转换系数为100%。\n（二）贷款承诺的信用转换系数为40%，其中可随时无条件撤销的贷款承诺的信用转换系数为10%。满足本办法附件3规定的特定条件的可随时无条件撤销的贷款承诺可豁免计量信用风险加权资产。\n未使用的信用卡授信额度的信用转换系数为40%，但符合以下条件的未使用的信用卡授信额度的信用转换系数为20%。\n1.授信对象为自然人，授信方式为无担保循环授信。\n2.对同一持卡人的授信额度不超过100万元人民币。\n3.商业银行应至少每年一次评估持卡人的信用程度，按季监控授信额度的使用情况；若持卡人信用状况恶化，商业银行有权降低甚至取消授信额度。\n（四）票据发行便利和循环认购便利的信用转换系数为50%。\n（五）银行借出的证券或用作抵押物的证券，信用转换系数为100%。\n（六）与贸易直接相关的短期或有项目，信用转换系数为20%，其中基于服务贸易的国内信用证的信用转换系数为50%。\n（七）与交易直接相关的或有项目，信用转换系数为50%。\n（八）信用风险仍在银行的资产销售与购买协议，信用转换系数为100%。\n（九）远期资产购买、远期定期存款、部分交款的股票及证券，信用转换系数为100%。\n（十）其他表外项目的信用转换系数均为100%。",
+      "after": "商业银行各类表外项目的信用转换系数。（一）等同于贷款的授信业务的信用转换系数为100%。（二）贷款承诺的信用转换系数为40%，其中可随时无条件撤销的贷款承诺的信用转换系数为10%。满足本办法附件3规定的特定条件的可随时无条件撤销的贷款承诺可豁免计量信用风险加权资产。（三）未使用的信用卡授信额度的信用转换系数为40%，但符合以下条件的未使用的信用卡授信额度的信用转换系数为20%。1.授信对象为自然人，授信方式为无担保循环授信。2.对同一持卡人的授信额度不超过100万元人民币。3.商业银行应至少每年一次评估持卡人的信用程度，按季监控授信额度的使用情况；若持卡人信用状况恶化，商业银行有权降低甚至取消授信额度。（四）票据发行便利和循环认购便利的信用转换系数为50%。（五）银行借出的证券或用作抵押物的证券，信用转换系数为100%。（六）与贸易直接相关的短期或有项目，信用转换系数为20%，其中基于服务贸易的国内信用证的信用转换系数为50%。（七）与交易直接相关的或有项目，信用转换系数为50%。（八）信用风险仍在银行的资产销售与购买协议，信用转换系数为100%。（九）远期资产购买、远期定期存款、部分交款的股票及证券，信用转换系数为100%。（十）其他表外项目的信用转换系数均为100%。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十二条:619",
+      "field": "page_end",
+      "before": null,
+      "after": 27
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十二条:619",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十七条:624",
+      "field": "text",
+      "before": "合格质物质押的风险暴露的风险权重应不低于20%，满足本办法附件3规定的特定条件的风险暴露不受上述底线约束。\n内部评级法",
+      "after": "合格质物质押的风险暴露的风险权重应不低于20%，满足本办法附件3规定的特定条件的风险暴露不受上述底线约束。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十七条:624",
+      "field": "page_end",
+      "before": null,
+      "after": 28
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第八十七条:624",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十四条:631",
+      "field": "text",
+      "before": "商业银行应按照以下方法确定有效期限：\n（一）商业银行采用初级内部评级法，非零售风险暴露的有效期限为2.5年。回购类交易的有效期限为0.5年。\n（二）商业银行采用高级内部评级法，有效期限为内部估计的有效期限与1年中的较大值，但最大不超过5年。中小企业风险暴露的有效期限可以采用2.5年。\n（三）对于下列短期风险暴露，有效期限为内部估计的有效期限与1天中的较大值：\n1．原始期限1年以内全额抵押的场外衍生品交易、保证金贷款、回购交易和证券借贷交易。交易文件中必须包括按日重新估值并调整保证金，且在交易对手违约或未能补足保证金时可以及时平仓或处置抵押品的条款。\n2.原始期限1年以内自我清偿性的贸易融资，包括开立的和保兑的信用证。\n3.原始期限3个月以内的其他短期风险暴露，包括：场外衍生品交易、保证金贷款、回购交易、证券借贷，短期贷款和存款，证券和外汇清算而产生的风险暴露，以电汇方式进行现金清算产生的风险暴露等。\n市场风险加权资产计量\n一般规定",
+      "after": "商业银行应按照以下方法确定有效期限：（一）商业银行采用初级内部评级法，非零售风险暴露的有效期限为2.5年。回购类交易的有效期限为0.5年。（二）商业银行采用高级内部评级法，有效期限为内部估计的有效期限与1年中的较大值，但最大不超过5年。中小企业风险暴露的有效期限可以采用2.5年。（三）对于下列短期风险暴露，有效期限为内部估计的有效期限与1天中的较大值：1．原始期限1年以内全额抵押的场外衍生品交易、保证金贷款、回购交易和证券借贷交易。交易文件中必须包括按日重新估值并调整保证金，且在交易对手违约或未能补足保证金时可以及时平仓或处置抵押品的条款。2.原始期限1年以内自我清偿性的贸易融资，包括开立的和保兑的信用证。3.原始期限3个月以内的其他短期风险暴露，包括：场外衍生品交易、保证金贷款、回购交易、证券借贷，短期贷款和存款，证券和外汇清算而产生的风险暴露，以电汇方式进行现金清算产生的风险暴露等。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十四条:631",
+      "field": "page_end",
+      "before": null,
+      "after": 34
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第九十四条:631",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零三条:640",
+      "field": "text",
+      "before": "商业银行市场风险加权资产为市场风险资本要求的12.5倍，即市场风险加权资产=市场风险资本要求×12.5。\n标准法",
+      "after": "商业银行市场风险加权资产为市场风险资本要求的12.5倍，即市场风险加权资产=市场风险资本要求×12.5。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零三条:640",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零三条:640",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零七条:644",
+      "field": "text",
+      "before": "标的为奇异性资产的工具和承担其他剩余风险的工具应计量剩余风险附加资本要求。\n内部模型法",
+      "after": "标的为奇异性资产的工具和承担其他剩余风险的工具应计量剩余风险附加资本要求。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零七条:644",
+      "field": "page_end",
+      "before": null,
+      "after": 37
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百零七条:644",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十条:647",
+      "field": "text",
+      "before": "商业银行应使用单独的内部模型计量违约风险资本要求。内部模型未达到合格标准或未覆盖违约风险的，应按标准法计量违约风险资本要求。\n简化标准法",
+      "after": "商业银行应使用单独的内部模型计量违约风险资本要求。内部模型未达到合格标准或未覆盖违约风险的，应按标准法计量违约风险资本要求。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十条:647",
+      "field": "page_end",
+      "before": null,
+      "after": 38
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十条:647",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十二条:649",
+      "field": "text",
+      "before": "简化标准法市场风险资本要求为利率风险、汇率风险、商品风险、股票风险和以各类风险为基础的期权风险的资本要求经相应的调整后加总，公式如下：\n资本要求=利率风险资本要求（含利率类期权风险资本要求）×1.3+汇率风险资本要求（含汇率类期权风险资本要求）×1.2+商品风险资本要求（含商品类期权风险资本要求）×1.9+股票风险资本要求（含股票类期权风险资本要求）×3.5\n利率风险资本要求和股票风险资本要求为一般市场风险资本要求和特定市场风险资本要求之和。期权风险资本要求纳入其标的对应风险类别进行资本要求汇总。\n操作风险加权资产计量\n一般规定",
+      "after": "简化标准法市场风险资本要求为利率风险、汇率风险、商品风险、股票风险和以各类风险为基础的期权风险的资本要求经相应的调整后加总，公式如下：资本要求=利率风险资本要求（含利率类期权风险资本要求）×1.3+汇率风险资本要求（含汇率类期权风险资本要求）×1.2+商品风险资本要求（含商品类期权风险资本要求）×1.9+股票风险资本要求（含股票类期权风险资本要求）×3.5利率风险资本要求和股票风险资本要求为一般市场风险资本要求和特定市场风险资本要求之和。期权风险资本要求纳入其标的对应风险类别进行资本要求汇总。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十二条:649",
+      "field": "page_end",
+      "before": null,
+      "after": 39
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十二条:649",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十五条:652",
+      "field": "text",
+      "before": "商业银行操作风险加权资产为操作风险资本要求的12.5倍，即操作风险加权资产=操作风险资本要求×12.5。\n标准法",
+      "after": "商业银行操作风险加权资产为操作风险资本要求的12.5倍，即操作风险加权资产=操作风险资本要求×12.5。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十五条:652",
+      "field": "page_end",
+      "before": null,
+      "after": 40
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百一十五条:652",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十一条:658",
+      "field": "text",
+      "before": "商业银行采用标准法，经国家金融监督管理总局或其派出机构验收通过后，可采用自身损失数据自行计算内部损失乘数；未经国家金融监督管理总局或其派出机构验收通过的，应采用本办法附件18中给定的内部损失乘数。\n基本指标法",
+      "after": "商业银行采用标准法，经国家金融监督管理总局或其派出机构验收通过后，可采用自身损失数据自行计算内部损失乘数；未经国家金融监督管理总局或其派出机构验收通过的，应采用本办法附件18中给定的内部损失乘数。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十一条:658",
+      "field": "page_end",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十一条:658",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十三条:660",
+      "field": "text",
+      "before": "商业银行采用基本指标法，应按照以下公式计量操作风险资本要求：\n其中：\n（一）为按基本指标法计量的操作风险资本要求。\n（二）GI为近三年中每年正的总收入。\n（三）n为近三年中总收入为正的年数。\n（四）α为15%。\n商业银行内部资本充足评估程序",
+      "after": "商业银行采用基本指标法，应按照以下公式计量操作风险资本要求：其中：（一）KBIA为按基本指标法计量的操作风险资本要求。（二）GI为近三年中每年正的总收入。（三）n为近三年中总收入为正的年数。（四）α为15%。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十三条:660",
+      "field": "page_end",
+      "before": null,
+      "after": 42
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十三条:660",
+      "field": "review_note",
+      "before": null,
+      "after": "第42页文字及原图公式已核对；公式见同条知识点等价转写"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十九条:666",
+      "field": "text",
+      "before": "商业银行可根据本银行业务规模和复杂程度，采用适合自身风险特点的内部资本充足评估程序，并至少每年实施一次，在银行经营情况、风险状况和外部环境发生重大变化时，应及时进行调整和更新。\n治理结构",
+      "after": "商业银行可根据本银行业务规模和复杂程度，采用适合自身风险特点的内部资本充足评估程序，并至少每年实施一次，在银行经营情况、风险状况和外部环境发生重大变化时，应及时进行调整和更新。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十九条:666",
+      "field": "page_end",
+      "before": null,
+      "after": 44
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百二十九条:666",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十九条:676",
+      "field": "text",
+      "before": "商业银行采用资本计量高级方法的，内部审计部门还应评估资本计量高级方法的适用性和有效性，检查计量结果的可靠性和准确性，检查资本计量高级方法的验证政策和程序，评估验证工作的独立性和有效性。\n风险评估",
+      "after": "商业银行采用资本计量高级方法的，内部审计部门还应评估资本计量高级方法的适用性和有效性，检查计量结果的可靠性和准确性，检查资本计量高级方法的验证政策和程序，评估验证工作的独立性和有效性。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十九条:676",
+      "field": "page_end",
+      "before": null,
+      "after": 48
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百三十九条:676",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十五条:692",
+      "field": "text",
+      "before": "商业银行应建立完整的文档管理平台，为内部审计部门及国家金融监督管理总局对资本管理的评估提供支持。文档应至少包括：\n（一）董事会、高级管理层和相关部门的职责、独立性以及履职情况。\n（二）关于资本管理、风险管理等政策流程的制度文件。\n（三）资本规划、资本充足率管理计划、内部资本充足评估报告、风险计量模型验证报告、压力测试报告、审计报告以及上述报告的相关重要文档。\n（四）关于资本管理的会议纪要和重要决策意见。\n监督检查\n监督检查内容",
+      "after": "商业银行应建立完整的文档管理平台，为内部审计部门及国家金融监督管理总局对资本管理的评估提供支持。文档应至少包括：（一）董事会、高级管理层和相关部门的职责、独立性以及履职情况。（二）关于资本管理、风险管理等政策流程的制度文件。（三）资本规划、资本充足率管理计划、内部资本充足评估报告、风险计量模型验证报告、压力测试报告、审计报告以及上述报告的相关重要文档。（四）关于资本管理的会议纪要和重要决策意见。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十五条:692",
+      "field": "page_end",
+      "before": null,
+      "after": 53
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百五十五条:692",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十二条:729",
+      "field": "text",
+      "before": "商业银行第三支柱信息披露频率分为临时、季度、半年及年度披露。商业银行应分别按照本办法附件22和附件23中各披露表格要求的内容和频率，充分披露第三支柱相关信息。\n临时信息应及时披露，季度信息披露时间为每个会计年度的第三个月和第九个月结束后的一个月内，半年度信息披露时间为每个会计年度的上半年结束后的两个月内，年度信息披露时间为每个会计年度结束后的四个月内。季度、半年及年度的第三支柱信息披露应不晚于同期的财务报告发布。因特殊原因不能按时披露的，应至少提前15个工作日向国家金融监督管理总局或其派出机构申请延迟披露。\n附  则",
+      "after": "商业银行第三支柱信息披露频率分为临时、季度、半年及年度披露。商业银行应分别按照本办法附件22和附件23中各披露表格要求的内容和频率，充分披露第三支柱相关信息。临时信息应及时披露，季度信息披露时间为每个会计年度的第三个月和第九个月结束后的一个月内，半年度信息披露时间为每个会计年度的上半年结束后的两个月内，年度信息披露时间为每个会计年度结束后的四个月内。季度、半年及年度的第三支柱信息披露应不晚于同期的财务报告发布。因特殊原因不能按时披露的，应至少提前15个工作日向国家金融监督管理总局或其派出机构申请延迟披露。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十二条:729",
+      "field": "page_end",
+      "before": null,
+      "after": 67
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第一百九十二条:729",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二百条:737",
+      "field": "text",
+      "before": "2029年1月1日前，第一档商业银行计量并表资本充足率可按照以下规则适当简化资本并表处理方式，鼓励有条件的商业银行按照集团统一的计量方法进行资本并表。\n对符合第二档商业银行标准的附属机构，可按照第二档商业银行信用风险和操作风险计量规则所计量的风险加权资产结果直接并表。\n对满足市场风险简化标准法适用条件的附属机构，可按照市场风险简化标准法的风险加权资产计量结果直接并表。\n对符合第三档商业银行标准的附属机构，按照附件23规定的计量规则所计量的风险加权资产结果直接并表。",
+      "after": "2029年1月1日前，第一档商业银行计量并表资本充足率可按照以下规则适当简化资本并表处理方式，鼓励有条件的商业银行按照集团统一的计量方法进行资本并表。（一）对符合第二档商业银行标准的附属机构，可按照第二档商业银行信用风险和操作风险计量规则所计量的风险加权资产结果直接并表。（二）对满足市场风险简化标准法适用条件的附属机构，可按照市场风险简化标准法的风险加权资产计量结果直接并表。对符合第三档商业银行标准的附属机构，按照附件23规定的计量规则所计量的风险加权资产结果直接并表。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二百条:737",
+      "field": "page_end",
+      "before": null,
+      "after": 70
+    },
+    {
+      "sheet": "完整条文",
+      "code": "商业银行资本管理办法:第二百条:737",
+      "field": "review_note",
+      "before": null,
+      "after": "按PDF条文边界复核，移除误并章节标题并恢复项序号"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第一条:1315",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二条:1316",
+      "field": "text",
+      "before": "在中华人民共和国境内设立的商业银行、农村合作银行、农村信用合作社等吸收存款的银行业金融机构（以下统称投保机构），应当依照本条例的规定投保存款保险。\n投保机构在中华人民共和国境外设立的分支机构，以及外国银行在中华人民共和国境内设立的分支机构不适用前款规定。但是，中华人民共和国与其他国家或者地区之间对存款保险制度另有安排的除外。",
+      "after": "在中华人民共和国境内设立的商业银行、农村合作银行、农村信用合作社等吸收存款的银行业金融机构（以下统称投保机构），应当依照本条例的规定投保存款保险。投保机构在中华人民共和国境外设立的分支机构，以及外国银行在中华人民共和国境内设立的分支机构不适用前款规定。但是，中华人民共和国与其他国家或者地区之间对存款保险制度另有安排的除外。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二条:1316",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第三条:1317",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第四条:1318",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第五条:1319",
+      "field": "text",
+      "before": "存款保险实行限额偿付，最高偿付限额为人民币50万元。中国人民银行会同国务院有关部门可以根据经济发展、存款结构变化、金融风险状况等因素调整最高偿付限额，报国务院批准后公布执行。\n同一存款人在同一家投保机构所有被保险存款账户的存款本金和利息合并计算的资金数额在最高偿付限额以内的，实行全额偿付；超出最高偿付限额的部分，依法从投保机构清算财产中受偿。\n存款保险基金管理机构偿付存款人的被保险存款后，即在偿付金额范围内取得该存款人对投保机构相同清偿顺序的债权。\n社会保险基金、住房公积金存款的偿付办法由中国人民银行会同国务院有关部门另行制定，报国务院批准。",
+      "after": "存款保险实行限额偿付，最高偿付限额为人民币50万元。中国人民银行会同国务院有关部门可以根据经济发展、存款结构变化、金融风险状况等因素调整最高偿付限额，报国务院批准后公布执行。同一存款人在同一家投保机构所有被保险存款账户的存款本金和利息合并计算的资金数额在最高偿付限额以内的，实行全额偿付；超出最高偿付限额的部分，依法从投保机构清算财产中受偿。存款保险基金管理机构偿付存款人的被保险存款后，即在偿付金额范围内取得该存款人对投保机构相同清偿顺序的债权。社会保险基金、住房公积金存款的偿付办法由中国人民银行会同国务院有关部门另行制定，报国务院批准。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第五条:1319",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第六条:1320",
+      "field": "text",
+      "before": "存款保险基金的来源包括：\n（一）投保机构交纳的保费；\n（二）在投保机构清算中分配的财产；\n（三）存款保险基金管理机构运用存款保险基金获得的收益；\n（四）其他合法收入。",
+      "after": "存款保险基金的来源包括：（一）投保机构交纳的保费；（二）在投保机构清算中分配的财产；（三）存款保险基金管理机构运用存款保险基金获得的收益；（四）其他合法收入。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第六条:1320",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第七条:1321",
+      "field": "text",
+      "before": "存款保险基金管理机构履行下列职责：\n（一）制定并发布与其履行职责有关的规则；\n（二）制定和调整存款保险费率标准，报国务院批准；\n（三）确定各投保机构的适用费率；\n（四）归集保费；\n（五）管理和运用存款保险基金；\n（六）依照本条例的规定采取早期纠正措施和风险处置措施；\n（七）在本条例规定的限额内及时偿付存款人的被保险存款；\n（八）国务院批准的其他职责。\n存款保险基金管理机构由国务院决定。",
+      "after": "存款保险基金管理机构履行下列职责：（一）制定并发布与其履行职责有关的规则；（二）制定和调整存款保险费率标准，报国务院批准；（三）确定各投保机构的适用费率；（四）归集保费；（五）管理和运用存款保险基金；（六）依照本条例的规定采取早期纠正措施和风险处置措施；（七）在本条例规定的限额内及时偿付存款人的被保险存款；（八）国务院批准的其他职责。存款保险基金管理机构由国务院决定。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第七条:1321",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第八条:1322",
+      "field": "text",
+      "before": "本条例施行前已开业的吸收存款的银行业金融机构，应当在存款保险基金管理机构规定的期限内办理投保手续。\n本条例施行后开业的吸收存款的银行业金融机构，应当自工商行政管理部门颁发营业执照之日起6个月内，按照存款保险基金管理机构的规定办理投保手续。",
+      "after": "本条例施行前已开业的吸收存款的银行业金融机构，应当在存款保险基金管理机构规定的期限内办理投保手续。本条例施行后开业的吸收存款的银行业金融机构，应当自工商行政管理部门颁发营业执照之日起6个月内，按照存款保险基金管理机构的规定办理投保手续。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第八条:1322",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第九条:1323",
+      "field": "text",
+      "before": "存款保险费率由基准费率和风险差别费率构成。费率标准由存款保险基金管理机构根据经济金融发展状况、存款结构情况以及存款保险基金的累积水平等因素制定和调整，报国务院批准后执行。\n各投保机构的适用费率，由存款保险基金管理机构根据投保机构的经营管理状况和风险状况等因素确定。",
+      "after": "存款保险费率由基准费率和风险差别费率构成。费率标准由存款保险基金管理机构根据经济金融发展状况、存款结构情况以及存款保险基金的累积水平等因素制定和调整，报国务院批准后执行。各投保机构的适用费率，由存款保险基金管理机构根据投保机构的经营管理状况和风险状况等因素确定。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第九条:1323",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十条:1324",
+      "field": "text",
+      "before": "投保机构应当交纳的保费，按照本投保机构的被保险存款和存款保险基金管理机构确定的适用费率计算，具体办法由存款保险基金管理机构规定。\n投保机构应当按照存款保险基金管理机构的要求定期报送被保险存款余额、存款结构情况以及与确定适用费率、核算保费、偿付存款相关的其他必要资料。\n投保机构应当按照存款保险基金管理机构的规定，每6个月交纳一次保费。",
+      "after": "投保机构应当交纳的保费，按照本投保机构的被保险存款和存款保险基金管理机构确定的适用费率计算，具体办法由存款保险基金管理机构规定。投保机构应当按照存款保险基金管理机构的要求定期报送被保险存款余额、存款结构情况以及与确定适用费率、核算保费、偿付存款相关的其他必要资料。投保机构应当按照存款保险基金管理机构的规定，每6个月交纳一次保费。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十条:1324",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十一条:1325",
+      "field": "text",
+      "before": "存款保险基金的运用，应当遵循安全、流动、保值增值的原则，限于下列形式：\n（一）存放在中国人民银行；\n（二）投资政府债券、中央银行票据、信用等级较高的金融债券以及其他高等级债券；\n（三）国务院批准的其他资金运用形式。",
+      "after": "存款保险基金的运用，应当遵循安全、流动、保值增值的原则，限于下列形式：（一）存放在中国人民银行；（二）投资政府债券、中央银行票据、信用等级较高的金融债券以及其他高等级债券；（三）国务院批准的其他资金运用形式。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十一条:1325",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十二条:1326",
+      "field": "text",
+      "before": "存款保险基金管理机构应当自每一会计年度结束之日起3个月内编制存款保险基金收支的财务会计报告、报表，并编制年度报告，按照国家有关规定予以公布。\n存款保险基金的收支应当遵守国家统一的财务会计制度，并依法接受审计机关的审计监督。",
+      "after": "存款保险基金管理机构应当自每一会计年度结束之日起3个月内编制存款保险基金收支的财务会计报告、报表，并编制年度报告，按照国家有关规定予以公布。存款保险基金的收支应当遵守国家统一的财务会计制度，并依法接受审计机关的审计监督。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十二条:1326",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十三条:1327",
+      "field": "text",
+      "before": "存款保险基金管理机构履行职责，发现有下列情形之一的，可以进行核查：\n（一）投保机构风险状况发生变化，可能需要调整适用费率的，对涉及费率计算的相关情况进行核查；\n（二）投保机构保费交纳基数可能存在问题的，对其存款的规模、结构以及真实性进行核查；\n（三）对投保机构报送的信息、资料的真实性进行核查。\n对核查中发现的重大问题，应当告知银行业监督管理机构。",
+      "after": "存款保险基金管理机构履行职责，发现有下列情形之一的，可以进行核查：（一）投保机构风险状况发生变化，可能需要调整适用费率的，对涉及费率计算的相关情况进行核查；（二）投保机构保费交纳基数可能存在问题的，对其存款的规模、结构以及真实性进行核查；（三）对投保机构报送的信息、资料的真实性进行核查。对核查中发现的重大问题，应当告知银行业监督管理机构。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十三条:1327",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十四条:1328",
+      "field": "text",
+      "before": "存款保险基金管理机构参加金融监督管理协调机制，并与中国人民银行、银行业监督管理机构等金融管理部门、机构建立信息共享机制。\n存款保险基金管理机构应当通过信息共享机制获取有关投保机构的风险状况、检查报告和评级情况等监督管理信息。\n前款规定的信息不能满足控制存款保险基金风险、保证及时偿付、确定差别费率等需要的，存款保险基金管理机构可以要求投保机构及时报送其他相关信息。",
+      "after": "存款保险基金管理机构参加金融监督管理协调机制，并与中国人民银行、银行业监督管理机构等金融管理部门、机构建立信息共享机制。存款保险基金管理机构应当通过信息共享机制获取有关投保机构的风险状况、检查报告和评级情况等监督管理信息。前款规定的信息不能满足控制存款保险基金风险、保证及时偿付、确定差别费率等需要的，存款保险基金管理机构可以要求投保机构及时报送其他相关信息。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十四条:1328",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十五条:1329",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十六条:1330",
+      "field": "text",
+      "before": "投保机构因重大资产损失等原因导致资本充足率大幅度下降，严重危及存款安全以及存款保险基金安全的，投保机构应当按照存款保险基金管理机构、中国人民银行、银行业监督管理机构的要求及时采取补充资本、控制资产增长、控制重大交易授信、降低杠杆率等措施。\n投保机构有前款规定情形，且在存款保险基金管理机构规定的期限内未改进的，存款保险基金管理机构可以提高其适用费率。",
+      "after": "投保机构因重大资产损失等原因导致资本充足率大幅度下降，严重危及存款安全以及存款保险基金安全的，投保机构应当按照存款保险基金管理机构、中国人民银行、银行业监督管理机构的要求及时采取补充资本、控制资产增长、控制重大交易授信、降低杠杆率等措施。投保机构有前款规定情形，且在存款保险基金管理机构规定的期限内未改进的，存款保险基金管理机构可以提高其适用费率。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十六条:1330",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十七条:1331",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十八条:1332",
+      "field": "text",
+      "before": "存款保险基金管理机构可以选择下列方式使用存款保险基金，保护存款人利益：\n（一）在本条例规定的限额内直接偿付被保险存款；\n（二）委托其他合格投保机构在本条例规定的限额内代为偿付被保险存款；\n（三）为其他合格投保机构提供担保、损失分摊或者资金支持，以促成其收购或者承担被接管、被撤销或者申请破产的投保机构的全部或者部分业务、资产、负债。\n存款保险基金管理机构在拟订存款保险基金使用方案选择前款规定方式时，应当遵循基金使用成本最小的原则。",
+      "after": "存款保险基金管理机构可以选择下列方式使用存款保险基金，保护存款人利益：（一）在本条例规定的限额内直接偿付被保险存款；（二）委托其他合格投保机构在本条例规定的限额内代为偿付被保险存款；（三）为其他合格投保机构提供担保、损失分摊或者资金支持，以促成其收购或者承担被接管、被撤销或者申请破产的投保机构的全部或者部分业务、资产、负债。存款保险基金管理机构在拟订存款保险基金使用方案选择前款规定方式时，应当遵循基金使用成本最小的原则。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十八条:1332",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十九条:1333",
+      "field": "text",
+      "before": "有下列情形之一的，存款人有权要求存款保险基金管理机构在本条例规定的限额内，使用存款保险基金偿付存款人的被保险存款：\n（一）存款保险基金管理机构担任投保机构的接管组织；\n（二）存款保险基金管理机构实施被撤销投保机构的清算；\n（三）人民法院裁定受理对投保机构的破产申请；\n（四）经国务院批准的其他情形。\n存款保险基金管理机构应当依照本条例的规定，在前款规定情形发生之日起7个工作日内足额偿付存款。",
+      "after": "有下列情形之一的，存款人有权要求存款保险基金管理机构在本条例规定的限额内，使用存款保险基金偿付存款人的被保险存款：（一）存款保险基金管理机构担任投保机构的接管组织；（二）存款保险基金管理机构实施被撤销投保机构的清算；（三）人民法院裁定受理对投保机构的破产申请；（四）经国务院批准的其他情形。存款保险基金管理机构应当依照本条例的规定，在前款规定情形发生之日起7个工作日内足额偿付存款。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第十九条:1333",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十条:1334",
+      "field": "text",
+      "before": "存款保险基金管理机构的工作人员有下列行为之一的，依法给予处分：\n（一）违反规定收取保费；\n（二）违反规定使用、运用存款保险基金；\n（三）违反规定不及时、足额偿付存款。\n存款保险基金管理机构的工作人员滥用职权、玩忽职守、泄露国家秘密或者所知悉的商业秘密的，依法给予处分；构成犯罪的，依法追究刑事责任。",
+      "after": "存款保险基金管理机构的工作人员有下列行为之一的，依法给予处分：（一）违反规定收取保费；（二）违反规定使用、运用存款保险基金；（三）违反规定不及时、足额偿付存款。存款保险基金管理机构的工作人员滥用职权、玩忽职守、泄露国家秘密或者所知悉的商业秘密的，依法给予处分；构成犯罪的，依法追究刑事责任。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十条:1334",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十一条:1335",
+      "field": "text",
+      "before": "投保机构有下列情形之一的，由存款保险基金管理机构责令限期改正；逾期不改正或者情节严重的，予以记录并作为调整该投保机构的适用费率的依据：\n（一）未依法投保；\n（二）未依法及时、足额交纳保费；\n（三）未按照规定报送信息、资料或者报送虚假的信息、资料；\n（四）拒绝或者妨碍存款保险基金管理机构依法进行的核查；\n（五）妨碍存款保险基金管理机构实施存款保险基金使用方案。\n投保机构有前款规定情形的，存款保险基金管理机构可以对投保机构的主管人员和直接责任人员予以公示。投保机构有前款第二项规定情形的，存款保险基金管理机构还可以按日加收未交纳保费部分0.05%的滞纳金。",
+      "after": "投保机构有下列情形之一的，由存款保险基金管理机构责令限期改正；逾期不改正或者情节严重的，予以记录并作为调整该投保机构的适用费率的依据：（一）未依法投保；（二）未依法及时、足额交纳保费；（三）未按照规定报送信息、资料或者报送虚假的信息、资料；（四）拒绝或者妨碍存款保险基金管理机构依法进行的核查；（五）妨碍存款保险基金管理机构实施存款保险基金使用方案。投保机构有前款规定情形的，存款保险基金管理机构可以对投保机构的主管人员和直接责任人员予以公示。投保机构有前款第二项规定情形的，存款保险基金管理机构还可以按日加收未交纳保费部分0.05%的滞纳金。"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十一条:1335",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十二条:1336",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "完整条文",
+      "code": "存款保险条例:第二十三条:1337",
+      "field": "review_note",
+      "before": "DOCX分页受版式影响；需使用固定分页PDF确认页码和来源链接。",
+      "after": "DOCX条号原文已核对，无固定物理页码"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0140",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第六条：\n商业银行应按照《商业银行资本管理办法》规定的机构档次划分标准，适用差异化的资本监管要求。其中，第一档和第二档商业银行应满足《商业银行资本管理办法》各章节和相应附件的监管规定，第三档商业银行应满足《商业银行资本管理办法》附件23的监管规定。\n（一）第一档商业银行是指符合以下任一条件的商业银行：\n1．并表口径调整后表内外资产余额5000亿元人民币（含）以上。\n2．境外债权债务余额300亿元人民币（含）以上且占并表口径调整后表内外资产余额的10%（含）以上。\n（二）第二档商业银行是指符合以下任一条件的商业银行：\n1．并表口径调整后表内外资产余额100亿元人民币（含）以上，且不符合第一档商业银行条件。\n2．并表口径调整后表内外资产余额小于100亿元人民币但境外债权债务余额大于0。\n（三）第三档商业银行是指并表口径调整后表内外资产余额小于100亿元人民币且境外债权债务余额为0的商业银行。\n调整后表内外资产余额按照《商业银行资本管理办法》第二十三条的规定计算。\n境外债权债务，是指银行境外债权和境外债务之和，其中境外债权是指银行持有的对其他国家或地区政府、中央银行、公共部门实体、金融机构、非金融机构和个人的直接境外债权扣除转移回境内的风险敞口之后的最终境外债权；境外债务是指银行对其他国家或地区政府、中央银行、公共部门实体、金融机构、非金融机构和个人的债务。\n国家金融监督管理总局有权根据银行业整体情况适时调整上述机构档次划分标准。国家金融监督管理总局及其派出机构有权根据单家银行经营管理和风险水平等情况，结合监管判断调整其所属的机构档次。\n第二十三条相关依据：商业银行调整后表内外资产余额计算公式为：\n调整后表内外资产余额=调整后表内资产余额（不包括表内衍生工具和证券融资交易）+衍生工具资产余额+证券融资交易资产余额+调整后表外项目余额-一级资本扣除项\n从调整后表内外资产余额中扣减的一级资本扣除项不包括商业银行因自身信用风险变化导致其负债公允价值变化带来的未实现损益。\n调整后表内外资产余额按照《商业银行资本管理办法》附件19规定的方法计算。",
+      "after": "根据《商业银行资本管理办法》第六条：\n商业银行应按照《商业银行资本管理办法》规定的机构档次划分标准，适用差异化的资本监管要求。其中，第一档和第二档商业银行应满足《商业银行资本管理办法》各章节和相应附件的监管规定，第三档商业银行应满足《商业银行资本管理办法》附件23的监管规定。（一）第一档商业银行是指符合以下任一条件的商业银行：1．并表口径调整后表内外资产余额5000亿元人民币（含）以上。2．境外债权债务余额300亿元人民币（含）以上且占并表口径调整后表内外资产余额的10%（含）以上。（二）第二档商业银行是指符合以下任一条件的商业银行：1．并表口径调整后表内外资产余额100亿元人民币（含）以上，且不符合第一档商业银行条件。2．并表口径调整后表内外资产余额小于100亿元人民币但境外债权债务余额大于0。（三）第三档商业银行是指并表口径调整后表内外资产余额小于100亿元人民币且境外债权债务余额为0的商业银行。调整后表内外资产余额按照《商业银行资本管理办法》第二十三条的规定计算。境外债权债务，是指银行境外债权和境外债务之和，其中境外债权是指银行持有的对其他国家或地区政府、中央银行、公共部门实体、金融机构、非金融机构和个人的直接境外债权扣除转移回境内的风险敞口之后的最终境外债权；境外债务是指银行对其他国家或地区政府、中央银行、公共部门实体、金融机构、非金融机构和个人的债务。国家金融监督管理总局有权根据银行业整体情况适时调整上述机构档次划分标准。国家金融监督管理总局及其派出机构有权根据单家银行经营管理和风险水平等情况，结合监管判断调整其所属的机构档次。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0140",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0140",
+      "field": "review_note",
+      "before": "原始PDF第1—3页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0140",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0146",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第六条：\n境外债权债务，是指银行境外债权和境外债务之和，其中境外债权是指银行持有的对其他国家或地区政府、中央银行、公共部门实体、金融机构、非金融机构和个人的直接境外债权扣除转移回境内的风险敞口之后的最终境外债权；境外债务是指银行对其他国家或地区政府、中央银行、公共部门实体、金融机构、非金融机构和个人的债务。\n适用条件与同条上下文：\n商业银行应按照《商业银行资本管理办法》规定的机构档次划分标准，适用差异化的资本监管要求。其中，第一档和第二档商业银行应满足《商业银行资本管理办法》各章节和相应附件的监管规定，第三档商业银行应满足《商业银行资本管理办法》附件23的监管规定。\n（一）第一档商业银行是指符合以下任一条件的商业银行：\n1．并表口径调整后表内外资产余额5000亿元人民币（含）以上。\n2．境外债权债务余额300亿元人民币（含）以上且占并表口径调整后表内外资产余额的10%（含）以上。\n（二）第二档商业银行是指符合以下任一条件的商业银行：\n1．并表口径调整后表内外资产余额100亿元人民币（含）以上，且不符合第一档商业银行条件。\n2．并表口径调整后表内外资产余额小于100亿元人民币但境外债权债务余额大于0。\n（三）第三档商业银行是指并表口径调整后表内外资产余额小于100亿元人民币且境外债权债务余额为0的商业银行。\n调整后表内外资产余额按照《商业银行资本管理办法》第二十三条的规定计算。\n境外债权债务，是指银行境外债权和境外债务之和，其中境外债权是指银行持有的对其他国家或地区政府、中央银行、公共部门实体、金融机构、非金融机构和个人的直接境外债权扣除转移回境内的风险敞口之后的最终境外债权；境外债务是指银行对其他国家或地区政府、中央银行、公共部门实体、金融机构、非金融机构和个人的债务。\n国家金融监督管理总局有权根据银行业整体情况适时调整上述机构档次划分标准。国家金融监督管理总局及其派出机构有权根据单家银行经营管理和风险水平等情况，结合监管判断调整其所属的机构档次。\n第二十三条相关依据：商业银行调整后表内外资产余额计算公式为：\n调整后表内外资产余额=调整后表内资产余额（不包括表内衍生工具和证券融资交易）+衍生工具资产余额+证券融资交易资产余额+调整后表外项目余额-一级资本扣除项\n从调整后表内外资产余额中扣减的一级资本扣除项不包括商业银行因自身信用风险变化导致其负债公允价值变化带来的未实现损益。\n调整后表内外资产余额按照《商业银行资本管理办法》附件19规定的方法计算。",
+      "after": "根据《商业银行资本管理办法》第六条：\n境外债权债务，是指银行境外债权和境外债务之和，其中境外债权是指银行持有的对其他国家或地区政府、中央银行、公共部门实体、金融机构、非金融机构和个人的直接境外债权扣除转移回境内的风险敞口之后的最终境外债权；境外债务是指银行对其他国家或地区政府、中央银行、公共部门实体、金融机构、非金融机构和个人的债务。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0146",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0146",
+      "field": "review_note",
+      "before": "原始PDF第2—3页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0146",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0152",
+      "field": "title",
+      "before": "商业银行未并表资本监管指标的计算范围如何包括商业银行境内外所有分支机构？",
+      "after": "未并表资本监管指标应覆盖哪些分支机构？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0152",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0152",
+      "field": "review_note",
+      "before": "原始PDF第3—4页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0152",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0162",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第十五条：\n商业银行拥有被投资金融机构50％以上表决权或对被投资金融机构的控制权，但被投资金融机构处于以下状态之一的，可不纳入并表范围：\n（一）已关闭或已宣布破产。\n（二）因终止而进入清算程序。\n（三）受所在国外汇管制及其他突发事件的影响，资金调度受到限制的境外被投资金融机构。\n商业银行应从各级资本中对应扣除对有前款规定情形的被投资金融机构的资本投资。若被投资金融机构存在资本缺口，还应扣除相应的资本缺口。",
+      "after": "根据《商业银行资本管理办法》第十五条：\n商业银行拥有被投资金融机构50％以上表决权或对被投资金融机构的控制权，但被投资金融机构处于以下状态之一的，可不纳入并表范围：（一）已关闭或已宣布破产。（二）因终止而进入清算程序。（三）受所在国外汇管制及其他突发事件的影响，资金调度受到限制的境外被投资金融机构。商业银行应从各级资本中对应扣除对有前款规定情形的被投资金融机构的资本投资。若被投资金融机构存在资本缺口，还应扣除相应的资本缺口。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0162",
+      "field": "title",
+      "before": "商业银行拥有被投资金融机构50％以上表决权或对被投资金融机构的控制权，但被投资金融机构处于以下状态之一的，可不纳入并表范围有哪些具体规定？",
+      "after": "已控制的被投资金融机构在什么情况下可以不纳入并表？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0162",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0162",
+      "field": "review_note",
+      "before": "原始PDF第5—6页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0162",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0167",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第十九条：\n商业银行资本充足率计算公式为：",
+      "after": "根据《商业银行资本管理办法》第十九条，资本充足率＝（总资本－对应资本扣除项）÷风险加权资产×100%；一级资本充足率＝（一级资本－对应资本扣除项）÷风险加权资产×100%；核心一级资本充足率＝（核心一级资本－对应资本扣除项）÷风险加权资产×100%。三项比例分别采用对应的资本及扣除项，分母均为风险加权资产。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0167",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0167",
+      "field": "review_note",
+      "before": "引文只是公式引导语；当前PDF文字层未提供公式内容，答案不完整，需核对原页图形公式或补充官方可读版本。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0167",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文；第6页原图三项公式已可视核对"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0179",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第二十八条：\n除《商业银行资本管理办法》第二十六条和第二十七条规定的最低资本要求、储备资本和逆周期资本要求外，系统重要性银行还应计提附加资本。\n国内系统重要性银行的认定标准及其附加资本要求由中国人民银行会同国家金融监督管理总局另行规定。\n若商业银行同时被认定为国内系统重要性银行和全球系统重要性银行，附加资本要求不叠加，采用二者孰高原则确定。\n第二十六条相关依据：商业银行各级资本充足率不得低于如下最低要求：\n（一）核心一级资本充足率不得低于5%。\n（二）一级资本充足率不得低于6%。\n（三）资本充足率不得低于8%。",
+      "after": "根据《商业银行资本管理办法》第二十八条：\n除《商业银行资本管理办法》第二十六条和第二十七条规定的最低资本要求、储备资本和逆周期资本要求外，系统重要性银行还应计提附加资本。国内系统重要性银行的认定标准及其附加资本要求由中国人民银行会同国家金融监督管理总局另行规定。若商业银行同时被认定为国内系统重要性银行和全球系统重要性银行，附加资本要求不叠加，采用二者孰高原则确定。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0179",
+      "field": "title",
+      "before": "除本办法第二十六条和第二十七条规定的最低资本要求、储备资本和逆周期资本要求外，系统重要性银行还应计提附加资本有哪些具体规定？",
+      "after": "系统重要性银行的附加资本要求如何适用和叠加？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0179",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0179",
+      "field": "review_note",
+      "before": "原始PDF第8—9页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0179",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0180",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第二十八条：\n国内系统重要性银行的认定标准及其附加资本要求由中国人民银行会同国家金融监督管理总局另行规定。\n适用条件与同条上下文：\n除《商业银行资本管理办法》第二十六条和第二十七条规定的最低资本要求、储备资本和逆周期资本要求外，系统重要性银行还应计提附加资本。\n国内系统重要性银行的认定标准及其附加资本要求由中国人民银行会同国家金融监督管理总局另行规定。\n若商业银行同时被认定为国内系统重要性银行和全球系统重要性银行，附加资本要求不叠加，采用二者孰高原则确定。\n第二十六条相关依据：商业银行各级资本充足率不得低于如下最低要求：\n（一）核心一级资本充足率不得低于5%。\n（二）一级资本充足率不得低于6%。\n（三）资本充足率不得低于8%。",
+      "after": "根据《商业银行资本管理办法》第二十八条：\n国内系统重要性银行的认定标准及其附加资本要求由中国人民银行会同国家金融监督管理总局另行规定。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0180",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0180",
+      "field": "review_note",
+      "before": "原始PDF第8—9页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0180",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0192",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第三十四条：\n1.商业银行采用权重法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的1.25％。\n适用条件与同条上下文：\n二级资本包括：\n（一）二级资本工具及其溢价。\n商业银行发行的二级资本工具在距到期日前最后五年，可计入二级资本的金额，应按100％、80％、60％、40％、20％的比例逐年减计。\n（二）超额损失准备。\n1.商业银行采用权重法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的1.25％。\n前款所称超额损失准备是指商业银行实际计提的损失准备超过损失准备最低要求的部分。损失准备最低要求由国家金融监督管理总局另行规定。\n2.商业银行采用内部评级法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的0.6％。\n前款所称超额损失准备是指商业银行实际计提的损失准备超过预期损失的部分。\n（三）少数股东资本可计入部分。\n资本扣除项",
+      "after": "根据《商业银行资本管理办法》第三十四条：\n商业银行采用权重法计量信用风险加权资产的，超额损失准备可计入二级资本，但不得超过信用风险加权资产的1.25％。前款所称超额损失准备是指商业银行实际计提的损失准备超过损失准备最低要求的部分。损失准备最低要求由国家金融监督管理总局另行规定。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0192",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0192",
+      "field": "review_note",
+      "before": "原始PDF第10—11页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0192",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0196",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第三十五条：\n计算资本充足率时，商业银行应从核心一级资本中全额扣除以下项目：\n（一）商誉。\n（二）其他无形资产（土地使用权除外）。\n（三）由经营亏损引起的净递延税资产。\n（四）损失准备缺口。\n1.商业银行采用权重法计量信用风险加权资产的，损失准备缺口是指商业银行实际计提的损失准备低于损失准备最低要求的部分。\n2.商业银行采用内部评级法计量信用风险加权资产的，损失准备缺口是指商业银行实际计提的损失准备低于预期损失的部分。\n（五）资产证券化销售利得。\n（六）确定受益类的养老金资产净额。\n（七）直接或间接持有本银行的股票。\n（八）对资产负债表中未按公允价值计量的项目进行套期形成的现金流储备，若为正值，应予以扣除；若为负值，应予以加回。\n（九）商业银行自身信用风险变化导致其负债公允价值变化带来的未实现损益。\n（十）审慎估值调整。",
+      "after": "根据《商业银行资本管理办法》第三十五条：\n计算资本充足率时，商业银行应从核心一级资本中全额扣除以下项目：（一）商誉。（二）其他无形资产（土地使用权除外）。（三）由经营亏损引起的净递延税资产。（四）损失准备缺口。1.商业银行采用权重法计量信用风险加权资产的，损失准备缺口是指商业银行实际计提的损失准备低于损失准备最低要求的部分。2.商业银行采用内部评级法计量信用风险加权资产的，损失准备缺口是指商业银行实际计提的损失准备低于预期损失的部分。（五）资产证券化销售利得。（六）确定受益类的养老金资产净额。（七）直接或间接持有本银行的股票。（八）对资产负债表中未按公允价值计量的项目进行套期形成的现金流储备，若为正值，应予以扣除；若为负值，应予以加回。（九）商业银行自身信用风险变化导致其负债公允价值变化带来的未实现损益。（十）审慎估值调整。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0196",
+      "field": "title",
+      "before": "计算资本充足率时，商业银行如何从核心一级资本中全额扣除以下项目？",
+      "after": "计算资本充足率时，哪些项目应从核心一级资本全额扣除？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0196",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0196",
+      "field": "review_note",
+      "before": "原始PDF第11—12页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0196",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0198",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第三十五条：\n2.商业银行采用内部评级法计量信用风险加权资产的，损失准备缺口是指商业银行实际计提的损失准备低于预期损失的部分。\n（五）资产证券化销售利得。\n（六）确定受益类的养老金资产净额。\n（七）直接或间接持有本银行的股票。\n（八）对资产负债表中未按公允价值计量的项目进行套期形成的现金流储备，若为正值，应予以扣除；若为负值，应予以加回。\n（九）商业银行自身信用风险变化导致其负债公允价值变化带来的未实现损益。\n（十）审慎估值调整。\n适用条件与同条上下文：\n计算资本充足率时，商业银行应从核心一级资本中全额扣除以下项目：\n（一）商誉。\n（二）其他无形资产（土地使用权除外）。\n（三）由经营亏损引起的净递延税资产。\n（四）损失准备缺口。\n1.商业银行采用权重法计量信用风险加权资产的，损失准备缺口是指商业银行实际计提的损失准备低于损失准备最低要求的部分。\n2.商业银行采用内部评级法计量信用风险加权资产的，损失准备缺口是指商业银行实际计提的损失准备低于预期损失的部分。\n（五）资产证券化销售利得。\n（六）确定受益类的养老金资产净额。\n（七）直接或间接持有本银行的股票。\n（八）对资产负债表中未按公允价值计量的项目进行套期形成的现金流储备，若为正值，应予以扣除；若为负值，应予以加回。\n（九）商业银行自身信用风险变化导致其负债公允价值变化带来的未实现损益。\n（十）审慎估值调整。",
+      "after": "根据《商业银行资本管理办法》第三十五条：\n商业银行采用内部评级法计量信用风险加权资产的，损失准备缺口是指商业银行实际计提的损失准备低于预期损失的部分。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0198",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0198",
+      "field": "review_note",
+      "before": "原始PDF第11—12页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0198",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0203",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第三十七条：\n商业银行对未并表金融机构的小额少数资本投资，合计超出本银行核心一级资本净额10％的部分，应从各级监管资本中对应扣除。\n小额少数资本投资是指商业银行对金融机构各级资本投资（包括直接和间接投资）之和，占该被投资金融机构实收资本（普通股加普通股溢价）10％（不含）以下，且不符合《商业银行资本管理办法》第十二条、第十三条规定的资本投资。\n第十二条相关依据：商业银行计算并表资本监管指标，应将以下境内外被投资金融机构纳入并表范围：\n（一）商业银行直接或间接拥有50%以上表决权的被投资金融机构。\n（二）商业银行拥有50%以下（含）表决权的被投资金融机构，但通过与其他表决权持有人之间的协议能够控制50%以上表决权的。\n（三）商业银行拥有50%以下（含）表决权的被投资金融机构，但综合考虑下列事实和情况后，判断商业银行持有的表决权足以使其有能力主导被投资金融机构相关活动的：\n1.商业银行持有的表决权相对于其他投资方持有的表决权份额的大小，以及其他投资方持有表决权的分散程度。\n2.商业银行和其他投资方持有的被投资金融机构的潜在表决权，如可转换公司债券、可执行认股权证等。\n3.其他合同安排产生的权利。\n4.被投资金融机构以往的表决权行使情况等其他相关事实和情况。\n（四）其他证据表明商业银行实际控制被投资金融机构的情况。\n控制，是指投资方拥有对被投资方的权力,通过参与被投资方的相关活动而享有可变回报，并且有能力运用对被投资方的权力影响其回报金额。",
+      "after": "根据《商业银行资本管理办法》第三十七条：\n商业银行对未并表金融机构的小额少数资本投资，合计超出本银行核心一级资本净额10％的部分，应从各级监管资本中对应扣除。小额少数资本投资是指商业银行对金融机构各级资本投资（包括直接和间接投资）之和，占该被投资金融机构实收资本（普通股加普通股溢价）10％（不含）以下，且不符合《商业银行资本管理办法》第十二条、第十三条规定的资本投资。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0203",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0203",
+      "field": "review_note",
+      "before": "原始PDF第12—13页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0203",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0216",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第四十五条：\n最低要求和储备资本要求为下面两项中较小者：\n（一）附属公司总资本最低要求加储备资本要求。\n（二）母公司并表总资本最低要求与储备资本要求归属于附属公司的部分。\n适用条件与同条上下文：\n附属公司总资本中少数股东资本用于满足总资本最低要求和储备资本要求的部分，扣除已计入并表一级资本的部分后，剩余部分可以计入并表二级资本。\n最低要求和储备资本要求为下面两项中较小者：\n（一）附属公司总资本最低要求加储备资本要求。\n（二）母公司并表总资本最低要求与储备资本要求归属于附属公司的部分。",
+      "after": "根据《商业银行资本管理办法》第四十五条：\n附属公司总资本中少数股东资本用于满足总资本最低要求和储备资本要求的部分，扣除已计入并表一级资本的部分后，剩余部分可以计入并表二级资本。最低要求和储备资本要求为下面两项中较小者：（一）附属公司总资本最低要求加储备资本要求。（二）母公司并表总资本最低要求与储备资本要求归属于附属公司的部分。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0216",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0216",
+      "field": "review_note",
+      "before": "原始PDF第14—15页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0216",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0219",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第四十七条：\n商业银行采用权重法，应按照《商业银行资本管理办法》规定的机构划分标准，实施差异化的银行账簿信用风险暴露分类和信用风险加权资产计量规则。\n（一）第一档商业银行应按照《商业银行资本管理办法》附件2的规定对银行账簿信用风险暴露进行分类，按照本章第二节的规定计量信用风险加权资产。\n（二）第二档商业银行应按照《商业银行资本管理办法》第六十五条第五款、第六十六条第二款、第六十七条第二款、第六十八条第三款、第六十九条第三款、第七十一条第三款、第七十二条第三款、第七十四条、第七十九条第三款、第八十条第三款的规定，对商业银行风险暴露、其他金融机构风险暴露、公司风险暴露、个人风险暴露、房地产风险暴露、存在币种错配情形的个人风险暴露和向个人发放的居住用房地产风险暴露、合格资产担保债券、已违约风险暴露进行划分和计量。\n第六十五条相关依据：商业银行对境内外其他商业银行风险暴露（不含次级债权）的风险权重，以《商业银行资本管理办法》附件2规定的标准信用风险评估结果为基准。\n（一）对A+级商业银行风险暴露的风险权重为30%，A级商业银行风险暴露的风险权重为40%，其中原始期限三个月（含）以内，或因跨境货物贸易而产生的原始期限六个月（含）以内风险暴露的风险权重为20%。\n（二）对B级商业银行风险暴露的风险权重为75%，其中原始期限三个月（含）以内，或因跨境货物贸易而产生的原始期限六个月（含）以内风险暴露的风险权重为50%。\n（三）对C级商业银行风险暴露的风险权重为150%。\n（四）商业银行对境外其他商业银行风险暴露（不含次级债权）的风险权重，应不低于其注册地所在国家或地区的主权风险暴露对应的风险权重，其中原始期限三个月（含）以内，或因跨境货物贸易而产生的原始期限六个月（含）以内风险暴露，不受上述底线约束。\n（五）第二档商业银行不对境内外其他商业银行划分级别。对境内外其他商业银行风险暴露的风险权重为40%，其中原始期限三个月（含）以内，或因跨境货物贸易而产生的原始期限六个月（含）以内风险暴露的风险权重为20%。\n第二档商业银行对境外其他商业银行风险暴露的风险权重应满足本条第（四）款的规定。",
+      "after": "根据《商业银行资本管理办法》第四十七条：\n商业银行采用权重法，应按照《商业银行资本管理办法》规定的机构划分标准，实施差异化的银行账簿信用风险暴露分类和信用风险加权资产计量规则。（一）第一档商业银行应按照《商业银行资本管理办法》附件2的规定对银行账簿信用风险暴露进行分类，按照本章第二节的规定计量信用风险加权资产。（二）第二档商业银行应按照《商业银行资本管理办法》第六十五条第五款、第六十六条第二款、第六十七条第二款、第六十八条第三款、第六十九条第三款、第七十一条第三款、第七十二条第三款、第七十四条、第七十九条第三款、第八十条第三款的规定，对商业银行风险暴露、其他金融机构风险暴露、公司风险暴露、个人风险暴露、房地产风险暴露、存在币种错配情形的个人风险暴露和向个人发放的居住用房地产风险暴露、合格资产担保债券、已违约风险暴露进行划分和计量。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0219",
+      "field": "title",
+      "before": "商业银行采用权重法如何按照资本管理办法规定的机构划分标准？",
+      "after": "第一档和第二档银行采用权重法时适用哪些差异化规则？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0219",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0219",
+      "field": "review_note",
+      "before": "原始PDF第15—16页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0219",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0234",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第五十八条：\n商业银行对境外主权和公共部门实体风险暴露的风险权重，以所在国家或地区的外部信用评级结果为基准。\n（一）对其他国家或地区政府及其中央银行风险暴露，该国家或地区的评级为AA-（含）以上的，风险权重为0%；AA-以下，A-（含）以上的，风险权重为20%；A-以下，BBB-（含）以上的，风险权重为50%；BBB-以下，B-（含）以上的，风险权重为100%；B-以下的，风险权重为150%；未评级的，风险权重为100%。\n（二）对境外公共部门实体风险暴露，注册地所在国家或地区的评级为AA-（含）以上的，风险权重为20%；AA-以下，A-（含）以上的，风险权重为50%；A-以下，B-（含）以上的，风险权重为100%；B-以下的，风险权重为150%；未评级的，风险权重为100%。",
+      "after": "根据《商业银行资本管理办法》第五十八条：\n商业银行对境外主权和公共部门实体风险暴露的风险权重，以所在国家或地区的外部信用评级结果为基准。（一）对其他国家或地区政府及其中央银行风险暴露，该国家或地区的评级为AA-（含）以上的，风险权重为0%；AA-以下，A-（含）以上的，风险权重为20%；A-以下，BBB-（含）以上的，风险权重为50%；BBB-以下，B-（含）以上的，风险权重为100%；B-以下的，风险权重为150%；未评级的，风险权重为100%。（二）对境外公共部门实体风险暴露，注册地所在国家或地区的评级为AA-（含）以上的，风险权重为20%；AA-以下，A-（含）以上的，风险权重为50%；A-以下，B-（含）以上的，风险权重为100%；B-以下的，风险权重为150%；未评级的，风险权重为100%。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0234",
+      "field": "title",
+      "before": "商业银行对境外主权和公共部门实体风险暴露的风险权重，以所在国家或地区的外部信用评级结果为基准的认定规则是什么？",
+      "after": "境外主权和公共部门实体风险暴露如何按评级确定风险权重？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0234",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0234",
+      "field": "review_note",
+      "before": "原始PDF第17—18页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0234",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0236",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第六十条：\n商业银行对多边开发银行风险暴露的风险权重。\n（一）对经巴塞尔委员会认定的合格多边开发银行风险暴露的风险权重为0%。\n（二）对其他多边开发银行风险暴露的风险权重，以其自身外部信用评级结果为基准。评级为AA-（含）以上的，风险权重为20%；AA-以下，A-（含）以上的，风险权重为30%；A-以下，BBB-（含）以上的，风险权重为50%；BBB-以下，B-（含）以上的，风险权重为100%；B-以下的，风险权重为150%；未评级的，风险权重为50%。",
+      "after": "根据《商业银行资本管理办法》第六十条：\n商业银行对多边开发银行风险暴露的风险权重。（一）对经巴塞尔委员会认定的合格多边开发银行风险暴露的风险权重为0%。（二）对其他多边开发银行风险暴露的风险权重，以其自身外部信用评级结果为基准。评级为AA-（含）以上的，风险权重为20%；AA-以下，A-（含）以上的，风险权重为30%；A-以下，BBB-（含）以上的，风险权重为50%；BBB-以下，B-（含）以上的，风险权重为100%；B-以下的，风险权重为150%；未评级的，风险权重为50%。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0236",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0236",
+      "field": "review_note",
+      "before": "原始PDF第18—19页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0236",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0243",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第六十五条：\n商业银行对境内外其他商业银行风险暴露（不含次级债权）的风险权重，以《商业银行资本管理办法》附件2规定的标准信用风险评估结果为基准。\n（一）对A+级商业银行风险暴露的风险权重为30%，A级商业银行风险暴露的风险权重为40%，其中原始期限三个月（含）以内，或因跨境货物贸易而产生的原始期限六个月（含）以内风险暴露的风险权重为20%。\n（二）对B级商业银行风险暴露的风险权重为75%，其中原始期限三个月（含）以内，或因跨境货物贸易而产生的原始期限六个月（含）以内风险暴露的风险权重为50%。\n（三）对C级商业银行风险暴露的风险权重为150%。\n（四）商业银行对境外其他商业银行风险暴露（不含次级债权）的风险权重，应不低于其注册地所在国家或地区的主权风险暴露对应的风险权重，其中原始期限三个月（含）以内，或因跨境货物贸易而产生的原始期限六个月（含）以内风险暴露，不受上述底线约束。\n（五）第二档商业银行不对境内外其他商业银行划分级别。对境内外其他商业银行风险暴露的风险权重为40%，其中原始期限三个月（含）以内，或因跨境货物贸易而产生的原始期限六个月（含）以内风险暴露的风险权重为20%。\n第二档商业银行对境外其他商业银行风险暴露的风险权重应满足本条第（四）款的规定。",
+      "after": "根据《商业银行资本管理办法》第六十五条：\n商业银行对境内外其他商业银行风险暴露（不含次级债权）的风险权重，以《商业银行资本管理办法》附件2规定的标准信用风险评估结果为基准。（一）对A+级商业银行风险暴露的风险权重为30%，A级商业银行风险暴露的风险权重为40%，其中原始期限三个月（含）以内，或因跨境货物贸易而产生的原始期限六个月（含）以内风险暴露的风险权重为20%。（二）对B级商业银行风险暴露的风险权重为75%，其中原始期限三个月（含）以内，或因跨境货物贸易而产生的原始期限六个月（含）以内风险暴露的风险权重为50%。（三）对C级商业银行风险暴露的风险权重为150%。（四）商业银行对境外其他商业银行风险暴露（不含次级债权）的风险权重，应不低于其注册地所在国家或地区的主权风险暴露对应的风险权重，其中原始期限三个月（含）以内，或因跨境货物贸易而产生的原始期限六个月（含）以内风险暴露，不受上述底线约束。（五）第二档商业银行不对境内外其他商业银行划分级别。对境内外其他商业银行风险暴露的风险权重为40%，其中原始期限三个月（含）以内，或因跨境货物贸易而产生的原始期限六个月（含）以内风险暴露的风险权重为20%。第二档商业银行对境外其他商业银行风险暴露的风险权重应满足本条第（四）款的规定。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0243",
+      "field": "title",
+      "before": "商业银行对境内外其他商业银行风险暴露（不含次级债权）的风险权重，以本办法附件2规定的标准信用风险评估结果为基准的认定规则是什么？",
+      "after": "对其他商业银行风险暴露的风险权重及短期期限优惠如何确定？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0243",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0243",
+      "field": "review_note",
+      "before": "原始PDF第19—20页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0243",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0245",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第六十六条：\n商业银行对境内外其他金融机构风险暴露（不含次级债权）的风险权重为100%，其中符合《商业银行资本管理办法》附件2规定的投资级其他金融机构风险暴露的风险权重为75%。\n第二档商业银行不单独划分投资级其他金融机构风险暴露，按照一般其他金融机构风险暴露的风险权重计量。",
+      "after": "根据《商业银行资本管理办法》第六十六条：\n商业银行对境内外其他金融机构风险暴露（不含次级债权）的风险权重为100%，其中符合《商业银行资本管理办法》附件2规定的投资级其他金融机构风险暴露的风险权重为75%。第二档商业银行不单独划分投资级其他金融机构风险暴露，按照一般其他金融机构风险暴露的风险权重计量。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0245",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0245",
+      "field": "review_note",
+      "before": "原始PDF第20—21页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0245",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0246",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第六十六条：\n第二档商业银行不单独划分投资级其他金融机构风险暴露，按照一般其他金融机构风险暴露的风险权重计量。\n适用条件与同条上下文：\n商业银行对境内外其他金融机构风险暴露（不含次级债权）的风险权重为100%，其中符合《商业银行资本管理办法》附件2规定的投资级其他金融机构风险暴露的风险权重为75%。\n第二档商业银行不单独划分投资级其他金融机构风险暴露，按照一般其他金融机构风险暴露的风险权重计量。",
+      "after": "根据《商业银行资本管理办法》第六十六条：\n第二档商业银行不单独划分投资级其他金融机构风险暴露，按照一般其他金融机构风险暴露的风险权重计量。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0246",
+      "field": "title",
+      "before": "第二档商业银行不单独划分投资级其他金融机构风险暴露，按照一般其他金融机构风险暴露的风险权重计量有哪些具体规定？",
+      "after": "第二档银行如何计量对投资级其他金融机构的风险暴露？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0246",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0246",
+      "field": "review_note",
+      "before": "原始PDF第20—21页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0246",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0253",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0253",
+      "field": "review_note",
+      "before": "原始PDF第21—22页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0253",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0255",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第七十一条：\n商业银行对居住用房地产风险暴露的风险权重。\n（一）对还款不实质性依赖于房地产所产生的现金流的风险暴露的风险权重。\n1.对符合《商业银行资本管理办法》附件2第八部分（五）规定的审慎要求的，贷款价值比为50%（含）以下的，风险权重为20%；50%至60%（含）的，风险权重为25%；60%至70%（含）的，风险权重为30%；70%至80%（含）的，风险权重为35%；80%至90%（含）的，风险权重为40%；90%至100%（含）的，风险权重为50%；100%以上的，按照交易对手风险权重计量。\n2.对不符合《商业银行资本管理办法》附件2第八部分（五）规定的审慎要求的，按照交易对手风险权重计量。\n（二）对还款实质性依赖于房地产所产生的现金流的风险暴露的风险权重。\n1.对符合《商业银行资本管理办法》附件2第八部分（五）规定的审慎要求的，贷款价值比为50%（含）以下的，风险权重为30%；50%至60%（含）的，风险权重为35%；60%至70%（含）的，风险权重为45%；70%至80%（含）的，风险权重为50%；80%至90%（含）的，风险权重为60%；90%至100%（含）的，风险权重为75%；100%以上的，风险权重为105%。\n2.对不符合《商业银行资本管理办法》附件2第八部分（五）规定的审慎要求的，风险权重为150%。\n（三）第二档商业银行不单独划分居住用房地产风险暴露，按照交易对手风险权重计量。",
+      "after": "根据《商业银行资本管理办法》第七十一条：\n商业银行对居住用房地产风险暴露的风险权重。（一）对还款不实质性依赖于房地产所产生的现金流的风险暴露的风险权重。1.对符合《商业银行资本管理办法》附件2第八部分（五）规定的审慎要求的，贷款价值比为50%（含）以下的，风险权重为20%；50%至60%（含）的，风险权重为25%；60%至70%（含）的，风险权重为30%；70%至80%（含）的，风险权重为35%；80%至90%（含）的，风险权重为40%；90%至100%（含）的，风险权重为50%；100%以上的，按照交易对手风险权重计量。2.对不符合《商业银行资本管理办法》附件2第八部分（五）规定的审慎要求的，按照交易对手风险权重计量。（二）对还款实质性依赖于房地产所产生的现金流的风险暴露的风险权重。1.对符合《商业银行资本管理办法》附件2第八部分（五）规定的审慎要求的，贷款价值比为50%（含）以下的，风险权重为30%；50%至60%（含）的，风险权重为35%；60%至70%（含）的，风险权重为45%；70%至80%（含）的，风险权重为50%；80%至90%（含）的，风险权重为60%；90%至100%（含）的，风险权重为75%；100%以上的，风险权重为105%。2.对不符合《商业银行资本管理办法》附件2第八部分（五）规定的审慎要求的，风险权重为150%。（三）第二档商业银行不单独划分居住用房地产风险暴露，按照交易对手风险权重计量。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0255",
+      "field": "title",
+      "before": "对符合本办法附件2第八部分（五）规定的审慎要求的，贷款价值比为50%（含）以下的，的风险权重是多少？",
+      "after": "居住用房地产风险暴露如何按还款来源和贷款价值比确定风险权重？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0255",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0255",
+      "field": "review_note",
+      "before": "原始PDF第22—23页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0255",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0264",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第七十三条：\n商业银行自用不动产的风险权重为100%，商业银行非自用不动产的风险权重为400%。\n适用条件与同条上下文：\n商业银行自用不动产的风险权重为100%，商业银行非自用不动产的风险权重为400%。\n商业银行因行使抵押权等方式而持有的非自用不动产在法律规定处分期限内的风险权重为100%。",
+      "after": "根据《商业银行资本管理办法》第七十三条：\n商业银行自用不动产的风险权重为100%，商业银行非自用不动产的风险权重为400%。商业银行因行使抵押权等方式而持有的非自用不动产在法律规定处分期限内的风险权重为100%。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0264",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0264",
+      "field": "review_note",
+      "before": "原始PDF第23—24页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0264",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0271",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第七十六条：\n商业银行对工商企业股权投资的风险权重。\n（一）被动持有的对工商企业股权投资在法律规定处分期限内的风险权重为250%。\n（二）对因市场化债转股持有的工商企业股权投资的风险权重为250%。\n（三）对获得国家重大补贴并受到政府监督的股权投资的风险权重为250%。\n（四）对工商企业其他股权投资的风险权重为1250%。",
+      "after": "根据《商业银行资本管理办法》第七十六条：\n商业银行对工商企业股权投资的风险权重。（一）被动持有的对工商企业股权投资在法律规定处分期限内的风险权重为250%。（二）对因市场化债转股持有的工商企业股权投资的风险权重为250%。（三）对获得国家重大补贴并受到政府监督的股权投资的风险权重为250%。（四）对工商企业其他股权投资的风险权重为1250%。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0271",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0271",
+      "field": "review_note",
+      "before": "原始PDF第24—25页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0271",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0276",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第八十条：\n商业银行对已违约风险暴露的风险权重。\n（一）以居住用房为抵押、还款不实质性依赖于房地产所产生的现金流的已违约风险暴露，风险权重为100%。\n（二）对其他已违约风险暴露，损失准备低于资产账面价值的20%的，风险权重为150%；损失准备不低于资产账面价值的20%的，风险权重为100%。\n（三）第二档商业银行不单独划分已违约风险暴露，按照交易对手风险权重计量。",
+      "after": "根据《商业银行资本管理办法》第八十条：\n商业银行对已违约风险暴露的风险权重。（一）以居住用房为抵押、还款不实质性依赖于房地产所产生的现金流的已违约风险暴露，风险权重为100%。（二）对其他已违约风险暴露，损失准备低于资产账面价值的20%的，风险权重为150%；损失准备不低于资产账面价值的20%的，风险权重为100%。（三）第二档商业银行不单独划分已违约风险暴露，按照交易对手风险权重计量。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0276",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0276",
+      "field": "review_note",
+      "before": "原始PDF第25—26页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0276",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0283",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第八十二条：\n3.商业银行应至少每年一次评估持卡人的信用程度，按季监控授信额度的使用情况；若持卡人信用状况恶化，商业银行有权降低甚至取消授信额度。\n（四）票据发行便利和循环认购便利的信用转换系数为50%。\n（五）银行借出的证券或用作抵押物的证券，信用转换系数为100%。\n（六）与贸易直接相关的短期或有项目，信用转换系数为20%，其中基于服务贸易的国内信用证的信用转换系数为50%。\n（七）与交易直接相关的或有项目，信用转换系数为50%。\n（八）信用风险仍在银行的资产销售与购买协议，信用转换系数为100%。\n（九）远期资产购买、远期定期存款、部分交款的股票及证券，信用转换系数为100%。\n（十）其他表外项目的信用转换系数均为100%。\n适用条件与同条上下文：\n商业银行各类表外项目的信用转换系数。\n（一）等同于贷款的授信业务的信用转换系数为100%。\n（二）贷款承诺的信用转换系数为40%，其中可随时无条件撤销的贷款承诺的信用转换系数为10%。满足《商业银行资本管理办法》附件3规定的特定条件的可随时无条件撤销的贷款承诺可豁免计量信用风险加权资产。\n未使用的信用卡授信额度的信用转换系数为40%，但符合以下条件的未使用的信用卡授信额度的信用转换系数为20%。\n1.授信对象为自然人，授信方式为无担保循环授信。\n2.对同一持卡人的授信额度不超过100万元人民币。\n3.商业银行应至少每年一次评估持卡人的信用程度，按季监控授信额度的使用情况；若持卡人信用状况恶化，商业银行有权降低甚至取消授信额度。\n（四）票据发行便利和循环认购便利的信用转换系数为50%。\n（五）银行借出的证券或用作抵押物的证券，信用转换系数为100%。\n（六）与贸易直接相关的短期或有项目，信用转换系数为20%，其中基于服务贸易的国内信用证的信用转换系数为50%。\n（七）与交易直接相关的或有项目，信用转换系数为50%。\n（八）信用风险仍在银行的资产销售与购买协议，信用转换系数为100%。\n（九）远期资产购买、远期定期存款、部分交款的股票及证券，信用转换系数为100%。\n（十）其他表外项目的信用转换系数均为100%。",
+      "after": "根据《商业银行资本管理办法》第八十二条：\n未使用的信用卡授信额度的信用转换系数为40%，但符合以下条件的未使用的信用卡授信额度的信用转换系数为20%。1.授信对象为自然人，授信方式为无担保循环授信。2.对同一持卡人的授信额度不超过100万元人民币。3.商业银行应至少每年一次评估持卡人的信用程度，按季监控授信额度的使用情况；若持卡人信用状况恶化，商业银行有权降低甚至取消授信额度。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0283",
+      "field": "title",
+      "before": "商业银行如何至少每年一次评估持卡人的信用程度？",
+      "after": "信用卡未使用授信额度适用20%转换系数须满足哪些持续管理条件？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0283",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0283",
+      "field": "review_note",
+      "before": "原始PDF第26—27页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0283",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0285",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第八十四条：\n商业银行采用权重法计量信用风险加权资产时，可按照《商业银行资本管理办法》附件3的规定考虑合格质物、合格保证或合格信用衍生工具的风险缓释作用。\n（一）合格质物质押的风险暴露（含证券融资交易形成的风险暴露），取得与质物相同的风险权重，或取得对质物发行人或承兑人直接风险暴露的风险权重。部分质押的风险暴露（含证券融资交易形成的风险暴露），受质物保护的部分获得相应的较低风险权重。\n（二）合格保证主体提供全额保证的风险暴露，取得对保证人直接风险暴露的风险权重。部分保证的风险暴露，被保证部分获得相应的较低风险权重。\n（三）合格信用衍生工具提供信用保护的风险暴露，取得对信用保护提供方直接风险暴露的风险权重。部分受信用保护的风险暴露，被保护部分获得相应的较低风险权重。",
+      "after": "根据《商业银行资本管理办法》第八十四条：\n商业银行采用权重法计量信用风险加权资产时，可按照《商业银行资本管理办法》附件3的规定考虑合格质物、合格保证或合格信用衍生工具的风险缓释作用。（一）合格质物质押的风险暴露（含证券融资交易形成的风险暴露），取得与质物相同的风险权重，或取得对质物发行人或承兑人直接风险暴露的风险权重。部分质押的风险暴露（含证券融资交易形成的风险暴露），受质物保护的部分获得相应的较低风险权重。（二）合格保证主体提供全额保证的风险暴露，取得对保证人直接风险暴露的风险权重。部分保证的风险暴露，被保证部分获得相应的较低风险权重。（三）合格信用衍生工具提供信用保护的风险暴露，取得对信用保护提供方直接风险暴露的风险权重。部分受信用保护的风险暴露，被保护部分获得相应的较低风险权重。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0285",
+      "field": "title",
+      "before": "商业银行采用权重法计量信用风险加权资产时，可按照本办法附件3的规定考虑合格质物、合格保证或合格信用衍生工具的风险缓释作用有哪些具体规定？",
+      "after": "权重法下可以考虑哪些合格信用风险缓释工具？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0285",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0285",
+      "field": "review_note",
+      "before": "原始PDF第27—28页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0285",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0289",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第八十八条：\n商业银行应对银行账簿信用风险暴露进行分类，并至少分为以下六类：\n（一）主权风险暴露。\n（二）金融机构风险暴露。\n（三）公司风险暴露，包括中小企业风险暴露、专业贷款和一般公司风险暴露。\n（四）零售风险暴露，包括个人住房抵押贷款、合格循环零售风险暴露和其他零售风险暴露。合格循环零售风险暴露包括合格交易者循环零售风险暴露和一般循环零售风险暴露。\n（五）股权风险暴露。\n（六）其他风险暴露，包括购入应收账款、资产证券化风险暴露及资产管理产品。\n主权风险暴露、金融机构风险暴露和公司风险暴露统称为非零售风险暴露。",
+      "after": "根据《商业银行资本管理办法》第八十八条：\n商业银行应对银行账簿信用风险暴露进行分类，并至少分为以下六类：（一）主权风险暴露。（二）金融机构风险暴露。（三）公司风险暴露，包括中小企业风险暴露、专业贷款和一般公司风险暴露。（四）零售风险暴露，包括个人住房抵押贷款、合格循环零售风险暴露和其他零售风险暴露。合格循环零售风险暴露包括合格交易者循环零售风险暴露和一般循环零售风险暴露。（五）股权风险暴露。（六）其他风险暴露，包括购入应收账款、资产证券化风险暴露及资产管理产品。主权风险暴露、金融机构风险暴露和公司风险暴露统称为非零售风险暴露。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0289",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0289",
+      "field": "review_note",
+      "before": "原始PDF第28—29页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0289",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0299",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第九十二条：\n商业银行应按照以下方法确定违约损失率：\n（一）商业银行采用初级内部评级法，主权和金融机构风险暴露中没有合格抵质押品的高级债权和次级债权的违约损失率分别为45％和75％，公司风险暴露中没有合格抵质押品的高级债权和次级债权的违约损失率分别为40％和75％。对于提供合格抵质押品的高级债权和从属于净额结算主协议的回购交易，商业银行可以根据风险缓释效应调整违约损失率。\n（二）商业银行采用高级内部评级法，应使用内部估计的单笔非零售风险暴露的违约损失率。\n1.主权风险暴露的违约损失率为商业银行内部估计的违约损失率。\n2.对于没有合格抵质押品的公司风险暴露，违约损失率为商业银行内部估计的违约损失率与25％中的较大值。对于提供合格抵质押品的公司风险暴露，采用金融质押品质押的，违约损失率为商业银行内部估计的违约损失率；采用应收账款质押、商用房地产和居住用房地产抵押的，违约损失率为商业银行内部估计的违约损失率与10％中的较大值；采用其他抵质押品担保的，违约损失率为商业银行内部估计的违约损失率与15％中的较大值。\n由主权提供合格保证担保覆盖的风险暴露部分，违约损失率不受上述底线约束。\n（三）商业银行应使用内部估计的零售资产池的违约损失率。\n1.个人住房抵押贷款的违约损失率为商业银行内部估计的违约损失率与10％中的较大值。\n2.合格循环零售风险暴露的违约损失率为商业银行内部估计的违约损失率与50％中的较大值。\n3.对于没有合格抵质押品的其他零售风险暴露，违约损失率为商业银行内部估计的违约损失率与30％中的较大值。对于提供合格抵质押品的其他零售风险暴露，采用金融质押品质押的，违约损失率为商业银行内部估计的违约损失率；采用应收账款质押、商用房地产和居住用房地产抵押的，违约损失率为商业银行内部估计的违约损失率与10％中的较大值；采用其他抵质押品担保的，违约损失率为商业银行内部估计的违约损失率与15％中的较大值。",
+      "after": "根据《商业银行资本管理办法》第九十二条：\n商业银行应按照以下方法确定违约损失率：（一）商业银行采用初级内部评级法，主权和金融机构风险暴露中没有合格抵质押品的高级债权和次级债权的违约损失率分别为45％和75％，公司风险暴露中没有合格抵质押品的高级债权和次级债权的违约损失率分别为40％和75％。对于提供合格抵质押品的高级债权和从属于净额结算主协议的回购交易，商业银行可以根据风险缓释效应调整违约损失率。（二）商业银行采用高级内部评级法，应使用内部估计的单笔非零售风险暴露的违约损失率。1.主权风险暴露的违约损失率为商业银行内部估计的违约损失率。2.对于没有合格抵质押品的公司风险暴露，违约损失率为商业银行内部估计的违约损失率与25％中的较大值。对于提供合格抵质押品的公司风险暴露，采用金融质押品质押的，违约损失率为商业银行内部估计的违约损失率；采用应收账款质押、商用房地产和居住用房地产抵押的，违约损失率为商业银行内部估计的违约损失率与10％中的较大值；采用其他抵质押品担保的，违约损失率为商业银行内部估计的违约损失率与15％中的较大值。由主权提供合格保证担保覆盖的风险暴露部分，违约损失率不受上述底线约束。（三）商业银行应使用内部估计的零售资产池的违约损失率。1.个人住房抵押贷款的违约损失率为商业银行内部估计的违约损失率与10％中的较大值。2.合格循环零售风险暴露的违约损失率为商业银行内部估计的违约损失率与50％中的较大值。3.对于没有合格抵质押品的其他零售风险暴露，违约损失率为商业银行内部估计的违约损失率与30％中的较大值。对于提供合格抵质押品的其他零售风险暴露，采用金融质押品质押的，违约损失率为商业银行内部估计的违约损失率；采用应收账款质押、商用房地产和居住用房地产抵押的，违约损失率为商业银行内部估计的违约损失率与10％中的较大值；采用其他抵质押品担保的，违约损失率为商业银行内部估计的违约损失率与15％中的较大值。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0299",
+      "field": "title",
+      "before": "商业银行如何按照以下方法确定违约损失率？",
+      "after": "内部评级法如何确定违约损失率？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0299",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0299",
+      "field": "review_note",
+      "before": "原始PDF第31—32页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0299",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0306",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第九十三条：\n商业银行应按照以下方法确定违约风险暴露：\n违约风险暴露应不考虑减值准备的影响。表内资产的违约风险暴露应不小于以下两项之和：（1）违约风险暴露被完全核销后，银行监管资本下降的数量；（2）各项减值准备的数量。\n如果商业银行估计的违约风险暴露超过以上两项之和，超过部分可视为折扣。风险加权资产的计量不受该折扣的影响，但比较预期损失和损失准备时，可将该折扣计入损失准备。\n（一）商业银行采用初级内部评级法，应按风险暴露名义金额计量表内资产的违约风险暴露，但可以考虑合格净额结算的风险缓释效应。\n（二）商业银行采用初级内部评级法，各类表外项目的信用转换系数按照《商业银行资本管理办法》第八十二条的规定。\n（三）商业银行采用高级内部评级法，应使用内部估计的非零售违约风险暴露。对于可循环类表外项目，应按照商业银行内部估计的信用转换系数计量违约风险暴露。对于不可循环类表外项目，以及商业银行未达到《商业银行资本管理办法》附件5规定的违约风险暴露估计要求时，应按照《商业银行资本管理办法》第八十二条规定的信用转换系数计量违约风险暴露。对于按照《商业银行资本管理办法》第八十二条规定信用转换系数为100%的表外项目，应使用100%的信用转换系数计量违约风险暴露。\n公司风险暴露的违约风险暴露为商业银行内部估计的违约风险暴露与以下两项之和中的较大值：（1）表内资产风险暴露；（2）按照《商业银行资本管理办法》第八十二条规定的信用转换系数计算的表外项目风险暴露的50%。\n由主权提供合格保证担保覆盖的风险暴露部分，违约风险暴露不受上述底线约束。\n（四）商业银行应使用内部估计的零售违约风险暴露。对于可循环类表外项目，应按照商业银行内部估计的信用转换系数计量违约风险暴露。对于不可循环类表外项目、包含外汇和利率承诺的表外项目，以及商业银行未达到《商业银行资本管理办法》附件5规定的违约风险暴露估计要求时，应按照《商业银行资本管理办法》第八十二条规定的信用转换系数计量违约风险暴露。对于按照《商业银行资本管理办法》第八十二条规定信用转换系数为100%的表外项目，应使用100%的信用转换系数计量违约风险暴露。\n第八十二条相关依据：商业银行各类表外项目的信用转换系数。\n（一）等同于贷款的授信业务的信用转换系数为100%。\n（二）贷款承诺的信用转换系数为40%，其中可随时无条件撤销的贷款承诺的信用转换系数为10%。满足《商业银行资本管理办法》附件3规定的特定条件的可随时无条件撤销的贷款承诺可豁免计量信用风险加权资产。\n未使用的信用卡授信额度的信用转换系数为40%，但符合以下条件的未使用的信用卡授信额度的信用转换系数为20%。\n1.授信对象为自然人，授信方式为无担保循环授信。\n2.对同一持卡人的授信额度不超过100万元人民币。\n3.商业银行应至少每年一次评估持卡人的信用程度，按季监控授信额度的使用情况；若持卡人信用状况恶化，商业银行有权降低甚至取消授信额度。\n（四）票据发行便利和循环认购便利的信用转换系数为50%。\n（五）银行借出的证券或用作抵押物的证券，信用转换系数为100%。\n（六）与贸易直接相关的短期或有项目，信用转换系数为20%，其中基于服务贸易的国内信用证的信用转换系数为50%。\n（七）与交易直接相关的或有项目，信用转换系数为50%。\n（八）信用风险仍在银行的资产销售与购买协议，信用转换系数为100%。\n（九）远期资产购买、远期定期存款、部分交款的股票及证券，信用转换系数为100%。\n（十）其他表外项目的信用转换系数均为100%。",
+      "after": "根据《商业银行资本管理办法》第九十三条：\n商业银行应按照以下方法确定违约风险暴露：违约风险暴露应不考虑减值准备的影响。表内资产的违约风险暴露应不小于以下两项之和：（1）违约风险暴露被完全核销后，银行监管资本下降的数量；（2）各项减值准备的数量。如果商业银行估计的违约风险暴露超过以上两项之和，超过部分可视为折扣。风险加权资产的计量不受该折扣的影响，但比较预期损失和损失准备时，可将该折扣计入损失准备。（一）商业银行采用初级内部评级法，应按风险暴露名义金额计量表内资产的违约风险暴露，但可以考虑合格净额结算的风险缓释效应。（二）商业银行采用初级内部评级法，各类表外项目的信用转换系数按照《商业银行资本管理办法》第八十二条的规定。（三）商业银行采用高级内部评级法，应使用内部估计的非零售违约风险暴露。对于可循环类表外项目，应按照商业银行内部估计的信用转换系数计量违约风险暴露。对于不可循环类表外项目，以及商业银行未达到《商业银行资本管理办法》附件5规定的违约风险暴露估计要求时，应按照《商业银行资本管理办法》第八十二条规定的信用转换系数计量违约风险暴露。对于按照《商业银行资本管理办法》第八十二条规定信用转换系数为100%的表外项目，应使用100%的信用转换系数计量违约风险暴露。公司风险暴露的违约风险暴露为商业银行内部估计的违约风险暴露与以下两项之和中的较大值：（1）表内资产风险暴露；（2）按照《商业银行资本管理办法》第八十二条规定的信用转换系数计算的表外项目风险暴露的50%。由主权提供合格保证担保覆盖的风险暴露部分，违约风险暴露不受上述底线约束。（四）商业银行应使用内部估计的零售违约风险暴露。对于可循环类表外项目，应按照商业银行内部估计的信用转换系数计量违约风险暴露。对于不可循环类表外项目、包含外汇和利率承诺的表外项目，以及商业银行未达到《商业银行资本管理办法》附件5规定的违约风险暴露估计要求时，应按照《商业银行资本管理办法》第八十二条规定的信用转换系数计量违约风险暴露。对于按照《商业银行资本管理办法》第八十二条规定信用转换系数为100%的表外项目，应使用100%的信用转换系数计量违约风险暴露。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0306",
+      "field": "title",
+      "before": "商业银行如何按照以下方法确定违约风险暴露？",
+      "after": "内部评级法如何确定违约风险暴露？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0306",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0306",
+      "field": "review_note",
+      "before": "原始PDF第32—34页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0306",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0328",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百零二条：\n商业银行采用内部模型法，内部模型法覆盖率应不低于10%。商业银行应按季评估内部模型法覆盖率，若不满足标准，应采用标准法计量资本要求。重新满足标准后，当季末应恢复采用内部模型法计量资本要求。商业银行应及时向国家金融监督管理总局或其派出机构报告上述方法变更情况。\n前款所称内部模型法覆盖率按以下公式确定：\n内部模型法覆盖率=按内部模型法计量的资本要求/（按内部模型法计量的资本要求＋按标准法计量的资本要求）×100%",
+      "after": "根据《商业银行资本管理办法》第一百零二条：\n商业银行采用内部模型法，内部模型法覆盖率应不低于10%。商业银行应按季评估内部模型法覆盖率，若不满足标准，应采用标准法计量资本要求。重新满足标准后，当季末应恢复采用内部模型法计量资本要求。商业银行应及时向国家金融监督管理总局或其派出机构报告上述方法变更情况。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0328",
+      "field": "title",
+      "before": "商业银行采用内部模型法，内部模型法覆盖率应的最低要求是多少？",
+      "after": "内部模型法覆盖率至少为多少，不达标时如何处理？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0328",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0328",
+      "field": "review_note",
+      "before": "原始PDF第36—37页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0328",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0330",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百零二条：\n内部模型法覆盖率=按内部模型法计量的资本要求/（按内部模型法计量的资本要求＋按标准法计量的资本要求）×100%\n适用条件与同条上下文：\n商业银行采用内部模型法，内部模型法覆盖率应不低于10%。商业银行应按季评估内部模型法覆盖率，若不满足标准，应采用标准法计量资本要求。重新满足标准后，当季末应恢复采用内部模型法计量资本要求。商业银行应及时向国家金融监督管理总局或其派出机构报告上述方法变更情况。\n前款所称内部模型法覆盖率按以下公式确定：\n内部模型法覆盖率=按内部模型法计量的资本要求/（按内部模型法计量的资本要求＋按标准法计量的资本要求）×100%",
+      "after": "根据《商业银行资本管理办法》第一百零二条：\n内部模型法覆盖率按以下公式确定：内部模型法覆盖率=按内部模型法计量的资本要求/（按内部模型法计量的资本要求＋按标准法计量的资本要求）×100%"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0330",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0330",
+      "field": "review_note",
+      "before": "原始PDF第36—37页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0330",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0345",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0345",
+      "field": "review_note",
+      "before": "原始PDF第39—40页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0345",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0353",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百一十八条：\n业务指标（BI）为利息、租赁和股利部分（ILDC）,服务部分（SC）及金融部分（FC）之和,即BI=ILDC+SC+FC。其中：\n适用条件与同条上下文：\n业务指标（BI）为利息、租赁和股利部分（ILDC）,服务部分（SC）及金融部分（FC）之和,即BI=ILDC+SC+FC。其中：\n每个项目上方的横线表示近三年的算术平均值，各部分的具体项目定义见《商业银行资本管理办法》附件18。",
+      "after": "根据《商业银行资本管理办法》第一百一十八条，业务指标BI由利息、租赁和股利部分ILDC、服务部分SC以及金融部分FC组成，BI＝ILDC＋SC＋FC。各子项按该条公式计量，具体项目定义见附件18；本知识点说明BI构成，不替代各子项公式。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0353",
+      "field": "title",
+      "before": "业务指标（BI）为利息、租赁和股利部分（ILDC）,服务部分（SC）及金融部分（FC）之和,即BI如何计算？",
+      "after": "业务指标（BI）由哪些部分构成？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0353",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0353",
+      "field": "review_note",
+      "before": "原始PDF第40—41页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0353",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0354",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百一十八条：\n业务指标（BI）为利息、租赁和股利部分（ILDC）,服务部分（SC）及金融部分（FC）之和,即BI=ILDC+SC+FC。其中：\n每个项目上方的横线表示近三年的算术平均值，各部分的具体项目定义见《商业银行资本管理办法》附件18。",
+      "after": "根据《商业银行资本管理办法》第一百一十八条，业务指标各子项公式中每个项目上方的横线表示近三年的算术平均值；各部分具体项目定义见附件18。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0354",
+      "field": "title",
+      "before": "每个项目上方的横线表示近三年的算术平均值，各部分的具体项目定义见本办法附件18有哪些具体规定？",
+      "after": "业务指标各子项公式中的横线表示什么？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0354",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0354",
+      "field": "review_note",
+      "before": "原始PDF第40—41页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0354",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0369",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百三十条：\n商业银行董事会承担本行资本管理的最终责任，履行以下职责：\n（一）设定与银行发展战略和外部环境相适应的风险偏好和资本充足目标，审批银行内部资本充足评估程序，确保资本充分覆盖主要风险。\n（二）审批资本管理制度，确保资本管理政策和控制措施有效。\n（三）监督内部资本充足评估程序的全面性、前瞻性和有效性。\n（四）审批并监督资本规划的实施，满足银行持续经营和应急性资本补充需要。\n（五）至少每年一次审批资本充足率管理计划，审议资本充足率管理报告及内部资本充足评估报告，听取对资本充足率管理和内部资本充足评估程序执行情况的审计报告。\n（六）审批第三支柱信息披露政策、程序和内容，并保证披露信息的真实、准确和完整。\n（七）确保商业银行有足够的资源，能够独立、有效地开展资本管理工作。",
+      "after": "根据《商业银行资本管理办法》第一百三十条：\n商业银行董事会承担本行资本管理的最终责任，履行以下职责：（一）设定与银行发展战略和外部环境相适应的风险偏好和资本充足目标，审批银行内部资本充足评估程序，确保资本充分覆盖主要风险。（二）审批资本管理制度，确保资本管理政策和控制措施有效。（三）监督内部资本充足评估程序的全面性、前瞻性和有效性。（四）审批并监督资本规划的实施，满足银行持续经营和应急性资本补充需要。（五）至少每年一次审批资本充足率管理计划，审议资本充足率管理报告及内部资本充足评估报告，听取对资本充足率管理和内部资本充足评估程序执行情况的审计报告。（六）审批第三支柱信息披露政策、程序和内容，并保证披露信息的真实、准确和完整。（七）确保商业银行有足够的资源，能够独立、有效地开展资本管理工作。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0369",
+      "field": "title",
+      "before": "商业银行董事会承担本行资本管理的最终责任，履行以下职责有哪些具体规定？",
+      "after": "董事会对商业银行资本管理承担哪些职责？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0369",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0369",
+      "field": "review_note",
+      "before": "原始PDF第44—45页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0369",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0372",
+      "field": "title",
+      "before": "商业银行采用资本计量高级方法的，高级管理层还如何定期评估方法和工具的合理性和有效性？",
+      "after": "采用资本计量高级方法时，高级管理层如何评估方法和工具？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0372",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0372",
+      "field": "review_note",
+      "before": "原始PDF第45—46页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0372",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0375",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百三十六条：\n商业银行采用资本计量高级方法的，相关部门还应履行以下职责：\n（一）设计、实施、监控和维护资本计量高级方法。\n（二）健全资本计量高级方法管理机制。\n（三）向高级管理层报告资本计量高级方法的计量结果。\n（四）组织开展各类风险压力测试。",
+      "after": "根据《商业银行资本管理办法》第一百三十六条：\n商业银行采用资本计量高级方法的，相关部门还应履行以下职责：（一）设计、实施、监控和维护资本计量高级方法。（二）健全资本计量高级方法管理机制。（三）向高级管理层报告资本计量高级方法的计量结果。（四）组织开展各类风险压力测试。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0375",
+      "field": "title",
+      "before": "商业银行采用资本计量高级方法的，相关部门还如何履行以下职责？",
+      "after": "采用资本计量高级方法时，相关部门还需履行哪些职责？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0375",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0375",
+      "field": "review_note",
+      "before": "原始PDF第46—47页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0375",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0378",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百三十九条：\n商业银行采用资本计量高级方法的，内部审计部门还应评估资本计量高级方法的适用性和有效性，检查计量结果的可靠性和准确性，检查资本计量高级方法的验证政策和程序，评估验证工作的独立性和有效性。\n适用条件与同条上下文：\n商业银行采用资本计量高级方法的，内部审计部门还应评估资本计量高级方法的适用性和有效性，检查计量结果的可靠性和准确性，检查资本计量高级方法的验证政策和程序，评估验证工作的独立性和有效性。\n风险评估",
+      "after": "根据《商业银行资本管理办法》第一百三十九条：\n商业银行采用资本计量高级方法的，内部审计部门还应评估资本计量高级方法的适用性和有效性，检查计量结果的可靠性和准确性，检查资本计量高级方法的验证政策和程序，评估验证工作的独立性和有效性。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0378",
+      "field": "title",
+      "before": "商业银行采用资本计量高级方法的，内部审计部门还如何评估资本计量高级方法的适用性和有效性？",
+      "after": "内部审计部门如何评估资本计量高级方法的有效性？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0378",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0378",
+      "field": "review_note",
+      "before": "原始PDF第47—48页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0378",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0381",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百四十一条：\n商业银行应采用定量和定性相结合的方法，有效评估和管理各类主要风险。\n（一）对能够量化的风险，商业银行应开发和完善风险计量技术，确保风险计量的一致性、客观性和准确性，在此基础上加强对相关风险的缓释、控制和管理。\n（二）对难以量化的风险，商业银行应建立风险识别、评估、控制和报告机制，确保相关风险得到有效管理。",
+      "after": "根据《商业银行资本管理办法》第一百四十一条：\n商业银行应采用定量和定性相结合的方法，有效评估和管理各类主要风险。（一）对能够量化的风险，商业银行应开发和完善风险计量技术，确保风险计量的一致性、客观性和准确性，在此基础上加强对相关风险的缓释、控制和管理。（二）对难以量化的风险，商业银行应建立风险识别、评估、控制和报告机制，确保相关风险得到有效管理。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0381",
+      "field": "title",
+      "before": "商业银行如何采用定量和定性相结合的方法？",
+      "after": "商业银行如何评估并管理各类重大风险？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0381",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0381",
+      "field": "review_note",
+      "before": "原始PDF第48—49页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0381",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0386",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0386",
+      "field": "review_note",
+      "before": "原始PDF第49—50页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0386",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0395",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百五十二条：\n商业银行应建立用于风险和资本的计量和管理的信息管理系统。商业银行的信息管理系统应具备以下功能：\n（一）清晰、及时地向董事会和高级管理层提供总体风险信息。\n（二）准确、及时地加总各业务条线的风险暴露和风险计量结果。\n（三）动态支持集中度风险和潜在风险的识别。\n（四）识别、计量并管理各类风险缓释工具以及因风险缓释带来的风险。\n（五）为多角度评估风险计量的不确定性提供支持，分析潜在风险假设条件变化带来的影响。\n（六）支持前瞻性的情景分析，评估市场变化和压力情形对银行资本的影响。\n（七）监测、报告风险限额的执行情况。",
+      "after": "根据《商业银行资本管理办法》第一百五十二条：\n商业银行应建立用于风险和资本的计量和管理的信息管理系统。商业银行的信息管理系统应具备以下功能：（一）清晰、及时地向董事会和高级管理层提供总体风险信息。（二）准确、及时地加总各业务条线的风险暴露和风险计量结果。（三）动态支持集中度风险和潜在风险的识别。（四）识别、计量并管理各类风险缓释工具以及因风险缓释带来的风险。（五）为多角度评估风险计量的不确定性提供支持，分析潜在风险假设条件变化带来的影响。（六）支持前瞻性的情景分析，评估市场变化和压力情形对银行资本的影响。（七）监测、报告风险限额的执行情况。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0395",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0395",
+      "field": "review_note",
+      "before": "原始PDF第51—52页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0395",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0401",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百五十八条：\n国家金融监督管理总局及其派出机构对商业银行实施资本充足率监督检查，督促银行确保资本能够充分覆盖所面临的各类风险。资本充足率监督检查包括但不限于以下内容：\n（一）评估商业银行全面风险管理框架。\n（二）审查商业银行对合格资本工具的认定，以及各类风险加权资产的计量方法和结果，评估资本充足率计量结果的合理性和准确性。\n（三）检查商业银行内部资本充足评估程序，评估公司治理、资本规划、内部控制和审计等。\n（四）评估商业银行的信用风险、市场风险、操作风险、银行账簿利率风险、流动性风险、声誉风险以及战略风险等各类风险及风险间的关联性。\n（五）对商业银行压力测试组织架构、资源投入、情景设计、数据质量、测算模型、测试结果、结果应用等情况开展监督检查。",
+      "after": "根据《商业银行资本管理办法》第一百五十八条：\n国家金融监督管理总局及其派出机构对商业银行实施资本充足率监督检查，督促银行确保资本能够充分覆盖所面临的各类风险。资本充足率监督检查包括但不限于以下内容：（一）评估商业银行全面风险管理框架。（二）审查商业银行对合格资本工具的认定，以及各类风险加权资产的计量方法和结果，评估资本充足率计量结果的合理性和准确性。（三）检查商业银行内部资本充足评估程序，评估公司治理、资本规划、内部控制和审计等。（四）评估商业银行的信用风险、市场风险、操作风险、银行账簿利率风险、流动性风险、声誉风险以及战略风险等各类风险及风险间的关联性。（五）对商业银行压力测试组织架构、资源投入、情景设计、数据质量、测算模型、测试结果、结果应用等情况开展监督检查。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0401",
+      "field": "title",
+      "before": "国家金融监督管理总局及其派出机构对商业银行实施资本充足率监督检查，督促银行确保资本能够充分覆盖所面临的各类风险有哪些具体规定？",
+      "after": "资本充足率监督检查主要关注哪些内容？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0401",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0401",
+      "field": "review_note",
+      "before": "原始PDF第53—54页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0401",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0410",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百六十五条：\n国家金融监督管理总局及其派出机构实施资本充足率监督检查应遵循以下程序：\n（一）审查商业银行内部资本充足评估报告，制定资本充足率检查计划。\n（二）依据《商业银行资本管理办法》附件20规定的风险评估标准，实施资本充足率现场检查。\n（三）根据检查结果初步确定商业银行的监管资本要求。\n（四）与商业银行高级管理层就资本充足率检查情况进行沟通，并将评价结果书面发送商业银行。\n（五）监督商业银行持续满足监管资本要求的情况。",
+      "after": "根据《商业银行资本管理办法》第一百六十五条：\n国家金融监督管理总局及其派出机构实施资本充足率监督检查应遵循以下程序：（一）审查商业银行内部资本充足评估报告，制定资本充足率检查计划。（二）依据《商业银行资本管理办法》附件20规定的风险评估标准，实施资本充足率现场检查。（三）根据检查结果初步确定商业银行的监管资本要求。（四）与商业银行高级管理层就资本充足率检查情况进行沟通，并将评价结果书面发送商业银行。（五）监督商业银行持续满足监管资本要求的情况。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0410",
+      "field": "title",
+      "before": "国家金融监督管理总局及其派出机构实施资本充足率监督检查如何遵循以下程序？",
+      "after": "资本充足率监督检查应遵循哪些程序？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0410",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0410",
+      "field": "review_note",
+      "before": "原始PDF第55—56页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0410",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0415",
+      "field": "title",
+      "before": "国家金融监督管理总局或其派出机构审查商业银行的书面申辩期间，商业银行如何执行资本充足率监督检查所确定的监管资本要求？",
+      "after": "书面申辩审查期间，银行是否仍须执行确定的监管资本要求？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0415",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0415",
+      "field": "review_note",
+      "before": "原始PDF第56—57页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0415",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0421",
+      "field": "title",
+      "before": "国家金融监督管理总局及其派出机构在什么条件下可以根据单家商业银行操作风险管理水平及操作风险事件发生情况？",
+      "after": "操作风险管理和事件情况如何影响银行资本要求？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0421",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0421",
+      "field": "review_note",
+      "before": "原始PDF第57—58页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0421",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0424",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百七十四条：\n根据资本充足状况，国家金融监督管理总局及其派出机构将商业银行分为四类：\n（一）第一类商业银行：资本充足率、一级资本充足率和核心一级资本充足率均达到《商业银行资本管理办法》规定的各级资本要求。\n（二）第二类商业银行：资本充足率、一级资本充足率和核心一级资本充足率未达到第二支柱资本要求，但均不低于其他各级资本要求。\n（三）第三类商业银行：资本充足率、一级资本充足率和核心一级资本充足率均不低于最低资本要求，但未达到其他各级资本要求。\n（四）第四类商业银行：资本充足率、一级资本充足率和核心一级资本充足率任意一项未达到最低资本要求。",
+      "after": "根据《商业银行资本管理办法》第一百七十四条：\n根据资本充足状况，国家金融监督管理总局及其派出机构将商业银行分为四类：（一）第一类商业银行：资本充足率、一级资本充足率和核心一级资本充足率均达到《商业银行资本管理办法》规定的各级资本要求。（二）第二类商业银行：资本充足率、一级资本充足率和核心一级资本充足率未达到第二支柱资本要求，但均不低于其他各级资本要求。（三）第三类商业银行：资本充足率、一级资本充足率和核心一级资本充足率均不低于最低资本要求，但未达到其他各级资本要求。（四）第四类商业银行：资本充足率、一级资本充足率和核心一级资本充足率任意一项未达到最低资本要求。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0424",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0424",
+      "field": "review_note",
+      "before": "原始PDF第58—59页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0424",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0426",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百七十六条：\n对第二类商业银行，除《商业银行资本管理办法》第一百七十五条规定的监管措施外，国家金融监督管理总局及其派出机构还应采取以下部分或全部监管措施：\n（一）与商业银行董事会、高级管理层进行审慎性会谈。\n（二）下发监管意见书，监管意见书内容包括：商业银行资本管理存在的问题、拟采取的纠正措施和限期达标意见等。\n（三）要求商业银行制定切实可行的资本补充计划和限期达标计划。\n（四）增加对商业银行资本充足的监督检查频率。\n（五）要求商业银行对特定风险领域采取风险缓释措施。\n第一百七十五条相关依据：对第一类商业银行，国家金融监督管理总局及其派出机构支持其稳健发展业务。为防止其资本充足率水平快速下降，国家金融监督管理总局及其派出机构应采取以下部分或全部预警监管措施：\n（一）要求商业银行加强对资本充足率水平下降原因的分析及预测。\n（二）要求商业银行制定切实可行的资本充足率管理计划。\n（三）要求商业银行提高风险控制能力。",
+      "after": "根据《商业银行资本管理办法》第一百七十六条：\n对第二类商业银行，除《商业银行资本管理办法》第一百七十五条规定的监管措施外，国家金融监督管理总局及其派出机构还应采取以下部分或全部监管措施：（一）与商业银行董事会、高级管理层进行审慎性会谈。（二）下发监管意见书，监管意见书内容包括：商业银行资本管理存在的问题、拟采取的纠正措施和限期达标意见等。（三）要求商业银行制定切实可行的资本补充计划和限期达标计划。（四）增加对商业银行资本充足的监督检查频率。（五）要求商业银行对特定风险领域采取风险缓释措施。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0426",
+      "field": "title",
+      "before": "对第二类商业银行，除本办法第一百七十五条规定的监管措施外，国家金融监督管理总局及其派出机构还如何采取以下部分或全部监管措施？",
+      "after": "监管部门对第二类商业银行可以采取哪些措施？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0426",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0426",
+      "field": "review_note",
+      "before": "原始PDF第59—60页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0426",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0428",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百七十八条：\n对于资本充足率、一级资本充足率和核心一级资本充足率均满足最低资本要求，但不满足储备资本要求的商业银行，其利润留存比例不得低于以下标准：\n核心一级资本充足率区间\n最低利润留存比例要求\n（占可分配利润的百分比）\n5%—5.625%（含）\n100%\n5.625%—6.25%（含）\n80%\n6.25%—6.875%（含）\n60%\n6.875%—7.5%（含）\n40%\n全球系统重要性银行最低利润留存比例要求适用《商业银行资本管理办法》第一百八十一条。\n若商业银行没有足够的其他一级资本或二级资本，而使用核心一级资本来满足一级资本充足率或资本充足率最低要求，核心一级资本净额扣除用于满足核心一级资本充足率最低要求的部分后、用于满足一级资本充足率或资本充足率最低要求的部分，不能计入上表的核心一级资本充足率区间。\n国家金融监督管理总局有权根据实际情况对最低利润留存比例要求进行调整。\n第一百八十一条相关依据：对于资本充足率、一级资本充足率和核心一级资本充足率均满足最低资本要求，并满足最低杠杆率要求和总损失吸收能力要求，但不满足储备资本要求、逆周期资本要求、附加资本要求或附加杠杆率要求中任一要求的全球系统重要性银行，其利润留存比例不得低于以下标准：\n全球系统重要性银行附加资本要求\n核心一级资本充足率区间\n杠杆率区间\n最低利润留存比例要求（占可分配利润的百分比）\n3.50%\n5%—6.5%（含）\n4%—4.4375%（含）\n100%\n6.5%—8%（含）\n4.4375%—4.875%（含）\n80%\n8%—9.5%（含）\n4.875%—5.3125%（含）\n60%\n9.5%—11%（含）\n5.3125%—5.75%（含）\n40%\n2.50%\n5%—6.25%（含）\n4%—4.3125%（含）\n100%\n6.25%—7.5%（含）\n4.3125%—4.625%（含）\n80%\n7.5%—8.75%（含）\n4.625%—4.9375%（含）\n60%\n8.75%—10%（含）\n4.9375%—5.25%（含）\n40%\n2%\n5%—6.125%（含）\n4%—4.25%（含）\n100%\n6.125%—7.25%（含）\n4.25%—4.5%（含）\n80%\n7.25%—8.375%（含）\n4.5%—4.75%（含）\n60%\n8.375%—9.5%（含）\n4.75%—5%（含）\n40%\n1.50%\n5%—6%（含）\n4%—4.1875%（含）\n100%\n6%—7%（含）\n4.1875%—4.375%（含）\n80%\n7%—8%（含）\n4.375%—4.5625%（含）\n60%\n8%—9%（含）\n4.5625%—4.75%（含）\n40%\n1%\n5%—5.875%（含）\n4%—4.125%（含）\n100%\n5.875%—6.75%（含）\n4.125%—4.25%（含）\n80%\n6.75%—7.625%（含）\n4.25%—4.375%（含）\n60%\n7.625%—8.5%（含）\n4.375%—4.5%（含）\n40%\n若全球系统重要性银行没有足够的其他一级资本或二级资本，而使用核心一级资本来满足一级资本充足率、资本充足率最低要求或总损失吸收能力要求，核心一级资本净额扣除用于满足核心一级资本充足率最低要求的部分后、用于满足一级资本充足率、资本充足率最低要求或总损失吸收能力要求的部分，不能计入上表的核心一级资本充足率区间。\n全球系统重要性银行核心一级资本充足率或杠杆率任意一项处于上表的指标区间，其利润留存比例不得低于相应的标准；若核心一级资本充足率和杠杆率均处于上表的指标区间，其利润留存比例应采用二者孰高原则确定。\n国家金融监督管理总局有权根据实际情况对最低利润留存比例要求进行调整。",
+      "after": "根据《商业银行资本管理办法》第一百七十八条：\n对于资本充足率、一级资本充足率和核心一级资本充足率均满足最低资本要求，但不满足储备资本要求的商业银行，其利润留存比例不得低于以下标准：核心一级资本充足率区间最低利润留存比例要求（占可分配利润的百分比）5%—5.625%（含）100%5.625%—6.25%（含）80%6.25%—6.875%（含）60%6.875%—7.5%（含）40%全球系统重要性银行最低利润留存比例要求适用《商业银行资本管理办法》第一百八十一条。若商业银行没有足够的其他一级资本或二级资本，而使用核心一级资本来满足一级资本充足率或资本充足率最低要求，核心一级资本净额扣除用于满足核心一级资本充足率最低要求的部分后、用于满足一级资本充足率或资本充足率最低要求的部分，不能计入上表的核心一级资本充足率区间。国家金融监督管理总局有权根据实际情况对最低利润留存比例要求进行调整。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0428",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0428",
+      "field": "review_note",
+      "before": "原始PDF第60—61页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0428",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0434",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百七十九条：\n对第四类商业银行，除《商业银行资本管理办法》第一百七十五条、第一百七十六条和第一百七十七条规定的监管措施外，国家金融监督管理总局及其派出机构还应采取以下部分或全部监管措施：\n（一）要求商业银行大幅降低风险资产的规模。\n（二）责令商业银行停办一切高风险资产业务。\n（三）限制或禁止商业银行增设新机构、开办新业务。\n（四）强制要求商业银行对资本工具进行减记或转为普通股。\n（五）责令商业银行调整董事、高级管理人员或限制其权利。\n（六）依法对商业银行实行接管或者促成机构重组，直至予以撤销。\n在处置此类商业银行时，国家金融监督管理总局及其派出机构还将综合考虑外部因素，采取其他必要措施。\n第一百七十五条相关依据：对第一类商业银行，国家金融监督管理总局及其派出机构支持其稳健发展业务。为防止其资本充足率水平快速下降，国家金融监督管理总局及其派出机构应采取以下部分或全部预警监管措施：\n（一）要求商业银行加强对资本充足率水平下降原因的分析及预测。\n（二）要求商业银行制定切实可行的资本充足率管理计划。\n（三）要求商业银行提高风险控制能力。",
+      "after": "根据《商业银行资本管理办法》第一百七十九条：\n对第四类商业银行，除《商业银行资本管理办法》第一百七十五条、第一百七十六条和第一百七十七条规定的监管措施外，国家金融监督管理总局及其派出机构还应采取以下部分或全部监管措施：（一）要求商业银行大幅降低风险资产的规模。（二）责令商业银行停办一切高风险资产业务。（三）限制或禁止商业银行增设新机构、开办新业务。（四）强制要求商业银行对资本工具进行减记或转为普通股。（五）责令商业银行调整董事、高级管理人员或限制其权利。（六）依法对商业银行实行接管或者促成机构重组，直至予以撤销。在处置此类商业银行时，国家金融监督管理总局及其派出机构还将综合考虑外部因素，采取其他必要措施。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0434",
+      "field": "title",
+      "before": "对第四类商业银行，除本办法第一百七十五条、第一百七十六条和第一百七十七条规定的监管措施外，国家金融监督管理总局及其派出机构还如何采取以下部分或全部监管措施？",
+      "after": "监管部门对第四类商业银行可以采取哪些措施？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0434",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0434",
+      "field": "review_note",
+      "before": "原始PDF第61—62页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0434",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0435",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百七十九条：\n在处置此类商业银行时，国家金融监督管理总局及其派出机构还将综合考虑外部因素，采取其他必要措施。\n适用条件与同条上下文：\n对第四类商业银行，除《商业银行资本管理办法》第一百七十五条、第一百七十六条和第一百七十七条规定的监管措施外，国家金融监督管理总局及其派出机构还应采取以下部分或全部监管措施：\n（一）要求商业银行大幅降低风险资产的规模。\n（二）责令商业银行停办一切高风险资产业务。\n（三）限制或禁止商业银行增设新机构、开办新业务。\n（四）强制要求商业银行对资本工具进行减记或转为普通股。\n（五）责令商业银行调整董事、高级管理人员或限制其权利。\n（六）依法对商业银行实行接管或者促成机构重组，直至予以撤销。\n在处置此类商业银行时，国家金融监督管理总局及其派出机构还将综合考虑外部因素，采取其他必要措施。\n第一百七十五条相关依据：对第一类商业银行，国家金融监督管理总局及其派出机构支持其稳健发展业务。为防止其资本充足率水平快速下降，国家金融监督管理总局及其派出机构应采取以下部分或全部预警监管措施：\n（一）要求商业银行加强对资本充足率水平下降原因的分析及预测。\n（二）要求商业银行制定切实可行的资本充足率管理计划。\n（三）要求商业银行提高风险控制能力。",
+      "after": "根据《商业银行资本管理办法》第一百七十九条，监管部门处置第四类商业银行时，在该条列明的监管措施之外，还将综合考虑外部因素，采取其他必要措施。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0435",
+      "field": "title",
+      "before": "在处置此类商业银行时，国家金融监督管理总局及其派出机构还将综合考虑外部因素，采取其他必要措施有哪些具体规定？",
+      "after": "处置第四类商业银行时是否可以综合外部因素采取其他措施？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0435",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0435",
+      "field": "review_note",
+      "before": "原始PDF第61—62页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0435",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0438",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百八十一条：\n对于资本充足率、一级资本充足率和核心一级资本充足率均满足最低资本要求，并满足最低杠杆率要求和总损失吸收能力要求，但不满足储备资本要求、逆周期资本要求、附加资本要求或附加杠杆率要求中任一要求的全球系统重要性银行，其利润留存比例不得低于以下标准：\n全球系统重要性银行附加资本要求\n核心一级资本充足率区间\n杠杆率区间\n最低利润留存比例要求（占可分配利润的百分比）\n3.50%\n5%—6.5%（含）\n4%—4.4375%（含）\n100%\n6.5%—8%（含）\n4.4375%—4.875%（含）\n80%\n8%—9.5%（含）\n4.875%—5.3125%（含）\n60%\n9.5%—11%（含）\n5.3125%—5.75%（含）\n40%\n2.50%\n5%—6.25%（含）\n4%—4.3125%（含）\n100%\n6.25%—7.5%（含）\n4.3125%—4.625%（含）\n80%\n7.5%—8.75%（含）\n4.625%—4.9375%（含）\n60%\n8.75%—10%（含）\n4.9375%—5.25%（含）\n40%\n2%\n5%—6.125%（含）\n4%—4.25%（含）\n100%\n6.125%—7.25%（含）\n4.25%—4.5%（含）\n80%\n7.25%—8.375%（含）\n4.5%—4.75%（含）\n60%\n8.375%—9.5%（含）\n4.75%—5%（含）\n40%\n1.50%\n5%—6%（含）\n4%—4.1875%（含）\n100%\n6%—7%（含）\n4.1875%—4.375%（含）\n80%\n7%—8%（含）\n4.375%—4.5625%（含）\n60%\n8%—9%（含）\n4.5625%—4.75%（含）\n40%\n1%\n5%—5.875%（含）\n4%—4.125%（含）\n100%\n5.875%—6.75%（含）\n4.125%—4.25%（含）\n80%\n6.75%—7.625%（含）\n4.25%—4.375%（含）\n60%\n7.625%—8.5%（含）\n4.375%—4.5%（含）\n40%\n若全球系统重要性银行没有足够的其他一级资本或二级资本，而使用核心一级资本来满足一级资本充足率、资本充足率最低要求或总损失吸收能力要求，核心一级资本净额扣除用于满足核心一级资本充足率最低要求的部分后、用于满足一级资本充足率、资本充足率最低要求或总损失吸收能力要求的部分，不能计入上表的核心一级资本充足率区间。\n全球系统重要性银行核心一级资本充足率或杠杆率任意一项处于上表的指标区间，其利润留存比例不得低于相应的标准；若核心一级资本充足率和杠杆率均处于上表的指标区间，其利润留存比例应采用二者孰高原则确定。\n国家金融监督管理总局有权根据实际情况对最低利润留存比例要求进行调整。",
+      "after": "根据《商业银行资本管理办法》第一百八十一条：\n对于资本充足率、一级资本充足率和核心一级资本充足率均满足最低资本要求，并满足最低杠杆率要求和总损失吸收能力要求，但不满足储备资本要求、逆周期资本要求、附加资本要求或附加杠杆率要求中任一要求的全球系统重要性银行，其利润留存比例不得低于以下标准：全球系统重要性银行附加资本要求核心一级资本充足率区间杠杆率区间最低利润留存比例要求（占可分配利润的百分比）3.50%5%—6.5%（含）4%—4.4375%（含）100%6.5%—8%（含）4.4375%—4.875%（含）80%8%—9.5%（含）4.875%—5.3125%（含）60%9.5%—11%（含）5.3125%—5.75%（含）40%2.50%5%—6.25%（含）4%—4.3125%（含）100%6.25%—7.5%（含）4.3125%—4.625%（含）80%7.5%—8.75%（含）4.625%—4.9375%（含）60%8.75%—10%（含）4.9375%—5.25%（含）40%2%5%—6.125%（含）4%—4.25%（含）100%6.125%—7.25%（含）4.25%—4.5%（含）80%7.25%—8.375%（含）4.5%—4.75%（含）60%8.375%—9.5%（含）4.75%—5%（含）40%1.50%5%—6%（含）4%—4.1875%（含）100%6%—7%（含）4.1875%—4.375%（含）80%7%—8%（含）4.375%—4.5625%（含）60%8%—9%（含）4.5625%—4.75%（含）40%1%5%—5.875%（含）4%—4.125%（含）100%5.875%—6.75%（含）4.125%—4.25%（含）80%6.75%—7.625%（含）4.25%—4.375%（含）60%7.625%—8.5%（含）4.375%—4.5%（含）40%若全球系统重要性银行没有足够的其他一级资本或二级资本，而使用核心一级资本来满足一级资本充足率、资本充足率最低要求或总损失吸收能力要求，核心一级资本净额扣除用于满足核心一级资本充足率最低要求的部分后、用于满足一级资本充足率、资本充足率最低要求或总损失吸收能力要求的部分，不能计入上表的核心一级资本充足率区间。全球系统重要性银行核心一级资本充足率或杠杆率任意一项处于上表的指标区间，其利润留存比例不得低于相应的标准；若核心一级资本充足率和杠杆率均处于上表的指标区间，其利润留存比例应采用二者孰高原则确定。国家金融监督管理总局有权根据实际情况对最低利润留存比例要求进行调整。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0438",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0438",
+      "field": "review_note",
+      "before": "原始PDF第62—64页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0438",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0459",
+      "field": "title",
+      "before": "商业银行未按本办法规定提供监管资本报表或报告、未按规定进行信息披露或提供虚假的或者隐瞒重要事实的报表和统计报告有哪些具体规定？",
+      "after": "未按要求报送或披露资本监管信息可能受到哪些处理？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0459",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0459",
+      "field": "review_note",
+      "before": "原始PDF第64—65页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0459",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0463",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百八十六条：\n对国内系统重要性银行，信息披露内容应至少包括：\n（一）风险管理、关键审慎监管指标和风险加权资产概览。\n（二）不同资本计量方法下的风险加权资产对比。\n（三）资本和总损失吸收能力的构成。\n（四）利润分配限制。\n（五）财务报表与监管风险暴露间的联系。\n（六）资产变现障碍。\n（七）薪酬。\n（八）信用风险。\n（九）交易对手信用风险。\n（十）资产证券化。\n（十一）市场风险。\n（十二）信用估值调整风险。\n（十三）操作风险。\n（十四）银行账簿利率风险。\n（十五）宏观审慎监管措施。\n（十六）杠杆率。\n（十七）流动性风险。\n适用条件与同条上下文：\n对国内系统重要性银行，信息披露内容应至少包括：\n（一）风险管理、关键审慎监管指标和风险加权资产概览。\n（二）不同资本计量方法下的风险加权资产对比。\n（三）资本和总损失吸收能力的构成。\n（四）利润分配限制。\n（五）财务报表与监管风险暴露间的联系。\n（六）资产变现障碍。\n（七）薪酬。\n（八）信用风险。\n（九）交易对手信用风险。\n（十）资产证券化。\n（十一）市场风险。\n（十二）信用估值调整风险。\n（十三）操作风险。\n（十四）银行账簿利率风险。\n（十五）宏观审慎监管措施。\n（十六）杠杆率。\n（十七）流动性风险。\n对非国内系统重要性银行（除第三档商业银行外），信息披露内容应至少包括风险管理、关键审慎监管指标和风险加权资产概览，资本构成，杠杆率的相关定性和定量信息等。\n对第三档商业银行，信息披露内容应至少包括关键审慎监管指标和资本构成。",
+      "after": "根据《商业银行资本管理办法》第一百八十六条：\n对国内系统重要性银行，信息披露内容应至少包括：（一）风险管理、关键审慎监管指标和风险加权资产概览。（二）不同资本计量方法下的风险加权资产对比。（三）资本和总损失吸收能力的构成。（四）利润分配限制。（五）财务报表与监管风险暴露间的联系。（六）资产变现障碍。（七）薪酬。（八）信用风险。（九）交易对手信用风险。（十）资产证券化。（十一）市场风险。（十二）信用估值调整风险。（十三）操作风险。（十四）银行账簿利率风险。（十五）宏观审慎监管措施。（十六）杠杆率。（十七）流动性风险。对非国内系统重要性银行（除第三档商业银行外），信息披露内容应至少包括风险管理、关键审慎监管指标和风险加权资产概览，资本构成，杠杆率的相关定性和定量信息等。对第三档商业银行，信息披露内容应至少包括关键审慎监管指标和资本构成。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0463",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0463",
+      "field": "review_note",
+      "before": "原始PDF第65—66页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0463",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0468",
+      "field": "title",
+      "before": "商业银行第三支柱相关信息可独立披露或与同期财务报告合并披露有哪些具体规定？",
+      "after": "第三支柱信息披露能否与财务报告合并，如何供公众查询？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0468",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0468",
+      "field": "review_note",
+      "before": "原始PDF第66—67页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0468",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0473",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第一百九十三条：\n开发性金融机构和政策性银行、农村合作银行、村镇银行、农村信用社、农村资金互助社、贷款公司、企业集团财务公司、消费金融公司、金融租赁公司、汽车金融公司参照《商业银行资本管理办法》执行，另有规定的从其规定。\n适用条件与同条上下文：\n开发性金融机构和政策性银行、农村合作银行、村镇银行、农村信用社、农村资金互助社、贷款公司、企业集团财务公司、消费金融公司、金融租赁公司、汽车金融公司参照《商业银行资本管理办法》执行，另有规定的从其规定。\n外国银行在华分行参照《商业银行资本管理办法》规定的风险权重计量人民币风险加权资产。\n金融资产管理公司执行《商业银行资本管理办法》杠杆率相关规定。",
+      "after": "根据《商业银行资本管理办法》第一百九十三条：\n开发性金融机构和政策性银行、农村合作银行、村镇银行、农村信用社、农村资金互助社、贷款公司、企业集团财务公司、消费金融公司、金融租赁公司、汽车金融公司参照《商业银行资本管理办法》执行，另有规定的从其规定。外国银行在华分行参照《商业银行资本管理办法》规定的风险权重计量人民币风险加权资产。金融资产管理公司执行《商业银行资本管理办法》杠杆率相关规定。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0473",
+      "field": "title",
+      "before": "开发性金融机构和政策性银行、农村合作银行、村镇银行、农村信用社、农村资金互助社、贷款公司、企业集团财务公司、消费金融公司、金融租赁公司、汽车金融公司参照本办法执行有哪些具体规定？",
+      "after": "哪些非商业银行金融机构参照资本管理办法执行？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0473",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0473",
+      "field": "review_note",
+      "before": "原始PDF第67—68页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0473",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0493",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第二百零二条：\n第二档商业银行计量并表资本充足率，可按照以下规则适当简化资本并表处理方式，鼓励有条件的商业银行按照集团统一的计量方法进行资本并表。\n（一）对符合第三档商业银行标准的附属机构，可按照附件23规定的计量规则计量的信用风险和操作风险加权资产结果直接并表。\n（二）对满足市场风险简化标准法适用条件的附属机构，可按照市场风险简化标准法的风险加权资产计量结果直接并表。",
+      "after": "根据《商业银行资本管理办法》第二百零二条：\n第二档商业银行计量并表资本充足率，可按照以下规则适当简化资本并表处理方式，鼓励有条件的商业银行按照集团统一的计量方法进行资本并表。（一）对符合第三档商业银行标准的附属机构，可按照附件23规定的计量规则计量的信用风险和操作风险加权资产结果直接并表。（二）对满足市场风险简化标准法适用条件的附属机构，可按照市场风险简化标准法的风险加权资产计量结果直接并表。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0493",
+      "field": "title",
+      "before": "第二档商业银行计量并表资本充足率，可按照以下规则适当简化资本并表处理方式，鼓励有条件的商业银行按照集团统一的计量方法进行资本并表有哪些具体规定？",
+      "after": "第二档银行计量并表资本充足率时可以采用哪些简化方式？"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0493",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0493",
+      "field": "review_note",
+      "before": "原始PDF第70—71页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0493",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0495",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第二百零四条：\n附件1至附件25是《商业银行资本管理办法》的组成部分。\n（一）附件1：资本工具合格标准。\n（二）附件2：信用风险权重法风险暴露分类标准。\n（三）附件3：信用风险权重法表内资产风险权重、表外项目信用转换系数及合格信用风险缓释工具。\n（四）附件4：信用风险内部评级法风险暴露分类标准。\n（五）附件5：信用风险内部评级体系监管要求。\n（六）附件6：信用风险内部评级法风险加权资产计量规则。\n（七）附件7：信用风险内部评级法风险缓释监管要求。\n（八）附件8：信用风险内部评级法专业贷款风险加权资产计量规则。\n（九）附件9：交易对手信用风险加权资产计量规则。\n（十）附件10：中央交易对手风险暴露资本计量规则。\n（十一）附件11：资产证券化风险加权资产计量规则。\n（十二）附件12：资产管理产品风险加权资产计量规则。\n（十三）附件13：账簿划分和名词解释。\n（十四）附件14：市场风险标准法计量规则。\n（十五）附件15：市场风险内部模型法监管要求。\n（十六）附件16：市场风险简化标准法计量规则。\n（十七）附件17：信用估值调整风险加权资产计量规则。\n（十八）附件18：操作风险资本计量监管要求。\n（十九）附件19：调整后表内外资产余额计算方法。\n（二十）附件20：商业银行风险评估标准。\n（二十一）附件21：资本计量高级方法监督检查。\n（二十二）附件22：商业银行信息披露内容和要求。\n（二十三）附件23：第三档商业银行资本监管规定。\n（二十四）附件24：资本计量高级方法验证要求。\n（二十五）附件25：外部评级使用规范。",
+      "after": "根据《商业银行资本管理办法》第二百零四条：\n附件1至附件25是《商业银行资本管理办法》的组成部分。（一）附件1：资本工具合格标准。（二）附件2：信用风险权重法风险暴露分类标准。（三）附件3：信用风险权重法表内资产风险权重、表外项目信用转换系数及合格信用风险缓释工具。（四）附件4：信用风险内部评级法风险暴露分类标准。（五）附件5：信用风险内部评级体系监管要求。（六）附件6：信用风险内部评级法风险加权资产计量规则。（七）附件7：信用风险内部评级法风险缓释监管要求。（八）附件8：信用风险内部评级法专业贷款风险加权资产计量规则。（九）附件9：交易对手信用风险加权资产计量规则。（十）附件10：中央交易对手风险暴露资本计量规则。（十一）附件11：资产证券化风险加权资产计量规则。（十二）附件12：资产管理产品风险加权资产计量规则。（十三）附件13：账簿划分和名词解释。（十四）附件14：市场风险标准法计量规则。（十五）附件15：市场风险内部模型法监管要求。（十六）附件16：市场风险简化标准法计量规则。（十七）附件17：信用估值调整风险加权资产计量规则。（十八）附件18：操作风险资本计量监管要求。（十九）附件19：调整后表内外资产余额计算方法。（二十）附件20：商业银行风险评估标准。（二十一）附件21：资本计量高级方法监督检查。（二十二）附件22：商业银行信息披露内容和要求。（二十三）附件23：第三档商业银行资本监管规定。（二十四）附件24：资本计量高级方法验证要求。（二十五）附件25：外部评级使用规范。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0495",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0495",
+      "field": "review_note",
+      "before": "原始PDF第71—72页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0495",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0498",
+      "field": "content",
+      "before": "根据《商业银行资本管理办法》第二百零六条：\n《商业银行资本管理办法》自2024年１月１日起施行。《商业银行资本管理办法（试行）》（中国银行业监督管理委员会令2012年第1号）、《中国银监会关于印发商业银行资本监管配套政策文件的通知》（银监发〔2013〕33号）、《商业银行杠杆率管理办法》（中国银行业监督管理委员会令2015年第1号）、《商业银行全球系统重要性评估指标披露指引》（银监发〔2014〕1号）、《中国银监会关于印发衍生工具交易对手违约风险资产计量规则的通知》（银监发〔2018〕1号）同时废止。《商业银行资本管理办法》施行前出台的有关规章及规范性文件与《商业银行资本管理办法》不一致的，按照《商业银行资本管理办法》执行。\n适用条件与同条上下文：\n《商业银行资本管理办法》由国家金融监督管理总局负责解释。\n《商业银行资本管理办法》自2024年１月１日起施行。《商业银行资本管理办法（试行）》（中国银行业监督管理委员会令2012年第1号）、《中国银监会关于印发商业银行资本监管配套政策文件的通知》（银监发〔2013〕33号）、《商业银行杠杆率管理办法》（中国银行业监督管理委员会令2015年第1号）、《商业银行全球系统重要性评估指标披露指引》（银监发〔2014〕1号）、《中国银监会关于印发衍生工具交易对手违约风险资产计量规则的通知》（银监发〔2018〕1号）同时废止。《商业银行资本管理办法》施行前出台的有关规章及规范性文件与《商业银行资本管理办法》不一致的，按照《商业银行资本管理办法》执行。",
+      "after": "根据《商业银行资本管理办法》第二百零六条：\n《商业银行资本管理办法》自2024年１月１日起施行。《商业银行资本管理办法（试行）》（中国银行业监督管理委员会令2012年第1号）、《中国银监会关于印发商业银行资本监管配套政策文件的通知》（银监发〔2013〕33号）、《商业银行杠杆率管理办法》（中国银行业监督管理委员会令2015年第1号）、《商业银行全球系统重要性评估指标披露指引》（银监发〔2014〕1号）、《中国银监会关于印发衍生工具交易对手违约风险资产计量规则的通知》（银监发〔2018〕1号）同时废止。《商业银行资本管理办法》施行前出台的有关规章及规范性文件与《商业银行资本管理办法》不一致的，按照《商业银行资本管理办法》执行。"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0498",
+      "field": "verify_status",
+      "before": "doubted",
+      "after": "passed"
+    },
+    {
+      "sheet": "知识点总表",
+      "code": "KP-BANK-0498",
+      "field": "review_note",
+      "before": "原始PDF第72—73页引文已唯一定位；原审核和发布状态保留。",
+      "after": "passed"
+    },
+    {
+      "sheet": "来源核验",
+      "code": "KP-BANK-0498",
+      "field": "核验结论",
+      "before": "原文唯一匹配（仅规范空白、全半角并排除重复页眉页脚）",
+      "after": "PDF条号、跨页引文和正文核对通过；清除重复或误并的上下文"
+    }
+  ],
+  "remaining_version_review": 45,
+  "same_content_candidate_groups": 87,
+  "publication_status_unchanged": true,
+  "timeliness_unchanged": true,
+  "database_writes": false,
+  "final_output": "data/knowledge_points/知识点总表_已核验.xlsx",
+  "final_output_sha256": "20e0734c6216363167a8bb9ca086d703f1839ab803f02cdc8a17551f54d6fa87",
+  "evidence_archive": "D:/PROJECT/xinyada/_archive/2026-11-28/review-evidence/source-review-20261128"
+}

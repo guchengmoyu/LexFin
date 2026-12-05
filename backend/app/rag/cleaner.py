@@ -21,6 +21,7 @@ from app.utils.text import (
 HEADER_FOOTER_MAX_LEN = 40  # 首/末行长度 < 40 才可能是页眉页脚
 HEADER_FOOTER_PAGE_RATIO = 0.6  # 出现在 ≥60% 页面才判定为页眉页脚
 MIN_BLOCK_LEN = 10  # 清洗后长度 < 10 的块丢弃
+STRUCTURAL_HEADING_RE = re.compile(r"^第[零〇一二三四五六七八九十百千万0-9]+[章节条](?:\s|$)")
 
 
 class Cleaner:
@@ -118,7 +119,8 @@ class Cleaner:
                 raw_lines = (block.text or "").splitlines() or [block.text or ""]
                 cleaned = self.clean_lines(raw_lines, repeated)
                 text = "\n".join(cleaned)
-                if block.type != "title" and len(text.strip()) < MIN_BLOCK_LEN:
+                is_structural_heading = bool(STRUCTURAL_HEADING_RE.match(text.strip()))
+                if block.type != "title" and len(text.strip()) < MIN_BLOCK_LEN and not is_structural_heading:
                     continue  # 清洗后过短的块丢弃
                 if text.strip():
                     blocks.append(

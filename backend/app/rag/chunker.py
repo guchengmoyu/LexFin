@@ -32,6 +32,28 @@ ARTICLE_RE = re.compile(rf"^(第{CN_NUM}条)(.*)$")
 ITEM_RE = re.compile(r"^[（(][一二三四五六七八九十\d]+[）)]")
 NUM_UNIT_RE = re.compile(r"^\d+(\.\d+){0,3}\s+\S")
 ATTACH_RE = re.compile(r"^附\s*(则|件|表)")
+ATTACHMENT_HEADING_RE = re.compile(r"^附\s*(?:件|表)\s*(?:[一二三四五六七八九十\d]+)?\s*[:：].*")
+
+
+def _chinese_number(value: str) -> Optional[int]:
+    """Convert common Chinese article numerals for OCR range sanity checks."""
+    digits = {"零": 0, "〇": 0, "一": 1, "二": 2, "三": 3, "四": 4,
+              "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+    if value.isdigit():
+        return int(value)
+    if value and all(char in digits for char in value):
+        return int("".join(str(digits[char]) for char in value))
+    section = number = 0
+    units = {"十": 10, "百": 100, "千": 1000}
+    for char in value:
+        if char in digits:
+            number = digits[char]
+        elif char in units:
+            section += (number or 1) * units[char]
+            number = 0
+        else:
+            return None
+    return section + number
 
 
 @dataclass
@@ -165,6 +187,16 @@ class Chunker:
                     line = line.strip()
                     if not line:
                         continue
+                    if ATTACHMENT_HEADING_RE.match(line):
+                        close_current()
+                        chapter_no = section_label = None
+                        chapter_label = line[:80]
+                        current.chapter_no = None
+                        current.chapter_label = chapter_label
+                        current.section_label = None
+                        current.source_type = "ocr" if page.used_ocr else "text"
+                        current.lines.append((line, page.page_no))
+                        continue
                     m_ch = CHAPTER_RE.match(line)
                     m_sec = SECTION_RE.match(line)
                     m_art = ARTICLE_RE.match(line)
@@ -184,7 +216,9 @@ class Chunker:
                     if m_art:
                         close_current()
                         current.article_no = m_art.group(1)
-                        current.source_type = "ocr" if block.type == "image_caption" else "text"
+                        current.source_type = "ocr" if page.used_ocr or block.type == "image_caption" else "text"
+                    if page.used_ocr:
+                        current.source_type = "ocr"
                     current.lines.append((line, page.page_no))
         close_current()
         return units
@@ -217,6 +251,12 @@ class Chunker:
                         break
                     if nxt.chapter_no != unit.chapter_no:
                         break
+                    if nxt.chapter_label != unit.chapter_label:
+                        break
+                    # A short article must not bypass the length limit by
+                    # absorbing the next (possibly very long) article.
+                    if len(merged.text) + 1 + len(nxt.text) > p.chunk_max:
+                        break
                     merged = self._merge_units(merged, nxt)
                     j += 1
                 result.append(merged)
@@ -238,7 +278,7 @@ class Chunker:
             chapter_label=a.chapter_label,
             section_label=a.section_label,
             article_no=article_no,
-            source_type=a.source_type,
+            source_type="ocr" if "ocr" in (a.source_type, b.source_type) else a.source_type,
         )
 
     def _split_long_unit(self, unit: ArticleUnit) -> List[ArticleUnit]:
@@ -290,6 +330,7 @@ class Chunker:
                 chapter_no=run[0].chapter_no,
                 chapter_label=run[0].chapter_label,
                 article_no=None,
+                source_type="ocr" if any(u.source_type == "ocr" for u in run) else "text",
             )
             text = merged.text
             offsets, pages = self._line_offsets(merged)
@@ -308,6 +349,7 @@ class Chunker:
                         chapter_no=merged.chapter_no,
                         chapter_label=merged.chapter_label,
                         article_no=None,
+                        source_type=merged.source_type,
                         page_override=(page_start, page_end),
                     )
                 )
@@ -398,6 +440,19 @@ class Chunker:
             ratio = sum(1 for c in chunks if c.article_no) / len(chunks)
             if ratio < 0.3:
                 warnings.append("条号识别率低于 30%，请检查正则是否匹配该文体")
+            seen_ranges: set[str] = set()
+            for chunk in chunks:
+                label = chunk.article_no or ""
+                match = re.fullmatch(r"第(.+?)条~第(.+?)条", label)
+                if not match or label in seen_ranges:
+                    continue
+                seen_ranges.add(label)
+                start = _chinese_number(match.group(1))
+                end = _chinese_number(match.group(2))
+                if start is not None and end is not None and start > end:
+                    warnings.append(
+                        f"条号区间倒序（{label}），可能存在 OCR 条号误识别，请人工核对"
+                    )
         if page_count and len(chunks) > page_count * 40:
             warnings.append("切片数远超页数，可能存在重复内容")
         return warnings

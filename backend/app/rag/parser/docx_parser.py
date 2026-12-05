@@ -35,8 +35,25 @@ class DocxParser:
             raise BizError(ErrorCode.PARSE_FAILED, "文档解析失败，文件可能已损坏") from exc
 
         blocks: List[TextBlock] = []
-        # 段落（保留标题层级）
-        for para in document.paragraphs:
+        # Iterate the body in source order; collecting paragraphs and then
+        # tables moves evidence away from the articles it belongs to.
+        from docx.oxml.ns import qn
+        from docx.table import Table
+        from docx.text.paragraph import Paragraph
+
+        for element in document.element.body.iterchildren():
+            if element.tag == qn("w:tbl"):
+                tbl = Table(element, document)
+                rows = [[c.text.strip() for c in row.cells] for row in tbl.rows]
+                if rows:
+                    header = rows[0]
+                    lines = ["【表】", "| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+                    lines.extend("| " + " | ".join(row) + " |" for row in rows[1:])
+                    blocks.append(TextBlock(type="table", text="\n".join(lines), page_no=1))
+                continue
+            if element.tag != qn("w:p"):
+                continue
+            para = Paragraph(element, document)
             text = (para.text or "").strip()
             if not text:
                 continue
@@ -55,17 +72,6 @@ class DocxParser:
                     level=level,
                 )
             )
-        # 表格 → Markdown（带表头前缀，docs/04 §3.3）
-        for tbl in document.tables:
-            rows = [[c.text.strip() for c in row.cells] for row in tbl.rows]
-            if not rows:
-                continue
-            header = rows[0]
-            lines = ["【表】", "| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-            for row in rows[1:]:
-                lines.append("| " + " | ".join(row) + " |")
-            blocks.append(TextBlock(type="table", text="\n".join(lines), page_no=1))
-
         if not blocks:
             raise BizError(ErrorCode.PARSE_FAILED, "未能从文件中提取到有效文本")
 
@@ -80,7 +86,7 @@ class DocxParser:
             pages=[page],
             parse_method="text",
             meta=meta,
-            warnings=[],
+            warnings=["DOCX 无固定页码；page_no=1 为逻辑页，引用物理页码请核对固定分页 PDF"],
         )
 
     def _convert_doc(self, path: Path) -> Path:
