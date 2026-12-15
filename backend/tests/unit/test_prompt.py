@@ -100,4 +100,4 @@ def test_refusal_answer():
 
 @pytest.mark.unit
 def test_prompt_version():
-    assert PROMPT_VERSION == "v1.2" == settings.prompt_version
+    assert PROMPT_VERSION == "v1.3" == settings.prompt_version

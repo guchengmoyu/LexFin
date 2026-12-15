@@ -39,6 +39,8 @@ class Document(Base):
     chunk_count: Mapped[int] = mapped_column(Integer, default=0)
     version: Mapped[int] = mapped_column(Integer, default=1)
     keywords: Mapped[Optional[str]] = mapped_column(String(500))
+    # 细分标签（多标签，逗号分隔，见 app.rag.subcategories）；检索软过滤用
+    subcategories: Mapped[Optional[str]] = mapped_column(String(200))
     uploaded_by: Mapped[Optional[int]] = mapped_column(BigInteger)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)

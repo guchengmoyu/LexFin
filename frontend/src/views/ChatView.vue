@@ -101,13 +101,22 @@ function scrollBottom() {
   })
 }
 
-/** 计时口径 tooltip：区分「完整回答」「输出速度」「含引用字数」「缓存命中」 */
+/** 计时口径 tooltip：区分「完整回答」「前置开销」「模型内部」「缓存命中」 */
 function latencyTitle(done: any): string {
   const d = done?.latency_detail || {}
   const parts: string[] = []
   if (d.cache === 'hit') parts.push('命中答案缓存（同键直接回放，未调用模型）')
   if (d.expansion === 'timeout') parts.push('快速检索：检索式扩展没等到，本次只用原问题证据（可能少 1~3 条）')
   parts.push(`完整回答 ${((done?.latency_ms || 0) / 1000).toFixed(1)}s`)
+  // 详细拆分
+  if (d.pre_llm_ms || d.llm_ttft) {
+    const breakdown: string[] = []
+    if (d.rewrite) breakdown.push(`改写 ${d.rewrite}ms`)
+    if (d.retrieve) breakdown.push(`检索 ${d.retrieve}ms`)
+    if (d.rerank) breakdown.push(`重排 ${d.rerank}ms`)
+    if (breakdown.length) parts.push(`前置 ${d.pre_llm_ms || 0}ms（${breakdown.join(' + ')}）`)
+    parts.push(`模型首字 ${d.llm_ttft || 0}ms · 生成 ${d.gen_ms || 0}ms`)
+  }
   if (d.otps) parts.push(`输出速度 ${d.otps} tok/s`)
   if (d.answer_chars) parts.push(`含引用共 ${d.answer_chars} 字`)
   return parts.join(' · ')
@@ -204,6 +213,11 @@ async function loadSessionNo(sessionNo: string) {
             confidence_level:
               m.confidence == null ? null : m.confidence >= 0.8 ? 'high' : m.confidence >= 0.6 ? 'medium' : 'low',
             latency_ms: m.latency_ms,
+            latency_detail: m.latency_detail,
+            token_usage: m.token_usage,
+            model_name: m.model_name,
+            used_citations: m.used_citations,
+            suggestions: m.suggestions,
           }
         : null,
       streaming: false,
@@ -300,6 +314,9 @@ async function send(text?: string) {
         scrollBottom()
       },
       onDone(data: QaDoneEvent) {
+        if (data.answer && data.answer !== assistant.content) {
+          assistant.content = data.answer
+        }
         assistant.done = data
         assistant.streaming = false
         sending.value = false
@@ -518,7 +535,7 @@ onMounted(() => {
                   :title="latencyTitle(msg.done)"
                 >
                   <template v-if="msg.done.latency_detail.cache === 'hit'">缓存 · {{ (msg.done.latency_ms / 1000).toFixed(1) }}s · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
-                  <template v-else>首字 {{ ((msg.done.latency_detail.llm_ttft || 0) / 1000).toFixed(1) }}s · 生成 {{ ((msg.done.latency_detail.gen_ms || 0) / 1000).toFixed(1) }}s · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
+                  <template v-else>首字 {{ (((msg.done.latency_detail.pre_llm_ms || 0) + (msg.done.latency_detail.llm_ttft || 0)) / 1000).toFixed(1) }}s · 生成 {{ ((msg.done.latency_detail.gen_ms || 0) / 1000).toFixed(1) }}s · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
                 </span>
                 <span v-else-if="msg.done.latency_ms != null" class="metric-item">耗时 {{ (msg.done.latency_ms / 1000).toFixed(1) }}s</span>
                 <span v-if="msg.done.latency_detail?.retrieve != null" class="metric-item">检索 {{ msg.done.latency_detail.retrieve }}ms</span>

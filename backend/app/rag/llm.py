@@ -7,8 +7,10 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Any, AsyncIterator, List, Optional, Sequence
 
+import requests
 from loguru import logger
 
 from app.core.config import settings
@@ -53,9 +55,18 @@ class LLMClient:
         temperature: Optional[float] = None,
         max_tokens: Optional[int] = None,
     ) -> AsyncIterator[str]:
-        """流式产出增量文本（delta）。主渠道失败自动切备用渠道重试 1 次。"""
+        """流式产出增量文本（delta）。
+
+        延迟对冲（A7）：主渠道先跑，``LLM_HEDGE_DELAY_MS`` 内没出首字才并发启动备用渠道，
+        先出首字者胜出并锁定，另一路立刻取消。未配备用渠道时退化为原有的顺序降级。
+        """
+        chain = self._chain()
+        if settings.llm_hedge_enabled and len(chain) > 1:
+            async for chunk in self._stream_hedged(chain, messages, temperature, max_tokens):
+                yield chunk
+            return
         last_exc: Optional[Exception] = None
-        for llm, name in self._chain():
+        for llm, name in chain:
             try:
                 async with self._semaphore:
                     async for chunk in self._stream_once(llm, messages, temperature, max_tokens):
@@ -66,6 +77,102 @@ class LLMClient:
                 last_exc = exc
                 logger.warning("LLM 渠道 {} 流式失败，尝试降级: {}", name, exc)
         raise BizError(ErrorCode.LLM_ERROR, "大模型服务暂时不可用，请稍后重试") from last_exc
+
+    @staticmethod
+    def _model_of(llm, name: str) -> str:
+        return getattr(llm, "model_name", None) or getattr(llm, "model", name) or name
+
+    async def _stream_hedged(
+        self,
+        chain: List[tuple],
+        messages: Sequence[dict],
+        temperature: Optional[float],
+        max_tokens: Optional[int],
+    ) -> AsyncIterator[str]:
+        """两路并发、先出首字者胜（hedged request）。
+
+        主渠道先启动；``llm_hedge_delay_ms`` 内拿不到首字才拉起备用渠道。
+        一旦某一路产出首个 chunk 就锁定它，另一路在下一个 chunk 处静默退出，
+        因此用户看到的始终是同一个模型的连续输出，不会中途换腔调。
+        """
+        queue: "asyncio.Queue" = asyncio.Queue()
+        winner: dict = {"idx": None}
+        started = 1
+        failed = 0
+
+        async def pump(idx: int, llm) -> None:
+            try:
+                async with self._semaphore:
+                    async for chunk in self._stream_once(llm, messages, temperature, max_tokens):
+                        if winner["idx"] is None:
+                            winner["idx"] = idx
+                        if winner["idx"] != idx:
+                            return  # 另一路已胜出，安静退出，不再消耗额度
+                        await queue.put(("chunk", idx, chunk))
+                    # 空流（模型未产出任何内容）也要发结束信号，否则主循环会一直等
+                    if winner["idx"] in (None, idx):
+                        await queue.put(("done", idx, None))
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:  # noqa: BLE001 - 由主流程决定是否再启动下一路
+                await queue.put(("error", idx, exc))
+
+        def start_next() -> None:
+            nonlocal started
+            started += 1
+            tasks.append(asyncio.create_task(pump(started - 1, chain[started - 1][0])))
+
+        tasks: List["asyncio.Task"] = [asyncio.create_task(pump(0, chain[0][0]))]
+        hedge_delay = max(0, settings.llm_hedge_delay_ms) / 1000.0
+        if hedge_delay <= 0 and started < len(chain):
+            start_next()
+        wait_timeout: Optional[float] = hedge_delay or None
+        getter: Optional["asyncio.Task"] = None
+        try:
+            while True:
+                if getter is None:
+                    getter = asyncio.create_task(queue.get())
+                timeout = wait_timeout if started < len(chain) else None
+                done, _ = await asyncio.wait({getter}, timeout=timeout)
+                if not done:
+                    # 首字迟迟不来 → 拉起备用渠道对冲；getter 继续等，不丢已入队结果
+                    logger.warning(
+                        "主渠道 {}ms 未出首字，启动备用渠道 {} 对冲",
+                        settings.llm_hedge_delay_ms,
+                        chain[started][1],
+                    )
+                    start_next()
+                    wait_timeout = None
+                    continue
+                kind, idx, payload = getter.result()
+                getter = None
+                wait_timeout = None
+                if kind == "chunk":
+                    self.model_name = self._model_of(chain[idx][0], chain[idx][1])
+                    yield payload
+                elif kind == "done":
+                    self.model_name = self._model_of(chain[idx][0], chain[idx][1])
+                    return
+                else:
+                    failed += 1
+                    logger.warning("LLM 渠道 {} 流式失败: {}", chain[idx][1], payload)
+                    if winner["idx"] == idx:
+                        raise BizError(
+                            ErrorCode.LLM_ERROR, "大模型服务暂时不可用，请稍后重试"
+                        ) from payload
+                    if started < len(chain):
+                        start_next()
+                    elif failed >= started:
+                        raise BizError(
+                            ErrorCode.LLM_ERROR, "大模型服务暂时不可用，请稍后重试"
+                        ) from payload
+        finally:
+            if getter is not None:
+                getter.cancel()
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*(tasks + ([getter] if getter is not None else [])),
+                                 return_exceptions=True)
 
     @staticmethod
     def _normalize_usage(usage: dict) -> dict:
@@ -134,6 +241,26 @@ class LLMClient:
         预热失败不应影响服务启动，异常交给调用方记录。
         """
         await self.ainvoke("ping", temperature=0.0, max_tokens=1)
+
+    async def keep_alive(self, duration: str = "24h") -> float:
+        """Ollama 模型常驻续期。
+
+        OpenAI 兼容接口（/v1）不透传 keep_alive，必须走原生 /api/generate；
+        非 Ollama 渠道直接返回 0，不产生额外开销。
+        """
+        base = (settings.llm_base_url or "").rstrip("/")
+        if ":11434" not in base:
+            return 0.0
+        url = base.replace("/v1", "", 1) + "/api/generate"
+        started = time.perf_counter()
+        resp = await asyncio.to_thread(
+            requests.post,
+            url,
+            json={"model": settings.llm_model, "prompt": "", "keep_alive": duration, "stream": False},
+            timeout=settings.llm_warmup_timeout,
+        )
+        resp.raise_for_status()
+        return (time.perf_counter() - started) * 1000
 
     def _chain(self) -> List[tuple]:
         chain = [(self._primary, "primary")]

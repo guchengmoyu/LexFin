@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import re
 from typing import List, Optional, Tuple
 
 from loguru import logger
@@ -15,12 +16,19 @@ from app.models.chunk import DocumentChunk
 from app.models.document import Document
 from app.models.knowledge_base import KnowledgeBase
 from app.models.knowledge_point import KnowledgePoint
+from app.rag.subcategories import assign_subcategories
 from app.models.knowledge_point import KnowledgePointSource
 from app.models.task import IngestTask
 from app.models.user import User
 from app.rag.indexer import indexer
 from app.utils.file import safe_store
 from app.utils.time import gen_no, now
+
+
+#: 条文/章节边界：前面是句末标点或换行，后面紧跟「第X条 / 第X章 / 第X节」
+_ARTICLE_BOUNDARY = re.compile(
+    r"(?<=[。；;）)\n])\s*(?=第[一二三四五六七八九十百千零〇0-9]{1,10}[条章节])"
+)
 
 
 class DocumentService:
@@ -88,6 +96,10 @@ class DocumentService:
             created_at=now(),
             updated_at=now(),
         )
+        # 细分标签（多标签）：供问答按标签软过滤，未命中则保持空（全库检索）
+        document.subcategories = ",".join(
+            assign_subcategories(kb_id, document.title, document.keywords or "")
+        ) or None
         db.add(document)
         db.flush()
 
@@ -171,6 +183,37 @@ class DocumentService:
         doc.updated_at = now()
         db.commit()
         return self.detail(db, doc_id)
+
+    def fulltext(self, db: Session, doc_id: int) -> dict:
+        """文档全文：按切片顺序拼接原文，供问答证据面板展示整篇文档。
+
+        PDF 抽取常把整段压成一行，这里按「第X条 / 第X章 / 第X节」重新切段，
+        让每条条文独立成自然段，便于阅读。
+        """
+        doc = self.get(db, doc_id)
+        rows = db.scalars(
+            select(DocumentChunk)
+            .where(DocumentChunk.document_id == doc_id)
+            .order_by(DocumentChunk.chunk_index)
+        ).all()
+        paragraphs: List[str] = []
+        for c in rows:
+            text = (c.raw_content or c.content or "").strip()
+            if not text:
+                continue
+            for part in _ARTICLE_BOUNDARY.split(text):
+                part = re.sub(r"[ \t]*\n[ \t]*", "", part).strip()
+                if part:
+                    paragraphs.append(part)
+        return {
+            "document_id": doc.id,
+            "title": doc.title,
+            "doc_no": doc.doc_no,
+            "page_count": doc.page_count,
+            "chunk_count": len(rows),
+            "paragraphs": paragraphs,
+            "content": "\n\n".join(paragraphs),
+        }
 
     def chunks(self, db: Session, doc_id: int, page: int, size: int) -> dict:
         self.get(db, doc_id)

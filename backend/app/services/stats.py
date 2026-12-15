@@ -16,14 +16,15 @@ from app.core.constants import (
 )
 from app.models.chunk import DocumentChunk
 from app.models.document import Document
+from app.models.favorite import Favorite
 from app.models.knowledge_base import KnowledgeBase
 from app.models.knowledge_point import KnowledgePoint
-from app.models.qa import QAMessage
+from app.models.qa import QAMessage, QASession
 from app.models.task import QAReview
 
 
 class StatsService:
-    def overview(self, db: Session) -> dict:
+    def overview(self, db: Session, user=None) -> dict:
         kb_count = db.scalar(
             select(func.count()).select_from(KnowledgeBase).where(KnowledgeBase.status == 1)
         ) or 0
@@ -85,7 +86,7 @@ class StatsService:
             .limit(5)
         ).all()
 
-        return {
+        data = {
             "kb_count": int(kb_count),
             "document_count": int(document_count),
             "chunk_count": int(chunk_count),
@@ -107,6 +108,60 @@ class StatsService:
                 for d in recent_docs
             ],
         }
+        # 普通用户（viewer）：只看内容规模 + 个人问答/收藏动态；
+        # 切片、审核质量、运行性能、入库流水等运营指标仅 editor/admin 可见。
+        if user is not None and getattr(user, "role", "viewer") not in ("admin", "editor"):
+            uid = user.id
+            my_questions = db.scalar(
+                select(func.count())
+                .select_from(QAMessage)
+                .where(QAMessage.user_id == uid, QAMessage.role == "user")
+            ) or 0
+            my_questions_today = db.scalar(
+                select(func.count())
+                .select_from(QAMessage)
+                .where(
+                    QAMessage.user_id == uid,
+                    QAMessage.role == "user",
+                    QAMessage.created_at >= today,
+                )
+            ) or 0
+            my_sessions = db.scalar(
+                select(func.count()).select_from(QASession).where(QASession.user_id == uid)
+            ) or 0
+            my_favorites = db.scalar(
+                select(func.count()).select_from(Favorite).where(Favorite.user_id == uid)
+            ) or 0
+            recent_sessions = db.scalars(
+                select(QASession)
+                .where(QASession.user_id == uid)
+                .order_by(QASession.last_active_at.desc())
+                .limit(5)
+            ).all()
+            return {
+                "kb_count": int(kb_count),
+                "document_count": int(document_count),
+                "knowledge_point_count": int(kp_count),
+                "my_question_count": int(my_questions),
+                "my_question_today": int(my_questions_today),
+                "my_session_count": int(my_sessions),
+                "my_favorite_count": int(my_favorites),
+                "category_distribution": [
+                    {"category": r[0], "kps": int(r[1])} for r in category_rows
+                ],
+                "recent_sessions": [
+                    {
+                        "session_no": s.session_no,
+                        "title": s.title,
+                        "message_count": s.message_count,
+                        "last_active_at": s.last_active_at.strftime("%Y-%m-%d %H:%M:%S")
+                        if s.last_active_at
+                        else None,
+                    }
+                    for s in recent_sessions
+                ],
+            }
+        return data
 
     @staticmethod
     def system_config() -> dict:

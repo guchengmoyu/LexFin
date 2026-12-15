@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | 后端 | REST API、鉴权、统一响应、入库任务、知识点管理、问答/会话/收藏/反馈 | `app/api/v1/`、`app/services/`、`app/models/` |
 | RAG | 文档解析、OCR、清洗、条文感知切分、向量化、混合检索（RRF）、重排 | `app/rag/parser/`、`app/rag/chunker.py`、`app/rag/retriever/` |
-| AI | 查询理解与多轮改写、Prompt 工程（v1.2）、LLM 流式调用与降级、答案溯源、可信度评分 | `app/rag/query_rewriter.py`、`app/rag/prompt.py`、`app/rag/llm.py`、`app/rag/citation.py`、`app/rag/scorer.py` |
+| AI | 查询理解与多轮改写、Prompt 工程（v1.3）、LLM 流式调用与降级、答案溯源、可信度评分 | `app/rag/query_rewriter.py`、`app/rag/prompt.py`、`app/rag/llm.py`、`app/rag/citation.py`、`app/rag/scorer.py` |
 
 ## 二、目录结构
 

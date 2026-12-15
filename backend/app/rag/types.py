@@ -116,9 +116,8 @@ class Citation:
 
     @classmethod
     def from_item(cls, item: RetrievedItem, cite_index: int) -> "Citation":
-        snippet = (item.raw_content or item.content or "").replace("\n", " ")
-        if len(snippet) > 220:
-            snippet = snippet[:220] + "……"
+        # 证据面板需要展示条文全文，这里不再截断（qa_citation.snippet 已放宽为 MEDIUMTEXT）。
+        snippet = (item.raw_content or item.content or "").replace("\n", " ").strip()
         doc_id = item.document_id or None
         # 知识点向量没有页码（page_no=0），此时不要拼 #page=0，否则前端跳转到非法页
         page_suffix = f"#page={item.page_no}" if item.page_no else ""

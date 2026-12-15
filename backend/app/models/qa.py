@@ -65,6 +65,6 @@ class QACitation(Base):
     article_no: Mapped[Optional[str]] = mapped_column(String(50))
     page_no: Mapped[Optional[int]] = mapped_column(Integer)
     timeliness: Mapped[Optional[str]] = mapped_column(String(16))
-    snippet: Mapped[Optional[str]] = mapped_column(String(1000))
+    snippet: Mapped[Optional[str]] = mapped_column(MEDIUMTEXT)
     score: Mapped[Optional[float]] = mapped_column(Numeric(6, 5))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)

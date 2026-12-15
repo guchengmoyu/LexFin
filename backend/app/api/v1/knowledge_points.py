@@ -138,6 +138,14 @@ def kp_sources(
     return success(kps.sources(db, kp_id))
 
 
+@router.get("/{kp_id}/article")
+def kp_article(
+    kp_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)
+):
+    """知识点所在条文全文（来源切片原文），供问答证据面板展示。"""
+    return success(kps.article(db, kp_id))
+
+
 @router.post("/{kp_id}/sources")
 def bind_source(
     kp_id: int,
