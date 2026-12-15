@@ -17,3 +17,8 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     username: str = Field(..., min_length=1, max_length=50)
     password: str = Field(..., min_length=1, max_length=32)
+
+
+class ChangePasswordRequest(BaseModel):
+    old_password: str = Field(..., min_length=1, max_length=32)
+    new_password: str = Field(..., min_length=8, max_length=32, description="8~32 位，含字母与数字")

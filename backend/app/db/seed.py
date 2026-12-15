@@ -22,7 +22,7 @@ SYSTEM_CONFIG_DEFAULTS = [
     ("retrieval.default_mode", "hybrid", "默认检索模式：keyword/vector/hybrid"),
     ("retrieval.vector_top_k", "20", "向量召回条数"),
     ("retrieval.keyword_top_k", "20", "关键词召回条数"),
-    ("retrieval.final_top_n", "5", "最终进入 Prompt 的证据条数"),
+    ("retrieval.final_top_n", "4", "最终进入 Prompt 的证据条数"),
     ("retrieval.rrf_k", "60", "RRF 平滑常数"),
     ("retrieval.rrf_w_vector", "0.6", "向量通道权重"),
     ("retrieval.rrf_w_keyword", "0.4", "关键词通道权重"),

@@ -16,11 +16,12 @@ def search_vector(
     timeliness: Optional[Sequence[str]] = None,
     source_types: Optional[Sequence[str]] = None,
     top_k: Optional[int] = None,
+    doc_ids: Optional[Sequence[int]] = None,
 ) -> List[RetrievedItem]:
     """查询向量化 + Milvus HNSW/COSINE 检索，返回带 vector_rank 的候选集。"""
     limit = top_k or settings.vector_top_k
     vector = encode_query(query)
-    expr = build_filter(kb_ids, categories, timeliness, source_types)
+    expr = build_filter(kb_ids, categories, timeliness, source_types, doc_ids)
     rows = indexer.search(vector=vector, expr=expr, limit=limit)
     items: List[RetrievedItem] = []
     for rank, row in enumerate(rows, start=1):
@@ -37,6 +38,7 @@ def search_vectors(
     timeliness: Optional[Sequence[str]] = None,
     source_types: Optional[Sequence[str]] = None,
     top_k: Optional[int] = None,
+    doc_ids: Optional[Sequence[int]] = None,
 ) -> List[List[RetrievedItem]]:
     """多查询向量检索（首 token 优化）：一次 batch 编码 + 一次 nq=N 的 Milvus 检索。
 
@@ -50,8 +52,8 @@ def search_vectors(
     vectors = [v for v in encode_queries(list(queries)) if v]
     if len(vectors) != len(queries):
         # 编码失败（空向量）时退回逐条，保证可用性
-        return [search_vector(q, kb_ids, categories, timeliness, source_types, top_k) for q in queries]
-    expr = build_filter(kb_ids, categories, timeliness, source_types)
+        return [search_vector(q, kb_ids, categories, timeliness, source_types, top_k, doc_ids) for q in queries]
+    expr = build_filter(kb_ids, categories, timeliness, source_types, doc_ids)
     rows_per_query = indexer.search_multi(vectors=vectors, expr=expr, limit=limit)
     out: List[List[RetrievedItem]] = []
     for rows in rows_per_query:

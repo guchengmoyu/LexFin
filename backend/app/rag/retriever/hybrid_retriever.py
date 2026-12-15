@@ -274,6 +274,7 @@ class HybridRetriever:
         include_knowledge_points: bool = True,
         include_chunks: bool = True,
         top_k: Optional[int] = None,
+        subcategories: Optional[Sequence[str]] = None,
     ) -> List[RetrievedItem]:
         source_types = []
         if include_chunks:
@@ -286,20 +287,25 @@ class HybridRetriever:
         query = query_info.effective_query
         vector_items: List[RetrievedItem] = []
         keyword_items: List[RetrievedItem] = []
+        allowed_docs = self._doc_ids_for_subcategories(db, subcategories)
+        # 软过滤：先扩大向量候选池，融合后再按标签收窄；不足则回退全库
+        fetch_k = int((top_k or settings.final_top_n) * settings.subcategory_overfetch) if allowed_docs else None
 
         if mode == "hybrid":
             # 串行而不是并行：向量通道的瓶颈是 bge 编码（吃满 CPU，实测单查询 ~500ms），
             # 与 BM25 并行时两者抢核，hybrid 单查询实测 962ms，而串行 625+108≈760ms。
             # （reports/首token问题诊断与方案清单 · C）
             vector_items = await asyncio.to_thread(
-                search_vector, query, kb_ids, categories, timeliness, source_types
+                search_vector, query, kb_ids, categories, timeliness, source_types, fetch_k,
+                sorted(allowed_docs) if allowed_docs else None,
             )
             keyword_items = await asyncio.to_thread(
                 _keyword_channel, db, query_info, kb_ids
             )
         elif mode == "vector":
             vector_items = await asyncio.to_thread(
-                search_vector, query, kb_ids, categories, timeliness, source_types
+                search_vector, query, kb_ids, categories, timeliness, source_types, fetch_k,
+                sorted(allowed_docs) if allowed_docs else None,
             )
         else:
             keyword_items = await asyncio.to_thread(
@@ -345,6 +351,7 @@ class HybridRetriever:
                 it.score_norm = it.score  # 单通道，权重和视为 1.0
 
         fused = [i for i in fused if i.source_type in source_types]
+        fused = self._narrow_by_subcategories(fused, allowed_docs, top_k or settings.final_top_n)
         deduped = dedup_items(fused, self._kp_primary_chunks(db, fused))
         limit = top_k or settings.final_top_n
         return deduped[:limit]
@@ -362,6 +369,7 @@ class HybridRetriever:
         include_chunks: bool = True,
         top_k: Optional[int] = None,
         variant_weights: Optional[Sequence[float]] = None,
+        subcategories: Optional[Sequence[str]] = None,
     ) -> List[RetrievedItem]:
         """多查询召回（docs/05 §2.4）：原问题 + 检索式扩展各自双通道，再统一加权 RRF。
 
@@ -378,6 +386,7 @@ class HybridRetriever:
                 timeliness=timeliness,
                 include_knowledge_points=include_knowledge_points,
                 include_chunks=include_chunks, top_k=top_k,
+                subcategories=subcategories,
             )
 
         source_types = []
@@ -387,6 +396,9 @@ class HybridRetriever:
             source_types.append("knowledge_point")
         if not source_types:
             source_types = ["chunk", "knowledge_point"]
+
+        allowed_docs = self._doc_ids_for_subcategories(db, subcategories)
+        fetch_k = int((top_k or settings.final_top_n) * settings.subcategory_overfetch) if allowed_docs else None
 
         weights = list(variant_weights or [])
         while len(weights) < len(infos):
@@ -405,7 +417,8 @@ class HybridRetriever:
                 vec_lists = await asyncio.to_thread(
                     search_vectors,
                     [info.effective_query for info in infos],
-                    kb_ids, categories, timeliness, source_types,
+                    kb_ids, categories, timeliness, source_types, fetch_k,
+                    sorted(allowed_docs) if allowed_docs else None,
                 )
             except Exception as exc:
                 logger.warning("多查询向量检索失败，退回逐条: {}", exc)
@@ -443,13 +456,13 @@ class HybridRetriever:
                 if i.source_type in source_types
             ]
             if mode in ("hybrid", "vector"):
-                channels.append(
-                    (self._hydrate_docs(db, vec_items, lookups), weight * settings.rrf_w_vector)
-                )
+                # 单向量模式与 retrieve() 保持同一分值口径；只有混合模式才乘通道权重。
+                vector_weight = weight * (settings.rrf_w_vector if mode == "hybrid" else 1.0)
+                channels.append((self._hydrate_docs(db, vec_items, lookups), vector_weight))
             if mode in ("hybrid", "keyword"):
-                channels.append(
-                    (self._hydrate_docs(db, kw_items, lookups), weight * settings.rrf_w_keyword)
-                )
+                # 单关键词模式同样使用 1/(K+rank)，避免扩展检索额外乘 0.4 压低可信度。
+                keyword_weight = weight * (settings.rrf_w_keyword if mode == "hybrid" else 1.0)
+                channels.append((self._hydrate_docs(db, kw_items, lookups), keyword_weight))
 
         merged_articles: List[str] = []
         merged_docs: List[str] = []
@@ -462,9 +475,39 @@ class HybridRetriever:
             query_doc_nos=merged_docs,
         )
         fused = [i for i in fused if i.source_type in source_types]
+        fused = self._narrow_by_subcategories(fused, allowed_docs, top_k or settings.final_top_n)
         deduped = dedup_items(fused, self._kp_primary_chunks(db, fused))
         limit = top_k or settings.final_top_n
         return deduped[:limit]
+
+    @staticmethod
+    def _doc_ids_for_subcategories(db: Session, subcategories: Optional[Sequence[str]]) -> Optional[set]:
+        """把细分标签解析为文档 ID 集合；未启用或无命中返回 None（不过滤）。"""
+        if not subcategories or not getattr(settings, "subcategory_filter_enabled", True):
+            return None
+        from sqlalchemy import func, or_, select
+
+        from app.models.document import Document
+
+        conds = [func.find_in_set(code, Document.subcategories) > 0 for code in subcategories]
+        ids = db.scalars(select(Document.id).where(or_(*conds))).all()
+        return {int(i) for i in ids} or None
+
+    def _narrow_by_subcategories(
+        self,
+        items: Sequence[RetrievedItem],
+        allowed_docs: Optional[set],
+        limit: int,
+    ) -> List[RetrievedItem]:
+        """按标签收窄；命中太少说明路由可能不准，直接回退未过滤结果。"""
+        if not allowed_docs:
+            return list(items)
+        narrowed = [i for i in items if i.document_id in allowed_docs]
+        threshold = min(int(getattr(settings, "subcategory_min_results", 3)), int(limit))
+        if len(narrowed) < threshold:
+            logger.info("细分类过滤后仅 {} 条（阈值 {}），回退全库", len(narrowed), threshold)
+            return list(items)
+        return narrowed
 
     @staticmethod
     def _hydrate_docs(

@@ -101,13 +101,19 @@ function scrollBottom() {
   })
 }
 
-/** 计时口径 tooltip：区分「完整回答」「输出速度」「含引用字数」「缓存命中」 */
+/** 计时口径 tooltip：区分「完整回答」「首字耗时」「生成耗时」「缓存命中」 */
 function latencyTitle(done: any): string {
   const d = done?.latency_detail || {}
   const parts: string[] = []
   if (d.cache === 'hit') parts.push('命中答案缓存（同键直接回放，未调用模型）')
   if (d.expansion === 'timeout') parts.push('快速检索：检索式扩展没等到，本次只用原问题证据（可能少 1~3 条）')
   parts.push(`完整回答 ${((done?.latency_ms || 0) / 1000).toFixed(1)}s`)
+  // 详细拆分；llm_ttft 是首字累计值（含前置耗时），各阶段自身耗时见 stages
+  if (d.pre_llm_ms != null || d.llm_wait != null) {
+    if (d.pre_llm_ms != null) parts.push(`LLM 调用前 ${d.pre_llm_ms}ms（${[d.prepare, d.rewrite, d.race_ms, d.pre_encode_ms, d.retrieve, d.rerank, d.pre_refuse, d.prompt].filter((v) => v != null).join(' / ')}）`)
+    if (d.llm_wait != null) parts.push(`模型首字 ${d.llm_wait}ms`)
+    if (d.gen_ms != null) parts.push(`生成 ${d.gen_ms}ms`)
+  }
   if (d.otps) parts.push(`输出速度 ${d.otps} tok/s`)
   if (d.answer_chars) parts.push(`含引用共 ${d.answer_chars} 字`)
   return parts.join(' · ')
@@ -266,6 +272,11 @@ async function loadSessionNo(sessionNo: string) {
                     ? 'medium'
                     : 'low',
             latency_ms: m.latency_ms,
+            latency_detail: m.latency_detail,
+            token_usage: m.token_usage,
+            model_name: m.model_name,
+            used_citations: m.used_citations,
+            suggestions: m.suggestions,
           }
         : null,
       streaming: false,
@@ -389,6 +400,9 @@ async function send(text?: string) {
         scrollBottom()
       },
       onDone(data: QaDoneEvent) {
+        if (data.answer && data.answer !== assistant.content) {
+          assistant.content = data.answer
+        }
         assistant.done = data
         assistant.streaming = false
         sending.value = false

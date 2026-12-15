@@ -150,6 +150,8 @@ def make_key(
         "cat": sorted(str(x) for x in (categories or [])),
         "tl": timeliness or "",
         "top_k": int(top_k),
+        # 检索链路版本：路由/过滤逻辑变更时递增，避免复用旧答案
+        "ret": 2,
         "idx": fingerprint,
         "prompt": prompt_version,
         "model": model,

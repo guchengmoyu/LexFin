@@ -100,6 +100,46 @@ async def on_startup() -> None:
         logger.error("Milvus 初始化失败: {}", exc)
 
     await _warmup_models()
+    _start_keepalive()
+
+
+_keepalive_task = None
+
+
+def _start_keepalive() -> None:
+    global _keepalive_task
+    if _keepalive_task and not _keepalive_task.done():
+        return
+    _keepalive_task = asyncio.create_task(_keepalive_loop())
+
+
+async def _keepalive_loop() -> None:
+    """Ollama 模型常驻：定时续期 keep_alive。
+
+    Ollama 默认空闲 5 分钟卸载模型，下一次提问要多付 1s+ 的加载时间；
+    每 llm_keepalive_interval_s 续期一次即可消除这部分冷启动。
+    """
+    from app.rag.llm import get_llm
+
+    while True:
+        try:
+            fn = getattr(get_llm(), "keep_alive", None)
+            if fn is not None:
+                ms = await fn(settings.llm_keep_alive)
+                if ms:
+                    logger.debug("Ollama keep-alive 续期 {:.0f}ms", ms)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - 保活失败不影响主流程
+            logger.warning("Ollama keep-alive 续期失败: {}", exc)
+        await asyncio.sleep(settings.llm_keepalive_interval_s)
+
+
+@app.on_event("shutdown")
+async def on_shutdown() -> None:
+    global _keepalive_task
+    if _keepalive_task and not _keepalive_task.done():
+        _keepalive_task.cancel()
 
 
 async def _warmup_models() -> None:

@@ -219,7 +219,11 @@ class Chunker:
                         break
                     merged = self._merge_units(merged, nxt)
                     j += 1
-                result.append(merged)
+                # 合并可能跨过 chunk_max（如短附则后紧跟长附件），仍需按长度切分
+                if len(merged.text) > p.chunk_max:
+                    result.extend(self._split_long_unit(merged))
+                else:
+                    result.append(merged)
                 i = j
         return result
 

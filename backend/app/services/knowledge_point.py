@@ -392,6 +392,57 @@ class KnowledgePointService:
             for s in rows
         ]
 
+    def article(self, db: Session, kp_id: int) -> dict:
+        """知识点所在条文的完整原文（证据面板「查看条文全文」用）。
+
+        知识点 ``content`` 通常只是条文摘录，这里回溯 knowledge_point_source
+        绑定的原始切片，返回完整原文；无绑定关系时退回 primary_chunk_id。
+        """
+        kp = self.get(db, kp_id)
+        rows = db.execute(
+            select(KnowledgePointSource, DocumentChunk, Document)
+            .join(DocumentChunk, DocumentChunk.id == KnowledgePointSource.chunk_id)
+            .join(Document, Document.id == KnowledgePointSource.document_id)
+            .where(KnowledgePointSource.knowledge_point_id == kp_id)
+            .order_by(KnowledgePointSource.is_primary.desc(), KnowledgePointSource.id)
+        ).all()
+        items = [
+            self._article_item(chunk, source.article_no or chunk.article_no,
+                               source.page_no or chunk.page_start, doc)
+            for source, chunk, doc in rows
+        ]
+        if not items and kp.primary_chunk_id:
+            chunk = db.get(DocumentChunk, kp.primary_chunk_id)
+            if chunk is not None:
+                doc = db.get(Document, chunk.document_id)
+                items.append(
+                    self._article_item(chunk, chunk.article_no, chunk.page_start, doc)
+                )
+        return {
+            "kp_id": kp.id,
+            "code": kp.code,
+            "title": kp.title,
+            "article_no": kp.article_no,
+            "items": items,
+        }
+
+    @staticmethod
+    def _article_item(
+        chunk: DocumentChunk,
+        article_no: Optional[str],
+        page_no: Optional[int],
+        doc: Optional[Document],
+    ) -> dict:
+        return {
+            "chunk_id": chunk.id,
+            "document_id": chunk.document_id,
+            "doc_title": doc.title if doc is not None else None,
+            "doc_no": doc.doc_no if doc is not None else None,
+            "article_no": article_no,
+            "page_no": page_no,
+            "content": (chunk.raw_content or chunk.content or "").strip(),
+        }
+
     def bind_source(self, db: Session, kp_id: int, payload: dict) -> dict:
         kp = self.get(db, kp_id)
         chunk = db.get(DocumentChunk, payload["chunk_id"])

@@ -242,10 +242,13 @@ def build_filter(
     categories: Optional[Sequence[str]] = None,
     timeliness: Optional[Sequence[str]] = None,
     source_types: Optional[Sequence[str]] = None,
+    doc_ids: Optional[Sequence[int]] = None,
 ) -> str:
     parts: List[str] = []
     if kb_ids:
         parts.append(f"kb_id in [{','.join(str(int(k)) for k in kb_ids)}]")
+    if doc_ids:
+        parts.append("document_id in [" + ",".join(str(int(d)) for d in doc_ids) + "]")
     if categories:
         parts.append("category in [" + ",".join(f'"{c}"' for c in categories) + "]")
     if timeliness:

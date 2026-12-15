@@ -7,8 +7,10 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Any, AsyncIterator, List, Optional, Sequence
 
+import requests
 from loguru import logger
 
 from app.core.config import settings
@@ -65,7 +67,7 @@ class LLMClient:
                 yield chunk
             return
         last_exc: Optional[Exception] = None
-        for llm, name in self._chain():
+        for llm, name in chain:
             try:
                 async with self._semaphore:
                     async for chunk in self._stream_once(llm, messages, temperature, max_tokens):
@@ -286,6 +288,26 @@ class LLMClient:
         预热失败不应影响服务启动，异常交给调用方记录。
         """
         await self.ainvoke("ping", temperature=0.0, max_tokens=1)
+
+    async def keep_alive(self, duration: str = "24h") -> float:
+        """Ollama 模型常驻续期。
+
+        OpenAI 兼容接口（/v1）不透传 keep_alive，必须走原生 /api/generate；
+        非 Ollama 渠道直接返回 0，不产生额外开销。
+        """
+        base = (settings.llm_base_url or "").rstrip("/")
+        if ":11434" not in base:
+            return 0.0
+        url = base.replace("/v1", "", 1) + "/api/generate"
+        started = time.perf_counter()
+        resp = await asyncio.to_thread(
+            requests.post,
+            url,
+            json={"model": settings.llm_model, "prompt": "", "keep_alive": duration, "stream": False},
+            timeout=settings.llm_warmup_timeout,
+        )
+        resp.raise_for_status()
+        return (time.perf_counter() - started) * 1000
 
     def _chain(self) -> List[tuple]:
         chain = [(self._primary, "primary")]

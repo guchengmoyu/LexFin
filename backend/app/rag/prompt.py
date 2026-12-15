@@ -12,7 +12,7 @@ from app.core.constants import TIMELINESS_LABELS, ErrorCode
 from app.core.exceptions import BizError
 from app.rag.types import RetrievedItem
 
-PROMPT_VERSION = "v1.2"
+PROMPT_VERSION = "v1.3"
 
 # 结论先行 / 精简回答（开关 settings.answer_style_enabled，默认关闭）
 # 目的：长回答的总时长 ≈ 首字 + 生成 token 数 / 输出速度，压缩正文能直接缩短
@@ -33,12 +33,15 @@ SYSTEM_PROMPT = """你是金融制度领域的专业问答助手，服务于银�
 【回答规则】
 1. 只依据【参考条文】作答，禁止凭常识、经验或训练记忆推测和编造。
 2. 每一句结论后面必须标注来源编号，格式为 [1]、[2]；多个来源写作 [1][3]。
-3. 若【参考条文】不足以回答问题，必须直接回答："根据现有知识库，暂未检索到相关规定"，
-   并说明缺少哪方面的信息；严禁给出没有来源标注的答案。
+3. 只要【参考条文】与问题主题相关、且含有可支撑结论的内容，就必须作答：先用条文结论回答问题并标注来源，
+   再简要说明条文表述与问题用语的对应关系（例如问题问「买基金」，条文写的是「产品或者服务」，应说明基金属于其适用范围）。
+   不得因两者措辞不同而拒答。只有在【参考条文】与问题主题完全无关、或不含任何可支撑结论的内容时，
+   才回答："根据现有知识库，暂未检索到相关规定"，并说明缺少哪方面的信息；严禁给出没有来源标注的答案。
 4. 引用数值、比例、金额、期限、日期时必须与原文完全一致，不得改写、换算或四舍五入。
 5. 若引用的制度标注为「已废止」或「已修订」，必须明确指出，并优先采用标注为「现行有效」的条文。
 6. 回答结构：先给结论，再给依据与适用条件。用语规范、简洁，不寒暄、不复述本规则。
-7. 若多条【参考条文】之间存在冲突，需指出冲突并说明各自的适用范围与时效。"""
+7. 若多条【参考条文】之间存在冲突，需指出冲突并说明各自的适用范围与时效。
+8. 禁止在答案末尾另起一行集中列出所有引用编号（如 ``\n依据：[1][3][4]``），引用编号 [n] 必须直接标注在对应结论或依据句的末尾。"""
 
 USER_HEADER = "【参考条文】"
 USER_QUESTION = "【用户问题】"
@@ -52,15 +55,11 @@ TOP1_TRUNCATE_CHARS = 1500
 
 
 def format_entry(index: int, item: RetrievedItem) -> str:
-    """单条参考条文：每条附完整出处头（标题/文号/条号/页码/时效）。"""
-    timeliness_label = TIMELINESS_LABELS.get(item.timeliness or "unknown", "时效未知")
+    """单条参考条文：保留「标题·文号·章节条号」，去掉页码与时效标签以缩短 prefill。"""
     doc_title = item.doc_title or item.title or "未知文档"
-    head_parts = [f"《{doc_title}》"]
-    detail = [item.doc_no or "", timeliness_label]
-    head_parts.append("（" + "，".join(d for d in detail if d) + "）")
+    detail = f"（{item.doc_no}）" if item.doc_no else ""
     struct = " ".join(x for x in (item.chapter_no, item.article_no) if x)
-    page = f"  第{item.page_no}页" if item.page_no else ""
-    head = f"[{index}] " + "".join(head_parts) + f" {struct}{page}".rstrip()
+    head = f"[{index}] 《{doc_title}》{detail} {struct}".rstrip()
     body = (item.raw_content or item.content or "").strip()
     return f"{head}\n{body}"
 

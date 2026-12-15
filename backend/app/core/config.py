@@ -92,6 +92,11 @@ class Settings(BaseSettings):
     llm_ttft_timeout: int = 5
     llm_daily_token_budget: int = 2_000_000
     llm_max_concurrency: int = 5
+    # 延迟对冲（A7）：主渠道迟迟不出首字时才并发启动备用渠道，先出首字者胜出。
+    # 正常请求零额外调用；只在本地模型卡顿时用云端补救，避免全程并发的重复计费。
+    # 未配置备用渠道（LLM_FALLBACK_ENABLED=false）时自动退化为顺序降级。
+    llm_hedge_enabled: bool = True
+    llm_hedge_delay_ms: int = 1200
     # 启动时发一次 1-token 请求预热连接（A6），超时后放弃、不阻塞启动
     llm_warmup_timeout: int = 30
 
@@ -138,11 +143,11 @@ class Settings(BaseSettings):
     bm25_collection: str = "finrag_bm25_v1"
     bm25_analyzer: str = "chinese"  # Milvus analyzer：chinese = jieba 分词 + 中文标点过滤
     bm25_dual_write: bool = True  # 入库时同步写 BM25 集合，便于随时切换后端
-    final_top_n: int = 5
+    final_top_n: int = 3  # 默认引用条数：4→3，进一步缩短 prefill 以降低首字延迟
     rrf_k: int = 60
     rrf_w_vector: float = 0.6
     rrf_w_keyword: float = 0.4
-    rrf_ref: float = 0.03
+    rrf_ref: float = 0.0164  # K=60 时单通道首名 1/(60+1)，避免正确命中被归一化为低分
     retrieval_min_score: float = 0.30
     qa_min_vector_similarity: float = Field(0.0, ge=0.0, le=1.0)
 
@@ -164,7 +169,7 @@ class Settings(BaseSettings):
     timeliness_weight_repealed: float = 0.50
 
     # ---------------------------------------------------------------- 7. Prompt/多轮
-    prompt_version: str = "v1.2"
+    prompt_version: str = "v1.3"
     max_context_chars: int = 4000
     # 7.1 观测口径与回答风格开关（两者互相独立，可分别开关）
     # ① 计时口径：开启后在 latency_detail 补 streamed_chars / gen_ms / otps，
@@ -203,7 +208,9 @@ class Settings(BaseSettings):
     # 等待期间并行编码原问题（embedder LRU 缓存），两者重叠，故 race_ms 不必留大。
     # race_enabled=false 时退回「等扩展完再检索」的旧行为。
     query_expansion_race_enabled: bool = True
-    query_expansion_race_ms: int = 200
+    # 扩展竞速等待：3B 模型扩展实测普遍 >1s，350ms 几乎必然超时，
+    # 降到 150ms 把纯等待压掉 200ms；超时后扩展仍在后台补写缓存。
+    query_expansion_race_ms: int = 0
 
     # P0 一致性：答案级缓存（SQLite）。同键（问题+库+参数+Prompt 版本+模型+索引指纹）
     # 直接回放答案与引用，不再调用 LLM/检索，重复提问首字≈0；只缓存自包含问题。
@@ -239,6 +246,17 @@ class Settings(BaseSettings):
     answer_cache_semantic_cache_refusals: bool = False
     # redis / langchain 两个后端共用的 Redis 连接串（需 Redis Stack：带 RediSearch 模块）
     answer_cache_redis_url: str = "redis://127.0.0.1:6379"
+
+    # 细分标签软过滤（app/rag/subcategories.py）：规则路由命中后先扩召回再按标签过滤；
+    # 过滤后结果不足 subcategory_min_results 即回退全库，避免误路由导致无引用。
+    subcategory_filter_enabled: bool = True
+    subcategory_overfetch: float = 2.0
+    subcategory_min_results: int = 3
+
+    # 模型常驻：Ollama 默认空闲 5 分钟卸载，冷启动会给首字增加 1s+；
+    # 后台定时用官方 keep_alive 续期（仅 Ollama 生效，其它 provider 自动跳过）。
+    llm_keep_alive: str = "24h"
+    llm_keepalive_interval_s: int = 600
 
     # 关键词通道的「口语 → 术语」归一（docs/05 §2.4，开关见 app/rag/synonyms.py）
     synonym_enabled: bool = True

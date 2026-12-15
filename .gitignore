@@ -88,3 +88,12 @@ desktop.ini
 .tmp_*/
 .tmp_*.py
 .tmp_*.txt
+
+# ---- 本机运行时数据与个人环境脚本（不入库） ----
+backend/data/
+backend/test_*.py
+start.ps1
+start.cmd
+deploy/fix-services.ps1
+deploy/start-ollama.ps1
+deploy/start-ollama.cmd

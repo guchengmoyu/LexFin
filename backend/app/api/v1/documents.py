@@ -135,6 +135,14 @@ def document_chunks(
     return success(document_service.chunks(db, doc_id, page, size))
 
 
+@router.get("/{doc_id}/fulltext")
+def document_fulltext(
+    doc_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)
+):
+    """文档全文（整篇原文），供问答证据面板展示。"""
+    return success(document_service.fulltext(db, doc_id))
+
+
 @router.get("/{doc_id}/download")
 def download_document(
     doc_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import time
 from typing import Any, AsyncIterator, Dict, List, Optional, Sequence, Tuple
 
@@ -41,6 +42,7 @@ from app.rag.query_rewriter import analyze, need_rewrite, rewrite
 from app.rag.smalltalk import detect_smalltalk
 from app.rag.retriever.hybrid_retriever import hybrid_retriever
 from app.rag.retriever.reranker import rerank
+from app.rag.subcategories import route_question
 from app.rag.types import Citation, RetrievedItem
 from app.utils.time import gen_no, now
 
@@ -182,6 +184,10 @@ class QaService:
                 logger.debug("检索式扩展跳过: {}", exc)
                 return []
         race_ms = max(0, settings.query_expansion_race_ms)
+        # race_ms=0：直接跳过扩展，不启动后台任务。Ollama 单并发槽下，
+        # 后台扩展会和答案生成抢同一个模型，反而把首字拖慢 0.5~1s。
+        if race_ms <= 0:
+            return []
         task = asyncio.ensure_future(expand_queries(question, llm))
         try:
             return await asyncio.wait_for(asyncio.shield(task), race_ms / 1000)
@@ -365,16 +371,31 @@ class QaService:
         # ③ 检索（向量 + 关键词 + RRF + 去重；扩展式走加权多路融合。
         # 单查询时两通道串行：bge 编码已吃满 CPU，并行反而抢核，见 hybrid_retriever.retrieve）
         t_retrieve = time.perf_counter()
+        route = route_question(question, payload.get("kb_ids"))
+        base_top_k = payload.get("top_k") or settings.final_top_n
         try:
             items = await hybrid_retriever.retrieve_multi(
                 db,
                 query_infos,
                 mode=mode,
-                kb_ids=payload.get("kb_ids"),
+                kb_ids=route.kb_ids,
                 categories=payload.get("categories"),
                 timeliness=payload.get("timeliness"),
-                top_k=payload.get("top_k") or settings.final_top_n,
+                top_k=base_top_k,
+                subcategories=route.subcategories,
             )
+            # 路由命中但证据不足（误路由/跨库问法）→ 回退全库重检一次
+            if route.enabled and len(items) < min(settings.subcategory_min_results, base_top_k):
+                logger.info("细分类路由证据不足，回退全库：{}", route.matched_terms)
+                items = await hybrid_retriever.retrieve_multi(
+                    db,
+                    query_infos,
+                    mode=mode,
+                    kb_ids=payload.get("kb_ids"),
+                    categories=payload.get("categories"),
+                    timeliness=payload.get("timeliness"),
+                    top_k=base_top_k,
+                )
         except BizError as exc:
             yield ("error", {"code": exc.code, "message": exc.message})
             return
@@ -424,6 +445,7 @@ class QaService:
             )
 
             chunks: List[str] = []
+            t_llm_start = time.perf_counter()  # LLM 调用起点，llm_ttft 从此开始计
             try:
                 async for delta in llm.astream(messages):
                     if not delta:
@@ -502,6 +524,8 @@ class QaService:
                         answer_text = final_answer
                         yield ("token", {"delta": answer_text})
                     citations_used = []
+            # ⑨ 清理答案末尾孤立的角标行（LLM 有时把 [1][3] 集中放在最后一行而非内联正文）
+            final_answer = self._strip_trailing_badges(final_answer)
             # 可信度用「按通道权重和归一化」的融合分（retrieve_multi 写入的 score_norm）：
             # 直接用 item.score 会让路数参与评分——检索式扩展命中（缓存热）后路数从 1 涨到
             # 4，同一批证据的 RRF 分被放大 ~3 倍，s1/s3 顶到 1.0，可信度从 52 漂到 80。
@@ -514,11 +538,14 @@ class QaService:
                 citations_used,
             )
             latency["total"] = int((time.perf_counter() - t0) * 1000)
-            # 计时口径拆分（①，开关 answer_metrics_enabled）：
-            # total 一直是「完整答案时长」，长回答天然更慢；拆出首字/生成段/字数/输出
-            # 速度后，才能区分「首字慢」与「答案长」，前端也据此展示三段式指标。
+            # 计时口径拆分：total 是端到端；llm_ttft 是首字累计值（兼容旧字段），
+            # gen_ms 是首字之后的生成时长，pre_llm_ms 是进入 LLM 调用前的耗时（兼容字段）。
+            # 分层明细由 latency_stages 按各阶段自身耗时计算。
             if settings.answer_metrics_enabled:
-                gen_ms = max(latency["total"] - int(latency.get("llm_ttft") or 0), 0)
+                pre_llm_ms = int((t_llm_start - t0) * 1000)
+                latency["pre_llm_ms"] = pre_llm_ms
+                llm_ttft = int(latency.get("llm_ttft") or 0)
+                gen_ms = max(latency["total"] - llm_ttft, 0)
                 latency["gen_ms"] = gen_ms
                 latency["streamed_chars"] = len(streamed_text)
                 latency["answer_chars"] = len(final_answer)
@@ -564,6 +591,7 @@ class QaService:
             yield (
                 "done",
                 {
+                    "answer": final_answer,
                     "answer_type": answer_type,
                     "confidence": confidence,
                     "confidence_level": self._confidence_level(answer_type, confidence),
@@ -686,7 +714,11 @@ class QaService:
             if m.role == "assistant":
                 # 历史消息也带上计时明细，前端重新打开会话时同样能展示三段式耗时
                 item["latency_detail"] = m.latency_detail
-                item["citations"] = self._citations_of(db, m.id)
+                cites = self._citations_of(db, m.id)
+                item["citations"] = cites
+                # 从已落库的引用反推 used_citations（落库的 QACitation 本身就是被采用的）
+                item["used_citations"] = [c["cite_index"] for c in cites]
+                item["suggestions"] = (m.latency_detail or {}).get("suggestions", []) if isinstance(m.latency_detail, dict) else []
                 item["favorited"] = (
                     db.scalar(
                         select(func.count())
@@ -727,6 +759,7 @@ class QaService:
         message = db.get(QAMessage, message_id)
         if message is None or message.user_id != user.id:
             raise BizError(ErrorCode.NOT_FOUND, "消息不存在")
+        cites = self._citations_of(db, message.id)
         return {
             "message_id": message.id,
             "session_id": message.session_id,
@@ -740,7 +773,8 @@ class QaService:
             "prompt_version": message.prompt_version,
             "model_name": message.model_name,
             "token_usage": message.token_usage,
-            "citations": self._citations_of(db, message.id),
+            "citations": cites,
+            "used_citations": [c["cite_index"] for c in cites],
             "created_at": message.created_at.strftime("%Y-%m-%d %H:%M:%S")
             if message.created_at
             else None,
@@ -848,6 +882,44 @@ class QaService:
     def _is_refusal_text(text: str) -> bool:
         markers = ("暂未检索到", "未检索到相关规定", "无法回答", "根据现有知识库，暂未检索到")
         return any(m in (text or "") for m in markers)
+
+    @staticmethod
+    def _strip_trailing_badges(text: str) -> str:
+        """把 LLM 输出末尾的"角标汇总行"清掉。
+
+        qwen2.5 有时不把角标内联正文，而是集中放在答案末尾单独一行，
+        格式五花八门：``[1][3]``、``依据：[1][2][3][4][5]``、
+        ``参考[2][5]``、``依据与适用条件：[1]``…… 前端把这些渲染成
+        「脱离正文的蓝色圆标」，观感很差。证据面板的"已采用"标签
+        已经足够表达引用关系，这里统一删掉。
+
+        判定规则（从末尾往前逐行删，直到碰到非汇总行）：
+        - 一行有角标 ``[n]``，且角标数量 ≥ 1，且角标字符占比 ≥ 30%
+          （"角标汇总"的特征：角标密集、有效文字少；证据清单里的
+          ``[n]《条文》：正文`` 中文字远多于角标，不会误删）
+        """
+        if not text:
+            return text
+        # 单行内容（无 \n）不处理，避免把整段正文当"角标汇总"删掉
+        if "\n" not in text:
+            return text
+        badge_pat = re.compile(r"\[\d{1,2}\]")
+        lines = text.split("\n")
+        while len(lines) >= 2:  # 至少留一行正文，不能全删空
+            line = lines[-1].strip()
+            if not line:
+                lines.pop()
+                continue
+            badges = badge_pat.findall(line)
+            if not badges:
+                break
+            badge_chars = sum(len(b) for b in badges)
+            density = badge_chars / max(len(line), 1)
+            if density >= 0.25:
+                lines.pop()
+            else:
+                break
+        return "\n".join(lines).rstrip()
 
     @staticmethod
     def _evidence_answer(
@@ -968,7 +1040,7 @@ class QaService:
                 "answer_type_pending": True,
             },
         )
-        answer = str(cached.get("answer") or "")
+        answer = self._strip_trailing_badges(str(cached.get("answer") or ""))
         for i in range(0, len(answer), 120):
             yield ("token", {"delta": answer[i : i + 120]})
         latency["total"] = int((time.perf_counter() - t0) * 1000)
@@ -1129,7 +1201,7 @@ class QaService:
                     article_no=(c.article_no or "")[:50] or None,
                     page_no=c.page_no,
                     timeliness=c.timeliness,
-                    snippet=(c.snippet or "")[:1000],
+                    snippet=(c.snippet or "") or None,
                     score=c.score,
                     created_at=now(),
                 )

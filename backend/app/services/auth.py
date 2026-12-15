@@ -91,5 +91,16 @@ class AuthService:
             else None,
         }
 
+    def change_password(self, db: Session, user: User, old_password: str, new_password: str) -> None:
+        """用户自助修改密码：先校验原密码，再按注册规则校验新密码强度。"""
+        if not verify_password(old_password, user.password_hash):
+            raise BizError(ErrorCode.PARAM_INVALID, "原密码不正确")
+        validate_password(new_password)
+        if old_password == new_password:
+            raise BizError(ErrorCode.PARAM_INVALID, "新密码不能与原密码相同")
+        user.password_hash = hash_password(new_password)
+        user.updated_at = now()
+        db.commit()
+
 
 auth_service = AuthService()
