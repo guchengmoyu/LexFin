@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Delete, Plus, Check } from '@element-plus/icons-vue'
+import { ArrowLeft, Delete, Plus, Check } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { favoriteApi, kpApi, documentApi } from '../api'
+import { favoriteApi, kpApi, documentApi, qaApi } from '../api'
 import { useAuthStore } from '../stores/auth'
 import type { FavoriteItem } from '../types'
 
@@ -41,9 +41,34 @@ async function remove(item: FavoriteItem): Promise<void> {
   if (!ok) return
   try {
     await favoriteApi.remove(item.message_id)
+    if (selected.value?.message_id === item.message_id) {
+      selected.value = null
+      detail.value = null
+    }
     load()
   } catch (e: any) {
     ElMessage.error(e.message || '删除失败')
+  }
+}
+
+// ---------------------------------------------------------------- 右侧问答详情
+const selected = ref<FavoriteItem | null>(null)
+const detail = ref<any>(null)
+const detailLoading = ref(false)
+
+async function openDetail(f: FavoriteItem): Promise<void> {
+  selected.value = f
+  detail.value = null
+  detailLoading.value = true
+  try {
+    const data = await qaApi.messageDetail(f.message_id)
+    if (selected.value?.message_id === f.message_id) detail.value = data
+  } catch (e: any) {
+    if (selected.value?.message_id === f.message_id) {
+      ElMessage.error(e.message || '加载问答详情失败')
+    }
+  } finally {
+    if (selected.value?.message_id === f.message_id) detailLoading.value = false
   }
 }
 
@@ -159,18 +184,64 @@ onMounted(() => {
     <template v-if="tab === 'fav'">
       <div v-if="loading" class="empty-tip">加载中…</div>
       <el-empty v-else-if="!list.length" description="暂无收藏，去问答页点击「⭐ 收藏」" />
-      <div v-else class="fav-list">
-        <div v-for="f in list" :key="f.id" class="fav-card">
-          <div class="fav-head">
-            <el-tag type="primary" size="small">Q</el-tag>
-            <span class="fav-q">{{ f.question || '（查看详情）' }}</span>
-            <span v-if="f.created_at" class="fav-time">{{ f.created_at }}</span>
-          </div>
-          <div v-if="f.note" class="fav-note">📝 {{ f.note }}</div>
-          <div class="fav-foot">
-            <el-button size="small" type="danger" plain :icon="Delete" @click="remove(f)">取消收藏</el-button>
+      <div v-else class="fav-layout" :class="{ 'has-selection': !!selected }">
+        <div class="fav-list">
+          <div
+            v-for="f in list"
+            :key="f.id"
+            class="fav-card"
+            :class="{ active: selected?.message_id === f.message_id }"
+            @click="openDetail(f)"
+          >
+            <div class="fav-head">
+              <el-tag type="primary" size="small">Q</el-tag>
+              <span class="fav-q">{{ f.question || '（查看详情）' }}</span>
+              <span v-if="f.created_at" class="fav-time">{{ f.created_at }}</span>
+            </div>
+            <div v-if="f.note" class="fav-note">📝 {{ f.note }}</div>
+            <div class="fav-foot">
+              <el-button size="small" type="danger" plain :icon="Delete" @click.stop="remove(f)">取消收藏</el-button>
+            </div>
           </div>
         </div>
+
+        <!-- 右侧：选中收藏对应的问答记录 -->
+        <aside class="fav-detail">
+          <el-button
+            class="detail-back"
+            size="small"
+            text
+            :icon="ArrowLeft"
+            @click="selected = null; detail = null"
+          >返回列表</el-button>
+          <div v-if="!selected" class="empty-tip" style="padding: 24px 0">点击左侧收藏查看问答记录</div>
+          <div v-else-if="detailLoading" class="empty-tip" style="padding: 24px 0">加载中…</div>
+          <template v-else-if="detail">
+            <div class="detail-q">Q&nbsp;{{ selected.question || '（无问题）' }}</div>
+            <div class="detail-a">{{ detail.content }}</div>
+            <div class="detail-meta">
+              <el-tag v-if="detail.confidence != null" size="small" type="info">
+                可信度 {{ (Number(detail.confidence) * 100).toFixed(0) }}
+              </el-tag>
+              <span v-if="detail.latency_ms != null">耗时 {{ detail.latency_ms }}ms</span>
+              <span v-if="detail.model_name">{{ detail.model_name }}</span>
+              <span v-if="detail.created_at">{{ detail.created_at }}</span>
+            </div>
+            <div v-if="detail.citations?.length" class="detail-cites">
+              <div class="detail-cites-head">参考依据（{{ detail.citations.length }}）</div>
+              <div v-for="c in detail.citations" :key="c.cite_index" class="detail-cite">
+                <div class="detail-cite-top">
+                  <span class="cite-idx">[{{ c.cite_index }}]</span>
+                  <span class="detail-cite-doc">{{ c.doc_title || ('知识点 KP-' + c.knowledge_point_id) }}</span>
+                  <span v-if="c.article_no" class="cite-article">{{ c.article_no }}</span>
+                </div>
+                <div class="detail-cite-text">{{ c.snippet }}</div>
+                <div v-if="c.page_no != null" class="detail-cite-page">第 {{ c.page_no }} 页</div>
+              </div>
+            </div>
+          </template>
+          <div v-else class="empty-tip" style="padding: 24px 0">问答记录加载失败</div>
+        </aside>
       </div>
     </template>
 
@@ -241,13 +312,39 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.fav-list { display:flex; flex-direction:column; gap:10px; max-width:860px; }
-.fav-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; }
+/* 左右两栏：左侧收藏列表固定宽度，右侧问答记录占满剩余空间 */
+.fav-layout { display:grid; grid-template-columns:minmax(240px, 320px) minmax(0, 1fr); gap:16px; width:100%; align-items:start; }
+.fav-list { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.fav-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+.fav-card:hover { border-color:var(--primary); }
+.fav-card.active { border-color:var(--primary); box-shadow:0 0 0 2px var(--primary-soft); }
 .fav-head { display:flex; align-items:center; gap:8px; }
 .fav-q { font-weight:500; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .fav-time { font-size:11px; color:var(--text-3); flex-shrink:0; }
 .fav-note { font-size:12px; color:var(--text-2); margin-top:6px; }
 .fav-foot { margin-top:8px; }
+
+/* 右侧问答记录 */
+.fav-detail { min-width:0; position:sticky; top:8px; max-height:calc(100vh - 120px); overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:18px 20px; }
+.detail-back { display: none; }
+
+@media (max-width: 1100px) {
+  .fav-layout { grid-template-columns: 1fr; }
+  .fav-layout:not(.has-selection) .fav-detail { display: none; }
+  .fav-layout.has-selection .fav-list { display: none; }
+  .fav-detail { position: static; max-height: none; }
+  .detail-back { display: inline-flex; margin-bottom: 8px; margin-left: -8px; }
+}
+.detail-q { font-size:13.5px; font-weight:600; color:var(--text-1); line-height:1.6; }
+.detail-a { margin-top:10px; font-size:13px; line-height:1.75; color:var(--text-2); white-space:pre-wrap; word-break:break-word; }
+.detail-meta { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; color:var(--text-3); }
+.detail-cites { margin-top:12px; border-top:1px dashed var(--border); padding-top:10px; }
+.detail-cites-head { font-size:12px; color:var(--text-3); margin-bottom:8px; }
+.detail-cite { border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-2); padding:8px 10px; margin-bottom:8px; }
+.detail-cite-top { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px; }
+.detail-cite-doc { font-size:12.5px; font-weight:600; color:var(--text-1); }
+.detail-cite-text { font-size:12px; line-height:1.6; color:var(--text-2); }
+.detail-cite-page { margin-top:4px; font-size:11px; color:var(--text-3); }
 
 .study-add {
   display: flex;

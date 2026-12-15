@@ -3,11 +3,12 @@ import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Promotion, Star, StarFilled, VideoPause } from '@element-plus/icons-vue'
-import { qaApi, documentApi, feedbackApi, favoriteApi } from '../api'
+import { qaApi, documentApi, feedbackApi, favoriteApi, kpApi } from '../api'
 import { streamAsk } from '../api/sse'
 import { useKbStore } from '../stores/kb'
 import type {
   Citation,
+  DocFulltext,
   FeedbackReason,
   QaDoneEvent,
   QaMetaEvent,
@@ -61,18 +62,104 @@ let controller: AbortController | null = null
 const messagesEl = ref<HTMLElement | null>(null)
 const highlightCitation = ref<{ msgId: number | string; index: number } | null>(null)
 
-// 右侧证据面板（docs/07 §4.1）：宽 380px，可折叠
+// 右侧证据面板（docs/07 §4.1）：宽 380px，可折叠。
+// 只展示用户点击的那一条引用，并加载其所属文档的整篇全文。
 const evidenceOpen = ref(true)
-const evidenceMsgId = ref<number | string | null>(null)
-const evidenceMsg = computed<ChatItem | null>(() => {
-  const own = messages.value.find((m) => m.id === evidenceMsgId.value && m.citations?.length)
-  if (own) return own
-  for (let i = messages.value.length - 1; i >= 0; i -= 1) {
-    const m = messages.value[i]
-    if (m.role === 'assistant' && m.citations?.length) return m
+const selectedCite = ref<{ msgId: number | string; citeIndex: number } | null>(null)
+const selectedMsg = computed<ChatItem | null>(() =>
+  messages.value.find((m) => m.id === selectedCite.value?.msgId) || null,
+)
+const selectedCitation = computed<Citation | null>(() => {
+  const sel = selectedCite.value
+  if (!sel) return null
+  return selectedMsg.value?.citations.find((c) => c.cite_index === sel.citeIndex) || null
+})
+
+// 文档整篇全文：按 document_id 缓存，避免重复请求
+const docCache = reactive<Record<number, DocFulltext | null>>({})
+const activeDocId = ref<number | null>(null)
+const docLoading = ref(false)
+const docFulltext = computed(() => {
+  const id = activeDocId.value
+  return id != null ? docCache[id] ?? null : null
+})
+const evidenceListEl = ref<HTMLElement | null>(null)
+
+/** 在全文段落中定位选中引用对应的条文（优先条号，其次摘要文本） */
+function findParagraphIndex(paragraphs: string[], c: Citation): number {
+  const compact = (s: string) => String(s || '').replace(/\s+/g, '')
+  const articleNo = compact(c.article_no || '')
+  if (articleNo) {
+    const idx = paragraphs.findIndex((p) => compact(p).startsWith(articleNo))
+    if (idx >= 0) return idx
+  }
+  const probe = compact((c.snippet || '').slice(0, 40))
+  if (probe) {
+    const idx = paragraphs.findIndex((p) => compact(p).includes(probe))
+    if (idx >= 0) return idx
+  }
+  return -1
+}
+
+/** 全文渲染完成后把右侧面板滚到选中条文的位置 */
+async function scrollToCitedParagraph(c: Citation) {
+  const paragraphs = docFulltext.value?.paragraphs || []
+  const idx = findParagraphIndex(paragraphs, c)
+  if (idx < 0) return
+  await nextTick()
+  const container = evidenceListEl.value
+  const el = document.getElementById(`doc-para-${idx}`)
+  if (!container || !el) return
+  const top = el.getBoundingClientRect().top - container.getBoundingClientRect().top
+  container.scrollTop += top - 8
+}
+
+async function loadDocFulltext(docId: number) {
+  if (docCache[docId] !== undefined) return
+  docLoading.value = true
+  try {
+    docCache[docId] = await documentApi.fulltext(docId)
+  } catch {
+    docCache[docId] = null
+  } finally {
+    docLoading.value = false
+  }
+}
+
+/** 引用所属文档：chunk 引用直接带 document_id；知识点引用回查其来源文档 */
+async function resolveDocId(c: Citation): Promise<number | null> {
+  if (c.document_id) return Number(c.document_id)
+  if (c.knowledge_point_id) {
+    try {
+      const kp = await kpApi.article(c.knowledge_point_id)
+      return kp.items?.[0]?.document_id ?? null
+    } catch {
+      return null
+    }
   }
   return null
-})
+}
+
+async function selectCitation(msg: ChatItem, c: Citation) {
+  evidenceOpen.value = true
+  selectedCite.value = { msgId: msg.id, citeIndex: c.cite_index }
+  activeDocId.value = null
+  highlightCitation.value = null
+  nextTick(() => {
+    highlightCitation.value = { msgId: msg.id, index: c.cite_index }
+    document
+      .getElementById(`cite-${msg.id}-${c.cite_index}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  })
+  const docId = await resolveDocId(c)
+  // 加载期间用户可能已切换到别的引用，避免旧请求覆盖
+  if (selectedCite.value?.msgId !== msg.id || selectedCite.value?.citeIndex !== c.cite_index) return
+  if (docId == null) return
+  activeDocId.value = docId
+  await loadDocFulltext(docId)
+  if (selectedCite.value?.msgId !== msg.id || selectedCite.value?.citeIndex !== c.cite_index) return
+  await scrollToCitedParagraph(c)
+}
 
 const EXAMPLES: string[] = [
   '商业银行资本管理办法中核心一级资本充足率的最低要求是多少？',
@@ -112,20 +199,8 @@ function parseContent(content: string | null | undefined): ContentSeg[] {
 }
 
 function onBadgeClick(msg: ChatItem, n: number) {
-  evidenceOpen.value = true
-  evidenceMsgId.value = msg.id
-  highlightCitation.value = null
-  nextTick(() => {
-    highlightCitation.value = { msgId: msg.id, index: n }
-    const card = document.getElementById(`cite-${msg.id}-${n}`)
-    card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  })
-}
-
-function onEvidenceClick(c: any) {
-  const msg = evidenceMsg.value
-  if (!msg) return
-  onBadgeClick(msg, c.cite_index)
+  const c = msg.citations.find((item) => item.cite_index === n)
+  if (c) selectCitation(msg, c)
 }
 
 function citationDoc(meta: any): string {
@@ -159,7 +234,7 @@ function newChat() {
   if (sending.value) return
   currentSessionNo.value = null
   messages.value = []
-  evidenceMsgId.value = null
+  selectedCite.value = null
   if (route.name === 'chat-session') router.replace({ name: 'chat' })
 }
 
@@ -186,6 +261,11 @@ async function loadSessionNo(sessionNo: string) {
             confidence_level:
               m.confidence == null ? null : m.confidence >= 0.8 ? 'high' : m.confidence >= 0.6 ? 'medium' : 'low',
             latency_ms: m.latency_ms,
+            latency_detail: m.latency_detail,
+            token_usage: m.token_usage,
+            model_name: m.model_name,
+            used_citations: m.used_citations,
+            suggestions: m.suggestions,
           }
         : null,
       streaming: false,
@@ -194,8 +274,7 @@ async function loadSessionNo(sessionNo: string) {
       feedbackRating: m.feedback?.rating ?? null,
       createdAt: m.created_at,
     }))
-    const lastAssistant = [...messages.value].reverse().find((m) => m.role === 'assistant')
-    evidenceMsgId.value = lastAssistant?.id ?? null
+    selectedCite.value = null
     scrollBottom()
   } catch (e: any) {
     ElMessage.error(e?.message || '加载会话失败')
@@ -253,6 +332,7 @@ async function send(text?: string) {
   }
 
   question.value = ''
+  selectedCite.value = null
   messages.value.push({ id: `u-${Date.now()}`, role: 'user', content: q, citations: [], done: null, error: null, streaming: false })
   const assistant = newPlaceholder()
   sending.value = true
@@ -274,7 +354,6 @@ async function send(text?: string) {
         assistant.citations = data.citations || []
         if (data.message_id) assistant.id = data.message_id
         if (data.session_no) currentSessionNo.value = data.session_no
-        evidenceMsgId.value = assistant.id
         scrollBottom()
       },
       onToken(delta: string) {
@@ -282,6 +361,10 @@ async function send(text?: string) {
         scrollBottom()
       },
       onDone(data: QaDoneEvent) {
+        // 用后端清理后的干净答案替换 token 流（LLM 有时在末尾额外输出角标汇总行）
+        if (data.answer && data.answer !== assistant.content) {
+          assistant.content = data.answer
+        }
         assistant.done = data
         assistant.streaming = false
         sending.value = false
@@ -484,6 +567,7 @@ onMounted(() => {
                     dim: msg.done?.used_citations && !msg.done.used_citations.includes(c.cite_index),
                     hl: highlightCitation && highlightCitation.msgId === msg.id && highlightCitation.index === c.cite_index,
                   }"
+                  @click="selectCitation(msg, c)"
                 >
                   <div class="cite-top">
                     <span class="cite-idx">[{{ c.cite_index }}]</span>
@@ -502,7 +586,7 @@ onMounted(() => {
                     <a
                       v-if="c.page_no != null"
                       class="cite-page"
-                      @click.prevent="downloadCitation(c)"
+                      @click.stop.prevent="downloadCitation(c)"
                       href="javascript:;"
                     >第 {{ c.page_no }} 页 · 下载原文</a>
                   </div>
@@ -521,7 +605,8 @@ onMounted(() => {
                   size="small"
                   type="warning"
                 >知识库未命中，已拒答</el-tag>
-                <span v-if="msg.done.latency_ms != null" class="metric-item">耗时 {{ (msg.done.latency_ms / 1000).toFixed(1) }}s</span>
+                <span v-if="msg.done.latency_detail?.llm_ttft != null" class="metric-item">首字响应 {{ (msg.done.latency_detail.llm_ttft / 1000).toFixed(2) }}s</span>
+                <span v-if="msg.done.latency_ms != null" class="metric-item">总耗时 {{ (msg.done.latency_ms / 1000).toFixed(1) }}s</span>
                 <span v-if="msg.done.latency_detail?.retrieve != null" class="metric-item">检索 {{ msg.done.latency_detail.retrieve }}ms</span>
                 <span v-if="msg.done.model_name" class="metric-item">{{ msg.done.model_name }}</span>
               </div>
@@ -639,35 +724,44 @@ onMounted(() => {
     <aside v-if="evidenceOpen" class="evidence-panel">
       <div class="evidence-head">
         <span>本次回答参考条文</span>
-        <el-tag size="small" type="info">{{ evidenceMsg?.citations?.length || 0 }}</el-tag>
+        <el-tag size="small" type="info">{{ selectedCitation ? 1 : 0 }}</el-tag>
       </div>
-      <div v-if="!evidenceMsg" class="empty-tip" style="padding: 24px 0">提问后将在此展示检索到的条文</div>
-      <div v-else class="evidence-list">
-        <div
-          v-for="c in evidenceMsg.citations"
-          :key="c.cite_index"
-          class="cite-card evidence-card"
-          :class="{
-            hl: highlightCitation && highlightCitation.msgId === evidenceMsg.id && highlightCitation.index === c.cite_index,
-            dim: evidenceMsg.done?.used_citations && !evidenceMsg.done.used_citations.includes(c.cite_index),
-          }"
-          @click="onEvidenceClick(c)"
-        >
+      <div v-if="!selectedCitation" class="empty-tip" style="padding: 24px 0">
+        点击答案中的角标，查看该文档完整全文
+      </div>
+      <div v-else ref="evidenceListEl" class="evidence-list">
+        <div class="cite-card evidence-card hl">
           <div class="cite-top">
-            <span class="cite-idx">[{{ c.cite_index }}]</span>
-            <span class="cite-doc" :title="c.doc_title">{{ citationDoc(c) }}</span>
+            <span class="cite-idx">[{{ selectedCitation.cite_index }}]</span>
+            <span class="cite-doc" :title="selectedCitation.doc_title">{{ citationDoc(selectedCitation) }}</span>
             <el-tag
-              v-if="evidenceMsg.done?.used_citations?.includes(c.cite_index)"
+              v-if="selectedMsg?.done?.used_citations?.includes(selectedCitation.cite_index)"
               size="small"
               type="success"
             >已采用</el-tag>
           </div>
-          <div v-if="c.article_no" class="evidence-article">{{ c.article_no }}</div>
-          <div class="cite-snippet">{{ c.snippet }}</div>
+          <div v-if="selectedCitation.article_no" class="evidence-article">{{ selectedCitation.article_no }}</div>
+
+          <!-- 展示引用所属文档的整篇全文，而不是仅该条条文 -->
+          <div v-if="docLoading" class="cite-snippet">正在加载文档全文…</div>
+          <template v-else-if="docFulltext">
+            <div class="article-meta">
+              <span>{{ docFulltext.title }}</span>
+              <span v-if="docFulltext.doc_no"> · {{ docFulltext.doc_no }}</span>
+              <span v-if="docFulltext.page_count"> · 共 {{ docFulltext.page_count }} 页</span>
+              <span v-if="docFulltext.chunk_count"> · {{ docFulltext.chunk_count }} 段</span>
+            </div>
+            <div v-if="docFulltext.paragraphs?.length" class="doc-paragraphs">
+              <p v-for="(p, i) in docFulltext.paragraphs" :id="`doc-para-${i}`" :key="i">{{ p }}</p>
+            </div>
+            <div v-else class="cite-snippet doc-fulltext">{{ docFulltext.content }}</div>
+          </template>
+          <div v-else class="cite-snippet">{{ selectedCitation.snippet }}</div>
+
           <div class="cite-foot">
-            <span v-if="c.page_no != null">第 {{ c.page_no }} 页</span>
-            <span v-if="c.timeliness">{{ TIMELINESS_MAP[c.timeliness]?.label || c.timeliness }}</span>
-            <a v-if="c.page_no != null" class="cite-page" href="javascript:;" @click.stop="downloadCitation(c)">
+            <span v-if="selectedCitation.page_no != null">第 {{ selectedCitation.page_no }} 页</span>
+            <span v-if="selectedCitation.timeliness">{{ TIMELINESS_MAP[selectedCitation.timeliness]?.label || selectedCitation.timeliness }}</span>
+            <a v-if="selectedCitation.page_no != null" class="cite-page" href="javascript:;" @click.stop="downloadCitation(selectedCitation)">
               下载原文
             </a>
           </div>
@@ -1005,6 +1099,14 @@ onMounted(() => {
   line-height: 1.6;
 }
 
+/* 答案下方的参考依据保持紧凑（3 行），条文全文在右侧证据面板查看 */
+.citations .cite-snippet {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .cite-foot {
   display: flex;
   gap: 12px;
@@ -1211,5 +1313,40 @@ onMounted(() => {
   font-size: 12px;
   color: var(--primary);
   margin-bottom: 4px;
+}
+
+/* 右侧证据面板展示条文全文，不截断 */
+.evidence-card .cite-snippet {
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* 整篇文档全文：保留原文分段 */
+.doc-fulltext {
+  white-space: pre-wrap;
+}
+
+/* 每条条文一个自然段 */
+.doc-paragraphs {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+
+.doc-paragraphs p {
+  margin: 0 0 8px;
+  text-align: justify;
+  word-break: break-word;
+}
+
+.article-meta {
+  font-size: 11.5px;
+  color: var(--text-3);
+  margin-bottom: 4px;
+}
+
+/* 答案下方引用卡片可点击，选中后在右侧查看条文全文 */
+.citations .cite-card {
+  cursor: pointer;
 }
 </style>
