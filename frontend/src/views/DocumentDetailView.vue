@@ -53,6 +53,13 @@ const PARSE_MAP: Record<string, string> = { text: '文本层', ocr: 'OCR', mixed
 
 const pages = computed(() => Math.max(1, Math.ceil(total.value / size.value)))
 
+// 从检索中心「查看原文」跳转过来时带 ?chunk=<chunk_id>，高亮对应的切片行
+const highlightChunkId = Number(route.query.chunk) || 0
+
+function rowClassName({ row }: { row: DocChunk }) {
+  return highlightChunkId && row.id === highlightChunkId ? 'row-highlight' : ''
+}
+
 async function loadDoc() {
   loading.value = true
   error.value = ''
@@ -188,7 +195,7 @@ onMounted(async () => {
           <span>切片列表</span>
           <el-tag type="info">共 {{ total }} 片 · 每页 {{ size }}</el-tag>
         </h3>
-        <el-table v-loading="chunkLoading" :data="chunks">
+        <el-table v-loading="chunkLoading" :data="chunks" :row-class-name="rowClassName">
           <el-table-column label="序号" width="70" prop="chunk_index" />
           <el-table-column label="章节 / 条号" width="130">
             <template #default="{ row }">
@@ -246,5 +253,10 @@ onMounted(async () => {
   display: block;
   -webkit-line-clamp: unset;
   white-space: pre-wrap;
+}
+
+/* 检索中心跳转定位到的那一片：整行淡蓝底，便于在 20 片里找到 */
+:deep(.el-table__row.row-highlight > td.el-table__cell) {
+  background: var(--primary-soft);
 }
 </style>

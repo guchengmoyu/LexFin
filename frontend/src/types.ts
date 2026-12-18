@@ -89,11 +89,38 @@ export interface DocFulltext {
   document_id: number
   title: string
   doc_no?: string | null
+  file_name?: string
+  file_ext?: string
   page_count?: number
   chunk_count?: number
   /** 已按「第X条/章/节」切好的自然段 */
   paragraphs?: string[]
   content: string
+}
+
+export interface PdfRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** 原始 PDF 指定页的渲染结果及命中区域（坐标单位为 PDF pt） */
+export interface PdfPageView {
+  document_id: number
+  title: string
+  file_name?: string
+  requested_page: number
+  page_no: number
+  page_count: number
+  width: number
+  height: number
+  /** data:image/png;base64,... */
+  image: string
+  rects: PdfRect[]
+  box: PdfRect | null
+  match_type: 'exact' | 'fuzzy' | 'article' | 'none'
+  match_score: number
 }
 
 // ---------------- 入库任务 ----------------
@@ -164,19 +191,32 @@ export interface KnowledgePoint {
 export type RetrieveMode = 'keyword' | 'vector' | 'hybrid'
 
 export interface SearchHit {
-  chunk_id?: number
-  doc_id?: number
-  doc_title?: string
-  doc_no?: string
-  article_no?: string
-  page_start?: number
-  page_end?: number
+  rank: number
+  source_type: 'chunk' | 'knowledge_point'
+  source_id: number
+  title?: string | null
+  snippet: string
+  /** 命中词高亮后的片段（先转义再插 <em>，可直接 v-html） */
+  highlight?: string | null
+  /** 完整正文（不截断），供结果卡片「展开全文」使用 */
   content?: string
-  snippet?: string
-  highlight?: string
-  timeliness?: Timeliness
-  score?: number
-  kb_id?: number
+  /** 完整正文的高亮版；highlight=false 时为 null */
+  content_html?: string | null
+  /** snippet 是否被 220 字上限截断 */
+  truncated?: boolean
+  /** chunk 在文档内的序号，用于「查看原文」翻到对应切片页；知识点为 -1 */
+  chunk_index?: number
+  document_id?: number | null
+  doc_title?: string | null
+  doc_no?: string | null
+  issuing_authority?: string | null
+  article_no?: string | null
+  page_no?: number | null
+  timeliness?: Timeliness | null
+  category?: string | null
+  score: number
+  vector_rank?: number | null
+  keyword_rank?: number | null
   [key: string]: any
 }
 

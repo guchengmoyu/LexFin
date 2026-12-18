@@ -24,6 +24,7 @@ from app.rag.cleaner import cleaner
 from app.rag.embedder import get_embedder
 from app.rag.indexer import indexer
 from app.rag.parser.registry import parse_document
+from app.utils.file import resolve_stored_path
 from app.utils.time import gen_no, now
 
 # 阶段 → 进度（docs/06 §5.5 状态映射）
@@ -97,7 +98,7 @@ class IngestService:
             task.stage_message = "正在解析文档"
             task.started_at = now()
             document_id = doc.id
-            file_path = doc.file_path
+            file_path = resolve_stored_path(doc.file_path)
 
         try:
             self._run_pipeline(task_no, document_id, file_path, start_ts)

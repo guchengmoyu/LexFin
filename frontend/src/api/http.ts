@@ -188,6 +188,10 @@ export async function downloadFile(path: string, fallbackName = 'download'): Pro
   const a = document.createElement('a')
   a.href = url
   a.download = name
+  a.style.display = 'none'
+  document.body.appendChild(a)
   a.click()
-  URL.revokeObjectURL(url)
+  a.remove()
+  // 等浏览器拿到 Blob 后再释放，否则部分浏览器会取消下载。
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

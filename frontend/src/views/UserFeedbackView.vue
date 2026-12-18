@@ -3,6 +3,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Star, StarFilled } from '@element-plus/icons-vue'
 import { qaApi, feedbackApi, favoriteApi } from '../api'
+import { plainAnswer } from '../utils/answerText'
 
 /**
  * 意见反馈（用户侧入口）：
@@ -50,7 +51,7 @@ async function load() {
             messageId: m.message_id,
             sessionNo: sessions[i].session_no,
             question: lastQuestion,
-            answer: (m.content || '').replace(/\s+/g, ' ').slice(0, 160),
+            answer: plainAnswer(m.content).replace(/\s+/g, ' ').slice(0, 160),
             createdAt: m.created_at,
             feedbackRating: m.feedback?.rating ?? null,
             favorited: !!m.favorited,

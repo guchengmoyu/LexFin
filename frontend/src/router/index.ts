@@ -79,7 +79,7 @@ const routes: RouteRecordRaw[] = [
     path: '/dashboard',
     name: 'dashboard',
     component: () => import('../views/DashboardView.vue'),
-    meta: { requiresAuth: true, roles: ['editor', 'admin'] },
+    meta: { requiresAuth: true },
   },
   {
     path: '/my-feedback',

@@ -96,8 +96,10 @@ class RetrievalService:
     def _item_dict(
         rank: int, item: RetrievedItem, keywords: Sequence[str], highlight: bool
     ) -> dict:
-        snippet = (item.raw_content or item.content or "").replace("\n", " ")
-        if len(snippet) > 220:
+        full_text = (item.raw_content or item.content or "").strip()
+        snippet = full_text.replace("\n", " ")
+        truncated = len(snippet) > 220
+        if truncated:
             snippet = snippet[:220] + "……"
         return {
             "rank": rank,
@@ -106,6 +108,11 @@ class RetrievalService:
             "title": item.title,
             "snippet": snippet,
             "highlight": highlight_text(snippet, keywords) if highlight else None,
+            # 完整条文：检索中心「展开全文」直接渲染，不再受 220 字摘要限制
+            "content": full_text,
+            "content_html": highlight_text(full_text, keywords) if highlight else None,
+            "truncated": truncated,
+            "chunk_index": item.chunk_index,
             "document_id": item.document_id,
             "doc_title": item.doc_title,
             "doc_no": item.doc_no,

@@ -14,6 +14,7 @@ from app.models.feedback import QAFeedback
 from app.models.qa import QAMessage
 from app.models.task import QAReview
 from app.models.user import User
+from app.services.stats import stats_service
 from app.utils.time import now
 
 
@@ -39,6 +40,8 @@ class FavoriteService:
             created_at=now(),
         )
         db.add(fav)
+        # 收藏日快照只记录“新增”动作，取消收藏不回减历史日期的计数。
+        stats_service.record_favorite(db, user.id, at=fav.created_at)
         db.commit()
         db.refresh(fav)
         return self._to_dict(fav)

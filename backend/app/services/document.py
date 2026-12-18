@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import os
 import re
 from typing import List, Optional, Tuple
 
@@ -21,7 +22,7 @@ from app.models.knowledge_point import KnowledgePointSource
 from app.models.task import IngestTask
 from app.models.user import User
 from app.rag.indexer import indexer
-from app.utils.file import safe_store
+from app.utils.file import resolve_stored_path, safe_store
 from app.utils.time import gen_no, now
 
 
@@ -209,6 +210,8 @@ class DocumentService:
             "document_id": doc.id,
             "title": doc.title,
             "doc_no": doc.doc_no,
+            "file_name": doc.file_name,
+            "file_ext": doc.file_ext,
             "page_count": doc.page_count,
             "chunk_count": len(rows),
             "paragraphs": paragraphs,
@@ -250,7 +253,10 @@ class DocumentService:
     def download_path(self, db: Session, doc_id: int) -> Tuple[str, str]:
         """返回 (绝对路径, 文件名)；路径一律来自数据库（防路径穿越）。"""
         doc = self.get(db, doc_id)
-        return doc.file_path, doc.file_name
+        path = resolve_stored_path(doc.file_path)
+        if not os.path.isfile(path):
+            raise BizError(ErrorCode.NOT_FOUND, "原文文件不存在，请联系管理员重新上传")
+        return path, doc.file_name
 
     # ---------------------------------------------------------------- 删除
     def delete(self, db: Session, doc_id: int, hard: bool = False) -> dict:

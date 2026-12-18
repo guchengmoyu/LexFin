@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { feedbackApi } from '../api'
+import { plainAnswer } from '../utils/answerText'
 import type { FeedbackItem } from '../types'
 
 type TagType = 'primary' | 'success' | 'info' | 'warning' | 'danger'
@@ -108,7 +109,7 @@ onMounted(load)
       </el-table-column>
       <el-table-column label="答案摘要" min-width="200">
         <template #default="{ row }">
-          <div class="digest">{{ row.answer_digest || '—' }}</div>
+          <div class="digest">{{ row.answer_digest ? plainAnswer(row.answer_digest) : '—' }}</div>
         </template>
       </el-table-column>
       <el-table-column label="说明" width="170">

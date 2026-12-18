@@ -9,6 +9,7 @@ import type {
   KbInfo,
   DocItem,
   DocFulltext,
+  PdfPageView,
   TaskItem,
   KnowledgePoint,
   KpArticle,
@@ -79,6 +80,8 @@ export const documentApi = {
     request(`${PREFIX}/documents/${docId}/chunks?page=${page}&size=${size}`),
   fulltext: (docId: number | string) =>
     request<DocFulltext>(`${PREFIX}/documents/${docId}/fulltext`),
+  pdfPage: (docId: number | string, payload: { page: number; text?: string; article_no?: string }) =>
+    request<PdfPageView>(`${PREFIX}/documents/${docId}/pdf-page`, { method: 'POST', body: payload }),
   download: (docId: number | string, name?: string) =>
     downloadFile(`${PREFIX}/documents/${docId}/download`, name || 'download'),
   upload: (formData: FormData, onUploadProgress?: (e: any) => void) =>

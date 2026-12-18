@@ -44,6 +44,7 @@ from app.rag.retriever.hybrid_retriever import hybrid_retriever
 from app.rag.retriever.reranker import rerank
 from app.rag.subcategories import route_question
 from app.rag.types import Citation, RetrievedItem
+from app.services.stats import stats_service
 from app.utils.time import gen_no, now
 
 
@@ -224,17 +225,20 @@ class QaService:
         question = payload["question"].strip()
 
         # 落库 user 消息
+        asked_at = now()
         user_msg = QAMessage(
             session_id=session.id,
             user_id=user.id,
             role="user",
             content=question,
             kb_id=session.kb_id,
-            created_at=now(),
+            created_at=asked_at,
         )
         db.add(user_msg)
         session.message_count += 1
         session.last_active_at = now()
+        # 累计提问 + 当日快照只增不减，删除会话不会回写这里。
+        stats_service.record_user_question(db, user.id, at=asked_at)
         db.commit()
 
         # ③ 寒暄/能力咨询快速通道（首 token 优化）：不检索、不调模型。
@@ -1142,6 +1146,7 @@ class QaService:
         self, db: Session, session: QASession, user: User, user_msg: QAMessage, payload: dict
     ) -> int:
         """检索完成后立即占位落库（meta 事件需要 message_id）。"""
+        answered_at = now()
         message = QAMessage(
             session_id=session.id,
             user_id=user.id,
@@ -1152,10 +1157,12 @@ class QaService:
             retrieval_mode=payload.get("mode") or "hybrid",
             prompt_version=effective_prompt_version(),
             kb_id=session.kb_id,
-            created_at=now(),
+            created_at=answered_at,
         )
         db.add(message)
         session.message_count += 1
+        # 全站趋势按 assistant 消息计数，与原来的“问答总数”口径一致。
+        stats_service.record_assistant_answer(db, at=answered_at)
         db.commit()
         db.refresh(message)
         return int(message.id)

@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.mysql import insert as mysql_insert
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -15,15 +16,134 @@ from app.core.constants import (
     TIMELINESS_LABELS,
 )
 from app.models.chunk import DocumentChunk
+from app.models.daily_stat import DailyStat
 from app.models.document import Document
 from app.models.favorite import Favorite
 from app.models.knowledge_base import KnowledgeBase
 from app.models.knowledge_point import KnowledgePoint
 from app.models.qa import QAMessage, QASession
 from app.models.task import QAReview
+from app.utils.time import now
 
 
 class StatsService:
+    TREND_DAYS = 30
+    #: daily_stat 中 0 表示全站汇总，真实用户 ID 从 1 开始
+    GLOBAL_SCOPE_ID = 0
+
+    @classmethod
+    def _increment_daily(
+        cls,
+        db: Session,
+        user_id: int,
+        stat_date,
+        *,
+        question_delta: int = 0,
+        favorite_delta: int = 0,
+    ) -> None:
+        """原子累加某天的计数；只增不减，因此历史日期不会被后续删除改写。"""
+        if not question_delta and not favorite_delta:
+            return
+        table = DailyStat.__table__
+        timestamp = now()
+        if db.get_bind().dialect.name == "mysql":
+            stmt = mysql_insert(table).values(
+                user_id=user_id,
+                stat_date=stat_date,
+                question_count=question_delta,
+                favorite_count=favorite_delta,
+                updated_at=timestamp,
+            )
+            stmt = stmt.on_duplicate_key_update(
+                question_count=table.c.question_count + question_delta,
+                favorite_count=table.c.favorite_count + favorite_delta,
+                updated_at=timestamp,
+            )
+            db.execute(stmt)
+            return
+        row = db.get(DailyStat, (user_id, stat_date))
+        if row is None:
+            row = DailyStat(
+                user_id=user_id,
+                stat_date=stat_date,
+                question_count=0,
+                favorite_count=0,
+                updated_at=timestamp,
+            )
+            db.add(row)
+        row.question_count = (row.question_count or 0) + question_delta
+        row.favorite_count = (row.favorite_count or 0) + favorite_delta
+        row.updated_at = timestamp
+
+    def record_user_question(self, db: Session, user_id: int, at=None) -> None:
+        """用户发出一个提问时记入个人日快照（同事务提交）。"""
+        stat_date = (at or now()).date()
+        self._increment_daily(db, int(user_id), stat_date, question_delta=1)
+
+    def record_assistant_answer(self, db: Session, at=None) -> None:
+        """生成一条 assistant 消息时记入全站日快照，口径与后台“问答总数”一致。"""
+        stat_date = (at or now()).date()
+        self._increment_daily(
+            db, self.GLOBAL_SCOPE_ID, stat_date, question_delta=1
+        )
+
+    def record_favorite(self, db: Session, user_id: int, at=None) -> None:
+        """新增一条收藏时同时记入个人与全站的日快照。"""
+        stat_date = (at or now()).date()
+        self._increment_daily(db, int(user_id), stat_date, favorite_delta=1)
+        self._increment_daily(
+            db, self.GLOBAL_SCOPE_ID, stat_date, favorite_delta=1
+        )
+
+    @staticmethod
+    def _daily_rows(db: Session, user_id: int, start_day, end_day):
+        """取指定口径的日快照并转成 _build_daily_trend 需要的两个行集合。"""
+        rows = db.execute(
+            select(
+                DailyStat.stat_date,
+                DailyStat.question_count,
+                DailyStat.favorite_count,
+            ).where(
+                DailyStat.user_id == user_id,
+                DailyStat.stat_date >= start_day,
+                DailyStat.stat_date <= end_day,
+            )
+        ).all()
+        return (
+            [(r[0], int(r[1] or 0)) for r in rows],
+            [(r[0], int(r[2] or 0)) for r in rows],
+        )
+
+    @staticmethod
+    def _day_key(value) -> str:
+        """把 SQL 日期（date / datetime / str）统一成 YYYY-MM-DD。"""
+        if hasattr(value, "isoformat"):
+            return str(value.isoformat())[:10]
+        return str(value)[:10]
+
+    @classmethod
+    def _build_daily_trend(cls, start_day, end_day, qa_rows, fav_rows) -> list[dict]:
+        """补齐没有数据的日期，供前端直接绘制连续的每日趋势图。"""
+        qa_by_day = {
+            cls._day_key(day): int(cnt or 0) for day, cnt in qa_rows if day is not None
+        }
+        fav_by_day = {
+            cls._day_key(day): int(cnt or 0) for day, cnt in fav_rows if day is not None
+        }
+        items: list[dict] = []
+        cursor = start_day
+        while cursor <= end_day:
+            key = cursor.isoformat()
+            items.append(
+                {
+                    "date": key,
+                    "questions": qa_by_day.get(key, 0),
+                    "favorites": fav_by_day.get(key, 0),
+                }
+            )
+            cursor += timedelta(days=1)
+        return items
+
     def overview(self, db: Session, user=None) -> dict:
         kb_count = db.scalar(
             select(func.count()).select_from(KnowledgeBase).where(KnowledgeBase.status == 1)
@@ -52,13 +172,19 @@ class StatsService:
         ) or 0
 
         today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        today_date = today.date()
+        trend_start = today - timedelta(days=self.TREND_DAYS - 1)
+        # 概览与趋势都读持久化日快照：累计数字不会随历史会话/收藏的删除而回落。
         qa_total = db.scalar(
-            select(func.count()).select_from(QAMessage).where(QAMessage.role == "assistant")
+            select(func.sum(DailyStat.question_count)).where(
+                DailyStat.user_id == self.GLOBAL_SCOPE_ID
+            )
         ) or 0
         qa_today = db.scalar(
-            select(func.count())
-            .select_from(QAMessage)
-            .where(QAMessage.role == "assistant", QAMessage.created_at >= today)
+            select(DailyStat.question_count).where(
+                DailyStat.user_id == self.GLOBAL_SCOPE_ID,
+                DailyStat.stat_date == today_date,
+            )
         ) or 0
         avg_latency = db.scalar(
             select(func.avg(QAMessage.latency_ms)).where(QAMessage.role == "assistant")
@@ -86,6 +212,13 @@ class StatsService:
             .limit(5)
         ).all()
 
+        qa_trend_rows, fav_trend_rows = self._daily_rows(
+            db,
+            self.GLOBAL_SCOPE_ID,
+            trend_start.date(),
+            today_date,
+        )
+
         data = {
             "kb_count": int(kb_count),
             "document_count": int(document_count),
@@ -107,23 +240,23 @@ class StatsService:
                  "created_at": d.created_at.strftime("%Y-%m-%d %H:%M:%S") if d.created_at else None}
                 for d in recent_docs
             ],
+            "daily_trend": self._build_daily_trend(
+                trend_start.date(), today.date(), qa_trend_rows, fav_trend_rows
+            ),
         }
         # 普通用户（viewer）：只看内容规模 + 个人问答/收藏动态；
         # 切片、审核质量、运行性能、入库流水等运营指标仅 editor/admin 可见。
         if user is not None and getattr(user, "role", "viewer") not in ("admin", "editor"):
             uid = user.id
             my_questions = db.scalar(
-                select(func.count())
-                .select_from(QAMessage)
-                .where(QAMessage.user_id == uid, QAMessage.role == "user")
+                select(func.sum(DailyStat.question_count)).where(
+                    DailyStat.user_id == uid
+                )
             ) or 0
             my_questions_today = db.scalar(
-                select(func.count())
-                .select_from(QAMessage)
-                .where(
-                    QAMessage.user_id == uid,
-                    QAMessage.role == "user",
-                    QAMessage.created_at >= today,
+                select(DailyStat.question_count).where(
+                    DailyStat.user_id == uid,
+                    DailyStat.stat_date == today_date,
                 )
             ) or 0
             my_sessions = db.scalar(
@@ -138,6 +271,9 @@ class StatsService:
                 .order_by(QASession.last_active_at.desc())
                 .limit(5)
             ).all()
+            my_qa_trend_rows, my_fav_trend_rows = self._daily_rows(
+                db, uid, trend_start.date(), today_date
+            )
             return {
                 "kb_count": int(kb_count),
                 "document_count": int(document_count),
@@ -160,6 +296,9 @@ class StatsService:
                     }
                     for s in recent_sessions
                 ],
+                "daily_trend": self._build_daily_trend(
+                    trend_start.date(), today.date(), my_qa_trend_rows, my_fav_trend_rows
+                ),
             }
         return data
 

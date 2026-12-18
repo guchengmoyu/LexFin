@@ -22,21 +22,20 @@ interface NavItem {
   roles?: string[]
 }
 
-/** 侧边菜单：按角色条件渲染
- *  viewer（普通用户）：问答/检索/收藏/历史/反馈
- *  editor（编辑者）  + 文档浏览/知识库/知识点/数据概览/测评/反馈处理
- *  admin（管理员）   + 全部（文档管理/用户管理等）
+/** 侧边菜单（docs/07 §3）：按角色条件渲染。
+ *  文档管理、知识库、知识点属于管理入口，仅编辑者与管理员可见；普通用户（viewer）
+ *  只保留智能问答、检索条文、我的收藏、问答历史、数据概览、意见反馈。
  */
 const NAVS: NavItem[] = [
   { name: 'chat', label: '智能问答', icon: '💬', base: '/chat', group: 'main' },
   { name: 'search', label: '检索条文', icon: '🔍', base: '/search', group: 'main' },
-  { name: 'favorites', label: '我的收藏', icon: '⭐', base: '/favorites', group: 'main' },
-  { name: 'history', label: '问答历史', icon: '🕘', base: '/history', group: 'main' },
-  { name: 'my-feedback', label: '意见反馈', icon: '📮', base: '/my-feedback', group: 'main' },
-  { name: 'documents', label: '文档浏览', icon: '📄', base: '/documents', group: 'main', roles: ['editor', 'admin'] },
+  { name: 'documents', label: '文档管理', icon: '📄', base: '/documents', group: 'main', roles: ['editor', 'admin'] },
   { name: 'knowledge-base', label: '知识库', icon: '📚', base: '/knowledge-base', group: 'main', roles: ['editor', 'admin'] },
   { name: 'knowledge-points', label: '知识点', icon: '🧩', base: '/knowledge-points', group: 'main', roles: ['editor', 'admin'] },
-  { name: 'dashboard', label: '数据概览', icon: '📊', base: '/dashboard', group: 'main', roles: ['editor', 'admin'] },
+  { name: 'favorites', label: '我的收藏', icon: '⭐', base: '/favorites', group: 'main' },
+  { name: 'history', label: '问答历史', icon: '🕘', base: '/history', group: 'main' },
+  { name: 'dashboard', label: '数据概览', icon: '📊', base: '/dashboard', group: 'main' },
+  { name: 'my-feedback', label: '意见反馈', icon: '📮', base: '/my-feedback', group: 'main' },
   { name: 'evaluation', label: '测评', icon: '📈', base: '/evaluation', group: 'admin', roles: ['editor', 'admin'] },
   { name: 'feedback', label: '反馈处理', icon: '🗣', base: '/feedback', group: 'admin', roles: ['editor', 'admin'] },
   { name: 'admin', label: '管理员界面', icon: '🛠', base: '/admin', group: 'admin', roles: ['admin'] },

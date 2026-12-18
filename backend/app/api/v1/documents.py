@@ -5,6 +5,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, UploadFile
 from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.constants import Role
@@ -14,9 +15,16 @@ from app.models.user import User
 from app.schemas.kb import DocumentUpdateRequest
 from app.services.document import document_service
 from app.services.ingest import ingest_service
+from app.services.pdf_view import pdf_page_view
 from app.utils.time import parse_date
 
 router = APIRouter(prefix="/documents", tags=["03 Documents"])
+
+
+class PdfPageRequest(BaseModel):
+    page: int = Field(1, ge=1)
+    text: Optional[str] = Field(None, description="检索命中的片段，用于定位高亮")
+    article_no: Optional[str] = Field(None, description="条号，作为定位兜底")
 
 
 @router.post("/upload")
@@ -141,6 +149,17 @@ def document_fulltext(
 ):
     """文档全文（整篇原文），供问答证据面板展示。"""
     return success(document_service.fulltext(db, doc_id))
+
+
+@router.post("/{doc_id}/pdf-page")
+def document_pdf_page(
+    doc_id: int,
+    payload: PdfPageRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """原始 PDF 页面预览：返回页面图片及命中区域的 PDF 坐标。"""
+    return success(pdf_page_view(db, doc_id, payload.page, payload.text, payload.article_no))
 
 
 @router.get("/{doc_id}/download")

@@ -6,6 +6,7 @@ import { Promotion, Star, StarFilled, VideoPause } from '@element-plus/icons-vue
 import { qaApi, documentApi, feedbackApi, favoriteApi, kpApi } from '../api'
 import { streamAsk } from '../api/sse'
 import { useKbStore } from '../stores/kb'
+import { parseAnswer } from '../utils/answerText'
 import type {
   Citation,
   DocFulltext,
@@ -37,11 +38,6 @@ interface ChatItem {
   startedAt?: number
 }
 
-interface ContentSeg {
-  badge?: number
-  text?: string
-}
-
 // ---------------------------------------------------------------- 状态
 const sessions = ref<SessionSummary[]>([])
 const currentSessionNo = ref<string | null>(null)
@@ -60,22 +56,29 @@ const settings = reactive({
 
 let controller: AbortController | null = null
 const messagesEl = ref<HTMLElement | null>(null)
-const highlightCitation = ref<{ msgId: number | string; index: number } | null>(null)
 
 // 右侧证据面板（docs/07 §4.1）：宽 380px，可折叠。
-// 只展示用户点击的那一条引用，并加载其所属文档的整篇全文。
+// 展示一条回答的全部参考条文；默认跟随最后一条回答，点击旧回答的角标可切换。
 const evidenceOpen = ref(true)
 const selectedCite = ref<{ msgId: number | string; citeIndex: number } | null>(null)
 const selectedMsg = computed<ChatItem | null>(() =>
   messages.value.find((m) => m.id === selectedCite.value?.msgId) || null,
 )
+const latestAssistantMsg = computed<ChatItem | null>(() => {
+  for (let i = messages.value.length - 1; i >= 0; i -= 1) {
+    if (messages.value[i].role === 'assistant') return messages.value[i]
+  }
+  return null
+})
+const evidenceMsg = computed<ChatItem | null>(() => selectedMsg.value || latestAssistantMsg.value)
+const evidenceCitations = computed<Citation[]>(() => evidenceMsg.value?.citations || [])
 const selectedCitation = computed<Citation | null>(() => {
   const sel = selectedCite.value
-  if (!sel) return null
-  return selectedMsg.value?.citations.find((c) => c.cite_index === sel.citeIndex) || null
+  if (!sel || !evidenceMsg.value || evidenceMsg.value.id !== sel.msgId) return null
+  return evidenceMsg.value.citations.find((c) => c.cite_index === sel.citeIndex) || null
 })
 
-// 文档整篇全文：按 document_id 缓存，避免重复请求
+// 文档整篇全文：按 document_id 缓存，供右侧“显示原文”弹窗定位使用
 const docCache = reactive<Record<number, DocFulltext | null>>({})
 const activeDocId = ref<number | null>(null)
 const docLoading = ref(false)
@@ -83,7 +86,19 @@ const docFulltext = computed(() => {
   const id = activeDocId.value
   return id != null ? docCache[id] ?? null : null
 })
-const evidenceListEl = ref<HTMLElement | null>(null)
+const sourceDlg = ref(false)
+const sourceCite = ref<{ msgId: number | string; citeIndex: number } | null>(null)
+const sourceMsg = computed<ChatItem | null>(() =>
+  messages.value.find((m) => m.id === sourceCite.value?.msgId) || null,
+)
+const sourceCitation = computed<Citation | null>(() => {
+  const sel = sourceCite.value
+  if (!sel) return null
+  return sourceMsg.value?.citations.find((c) => c.cite_index === sel.citeIndex) || null
+})
+const sourceHitIndex = ref(-1)
+const sourceListEl = ref<HTMLElement | null>(null)
+let sourceRequestId = 0
 
 /** 在全文段落中定位选中引用对应的条文（优先条号，其次摘要文本） */
 function findParagraphIndex(paragraphs: string[], c: Citation): number {
@@ -101,29 +116,13 @@ function findParagraphIndex(paragraphs: string[], c: Citation): number {
   return -1
 }
 
-/** 全文渲染完成后把右侧面板滚到选中条文的位置 */
-async function scrollToCitedParagraph(c: Citation) {
-  const paragraphs = docFulltext.value?.paragraphs || []
-  const idx = findParagraphIndex(paragraphs, c)
-  if (idx < 0) return
-  await nextTick()
-  const container = evidenceListEl.value
-  const el = document.getElementById(`doc-para-${idx}`)
+/** 全文渲染完成后把弹窗正文滚到选中条文的位置 */
+async function scrollToCitedParagraph(idx: number) {
+  const container = sourceListEl.value
+  const el = document.getElementById(`source-para-${idx}`)
   if (!container || !el) return
   const top = el.getBoundingClientRect().top - container.getBoundingClientRect().top
-  container.scrollTop += top - 8
-}
-
-async function loadDocFulltext(docId: number) {
-  if (docCache[docId] !== undefined) return
-  docLoading.value = true
-  try {
-    docCache[docId] = await documentApi.fulltext(docId)
-  } catch {
-    docCache[docId] = null
-  } finally {
-    docLoading.value = false
-  }
+  container.scrollTo({ top: Math.max(0, container.scrollTop + top - 24), behavior: 'smooth' })
 }
 
 /** 引用所属文档：chunk 引用直接带 document_id；知识点引用回查其来源文档 */
@@ -140,25 +139,78 @@ async function resolveDocId(c: Citation): Promise<number | null> {
   return null
 }
 
-async function selectCitation(msg: ChatItem, c: Citation) {
+/** 点击答案角标：切到对应回答，并让右侧条文列表滚动到这一条 */
+function selectCitation(msg: ChatItem, c: Citation) {
   evidenceOpen.value = true
   selectedCite.value = { msgId: msg.id, citeIndex: c.cite_index }
-  activeDocId.value = null
-  highlightCitation.value = null
   nextTick(() => {
-    highlightCitation.value = { msgId: msg.id, index: c.cite_index }
     document
       .getElementById(`cite-${msg.id}-${c.cite_index}`)
       ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   })
+}
+
+function resetSourceView() {
+  sourceRequestId += 1
+  sourceDlg.value = false
+  sourceCite.value = null
+  activeDocId.value = null
+  docLoading.value = false
+  sourceHitIndex.value = -1
+}
+
+function onSourceClosed() {
+  resetSourceView()
+}
+
+/** 右侧“显示原文”：按引用加载整篇原文，滚动并高亮对应条文 */
+async function openSource(msg: ChatItem, c: Citation) {
+  evidenceOpen.value = true
+  selectedCite.value = { msgId: msg.id, citeIndex: c.cite_index }
+  sourceCite.value = { msgId: msg.id, citeIndex: c.cite_index }
+  sourceHitIndex.value = -1
+  activeDocId.value = null
+  docLoading.value = false
+  sourceDlg.value = true
+  const req = ++sourceRequestId
+
   const docId = await resolveDocId(c)
-  // 加载期间用户可能已切换到别的引用，避免旧请求覆盖
-  if (selectedCite.value?.msgId !== msg.id || selectedCite.value?.citeIndex !== c.cite_index) return
+  if (req !== sourceRequestId) return
   if (docId == null) return
   activeDocId.value = docId
-  await loadDocFulltext(docId)
-  if (selectedCite.value?.msgId !== msg.id || selectedCite.value?.citeIndex !== c.cite_index) return
-  await scrollToCitedParagraph(c)
+
+  let cached = docCache[docId]
+  if (cached == null) {
+    docLoading.value = true
+    try {
+      const data = await documentApi.fulltext(docId)
+      docCache[docId] = data
+      cached = data
+    } catch {
+      docCache[docId] = null
+      cached = null
+    } finally {
+      if (req === sourceRequestId) docLoading.value = false
+    }
+    if (req !== sourceRequestId) return
+  }
+
+  const paragraphs = cached?.paragraphs || []
+  const hit = paragraphs.length ? findParagraphIndex(paragraphs, c) : -1
+  sourceHitIndex.value = hit
+  await nextTick()
+  if (req !== sourceRequestId) return
+  if (hit >= 0) {
+    // 等 dialog 挂载/动画首帧完成后再量段落位置
+    await new Promise((resolve) => setTimeout(resolve, 80))
+    if (req !== sourceRequestId) return
+    await scrollToCitedParagraph(hit)
+  }
+}
+
+function openSourceFor(c: Citation) {
+  const msg = evidenceMsg.value
+  if (msg) openSource(msg, c)
 }
 
 const EXAMPLES: string[] = [
@@ -261,16 +313,6 @@ function toggleLatency(id: number | string) {
   latOpenId.value = latOpenId.value === id ? null : id
 }
 
-function parseContent(content: string | null | undefined): ContentSeg[] {
-  // [n] 角标 → 可点击标记；越界角标后端已过滤，但渲染层只点亮存在的引用
-  return String(content || '')
-    .split(/(\[\d{1,2}\])/g)
-    .map((seg) => {
-      const m = seg.match(/^\[(\d{1,2})\]$/)
-      return m ? { badge: Number(m[1]) } : { text: seg }
-    })
-}
-
 function onBadgeClick(msg: ChatItem, n: number) {
   const c = msg.citations.find((item) => item.cite_index === n)
   if (c) selectCitation(msg, c)
@@ -308,6 +350,7 @@ function newChat() {
   currentSessionNo.value = null
   messages.value = []
   selectedCite.value = null
+  resetSourceView()
   if (route.name === 'chat-session') router.replace({ name: 'chat' })
 }
 
@@ -355,6 +398,7 @@ async function loadSessionNo(sessionNo: string) {
       createdAt: m.created_at,
     }))
     selectedCite.value = null
+    resetSourceView()
     scrollBottom()
   } catch (e: any) {
     ElMessage.error(e?.message || '加载会话失败')
@@ -440,6 +484,7 @@ async function send(text?: string) {
 
   question.value = ''
   selectedCite.value = null
+  resetSourceView()
   messages.value.push({ id: `u-${Date.now()}`, role: 'user', content: q, citations: [], done: null, error: null, streaming: false })
   const assistant = newPlaceholder()
   sending.value = true
@@ -651,57 +696,20 @@ onMounted(() => {
 
               <!-- 答案正文 -->
               <div v-if="msg.content" class="answer-text">
-                <template v-for="(seg, i) in parseContent(msg.content)" :key="i">
+                <template v-for="(seg, i) in parseAnswer(msg.content)" :key="i">
                   <sup
                     v-if="seg.badge !== undefined"
                     class="cite-badge"
                     :class="{ on: msg.citations.some((c) => c.cite_index === seg.badge) }"
                     @click="onBadgeClick(msg, seg.badge)"
                   >{{ seg.badge }}</sup>
+                  <strong v-else-if="seg.strong" class="pre-wrap">{{ seg.text }}</strong>
                   <span v-else class="pre-wrap">{{ seg.text }}</span>
                 </template>
               </div>
 
               <!-- 错误 -->
               <div v-if="msg.error" class="answer-error">⚠ {{ msg.error }}</div>
-
-              <!-- 溯源引用 -->
-              <div v-if="msg.citations.length" class="citations">
-                <div class="citations-head">参考依据（{{ msg.citations.length }}）</div>
-                <div
-                  v-for="c in msg.citations"
-                  :id="`cite-${msg.id}-${c.cite_index}`"
-                  :key="c.cite_index"
-                  class="cite-card"
-                  :class="{
-                    dim: msg.done?.used_citations && !msg.done.used_citations.includes(c.cite_index),
-                    hl: highlightCitation && highlightCitation.msgId === msg.id && highlightCitation.index === c.cite_index,
-                  }"
-                  @click="selectCitation(msg, c)"
-                >
-                  <div class="cite-top">
-                    <span class="cite-idx">[{{ c.cite_index }}]</span>
-                    <span class="cite-doc" :title="c.doc_title">{{ citationDoc(c) }}</span>
-                    <span v-if="c.article_no" class="cite-article">{{ c.article_no }}</span>
-                    <el-tag
-                      v-if="c.timeliness"
-                      size="small"
-                      :type="TIMELINESS_MAP[c.timeliness]?.type || 'info'"
-                    >{{ TIMELINESS_MAP[c.timeliness]?.label || c.timeliness }}</el-tag>
-                  </div>
-                  <div class="cite-snippet">{{ c.snippet }}</div>
-                  <div class="cite-foot">
-                    <span v-if="c.doc_no">{{ c.doc_no }}</span>
-                    <span v-if="c.issuing_authority">{{ c.issuing_authority }}</span>
-                    <a
-                      v-if="c.page_no != null"
-                      class="cite-page"
-                      @click.stop.prevent="downloadCitation(c)"
-                      href="javascript:;"
-                    >第 {{ c.page_no }} 页 · 下载原文</a>
-                  </div>
-                </div>
-              </div>
 
               <!-- 完成态指标 -->
               <div v-if="msg.done && !msg.streaming" class="metrics">
@@ -881,50 +889,121 @@ onMounted(() => {
     <aside v-if="evidenceOpen" class="evidence-panel">
       <div class="evidence-head">
         <span>本次回答参考条文</span>
-        <el-tag size="small" type="info">{{ selectedCitation ? 1 : 0 }}</el-tag>
+        <el-tag size="small" type="info">{{ evidenceCitations.length }}</el-tag>
       </div>
-      <div v-if="!selectedCitation" class="empty-tip" style="padding: 24px 0">
-        点击答案中的角标，查看该文档完整全文
-      </div>
-      <div v-else ref="evidenceListEl" class="evidence-list">
-        <div class="cite-card evidence-card hl">
+      <div v-if="evidenceCitations.length" class="evidence-list">
+        <p class="evidence-hint">点击「显示原文」查看整篇原文，并自动定位、高亮对应条文。</p>
+        <div
+          v-for="c in evidenceCitations"
+          :id="`cite-${evidenceMsg?.id}-${c.cite_index}`"
+          :key="c.cite_index"
+          class="cite-card evidence-card"
+          :class="{
+            hl: selectedCite?.msgId === evidenceMsg?.id && selectedCite?.citeIndex === c.cite_index,
+          }"
+        >
           <div class="cite-top">
-            <span class="cite-idx">[{{ selectedCitation.cite_index }}]</span>
-            <span class="cite-doc" :title="selectedCitation.doc_title">{{ citationDoc(selectedCitation) }}</span>
+            <span class="cite-idx">[{{ c.cite_index }}]</span>
+            <span class="cite-doc" :title="c.doc_title">{{ citationDoc(c) }}</span>
             <el-tag
-              v-if="selectedMsg?.done?.used_citations?.includes(selectedCitation.cite_index)"
+              v-if="evidenceMsg?.done?.used_citations?.includes(c.cite_index)"
               size="small"
               type="success"
             >已采用</el-tag>
           </div>
-          <div v-if="selectedCitation.article_no" class="evidence-article">{{ selectedCitation.article_no }}</div>
-
-          <!-- 展示引用所属文档的整篇全文，而不是仅该条条文 -->
-          <div v-if="docLoading" class="cite-snippet">正在加载文档全文…</div>
-          <template v-else-if="docFulltext">
-            <div class="article-meta">
-              <span>{{ docFulltext.title }}</span>
-              <span v-if="docFulltext.doc_no"> · {{ docFulltext.doc_no }}</span>
-              <span v-if="docFulltext.page_count"> · 共 {{ docFulltext.page_count }} 页</span>
-              <span v-if="docFulltext.chunk_count"> · {{ docFulltext.chunk_count }} 段</span>
-            </div>
-            <div v-if="docFulltext.paragraphs?.length" class="doc-paragraphs">
-              <p v-for="(p, i) in docFulltext.paragraphs" :id="`doc-para-${i}`" :key="i">{{ p }}</p>
-            </div>
-            <div v-else class="cite-snippet doc-fulltext">{{ docFulltext.content }}</div>
-          </template>
-          <div v-else class="cite-snippet">{{ selectedCitation.snippet }}</div>
-
-          <div class="cite-foot">
-            <span v-if="selectedCitation.page_no != null">第 {{ selectedCitation.page_no }} 页</span>
-            <span v-if="selectedCitation.timeliness">{{ TIMELINESS_MAP[selectedCitation.timeliness]?.label || selectedCitation.timeliness }}</span>
-            <a v-if="selectedCitation.page_no != null" class="cite-page" href="javascript:;" @click.stop="downloadCitation(selectedCitation)">
-              下载原文
-            </a>
+          <div class="evidence-tags">
+            <span v-if="c.article_no" class="cite-article">{{ c.article_no }}</span>
+            <el-tag
+              v-if="c.timeliness"
+              size="small"
+              :type="TIMELINESS_MAP[c.timeliness]?.type || 'info'"
+            >{{ TIMELINESS_MAP[c.timeliness]?.label || c.timeliness }}</el-tag>
+          </div>
+          <div class="cite-snippet evidence-snippet">{{ c.snippet }}</div>
+          <div class="evidence-foot">
+            <span class="evidence-page">{{ c.page_no != null ? `第 ${c.page_no} 页` : '' }}</span>
+            <el-button
+              type="primary"
+              plain
+              size="small"
+              class="source-btn"
+              @click.stop="openSourceFor(c)"
+            >显示原文</el-button>
           </div>
         </div>
       </div>
+      <div v-else class="evidence-empty">
+        <div class="evidence-empty-title">{{ evidenceMsg?.streaming ? '正在检索参考条文…' : '暂无参考条文' }}</div>
+        <p v-if="evidenceMsg?.streaming">检索完成后，答案引用的条文会展示在这里。</p>
+        <p v-else-if="evidenceMsg">本次回答没有引用具体条文。</p>
+        <p v-else>提问后，答案引用的参考条文会集中显示在这里。</p>
+      </div>
     </aside>
+
+    <!-- ============ 原文定位弹窗 ============ -->
+    <el-dialog
+      v-model="sourceDlg"
+      width="min(920px, 92vw)"
+      top="4vh"
+      class="source-dialog"
+      @closed="onSourceClosed"
+    >
+      <template #header>
+        <div class="source-dialog-title">
+          <span class="source-dialog-title-main">原文定位</span>
+          <span v-if="sourceCitation" class="source-dialog-title-sub">
+            [{{ sourceCitation.cite_index }}] {{ citationDoc(sourceCitation) }}
+          </span>
+        </div>
+      </template>
+      <template v-if="sourceCitation">
+        <div class="source-summary">
+          <div class="source-summary-label">引用摘要</div>
+          <div class="source-summary-text">{{ sourceCitation.snippet }}</div>
+        </div>
+        <div class="source-position">
+          <span v-if="sourceCitation.article_no" class="source-position-article">{{ sourceCitation.article_no }}</span>
+          <span v-if="sourceCitation.page_no != null">引用页码：第 {{ sourceCitation.page_no }} 页</span>
+          <span v-if="sourceHitIndex >= 0" class="source-found">✓ 已在原文中定位并高亮</span>
+          <span v-else-if="docFulltext && !docLoading" class="source-not-found">未精确匹配到段落，已展示原文全文</span>
+        </div>
+        <div v-if="docLoading" class="source-loading">正在加载原文…</div>
+        <template v-else-if="docFulltext">
+          <div class="article-meta source-meta">
+            <span>{{ docFulltext.title }}</span>
+            <span v-if="docFulltext.doc_no"> · {{ docFulltext.doc_no }}</span>
+            <span v-if="docFulltext.page_count"> · 共 {{ docFulltext.page_count }} 页</span>
+            <span v-if="docFulltext.chunk_count"> · {{ docFulltext.chunk_count }} 段</span>
+          </div>
+          <div v-if="docFulltext.paragraphs?.length" ref="sourceListEl" class="doc-paragraphs source-paragraphs">
+            <p
+              v-for="(p, i) in docFulltext.paragraphs"
+              :id="`source-para-${i}`"
+              :key="i"
+              :class="{ 'source-hit': i === sourceHitIndex }"
+            >
+              <span v-if="i === sourceHitIndex" class="source-hit-tag">对应条文</span>{{ p }}
+            </p>
+          </div>
+          <div v-else class="cite-snippet doc-fulltext source-plain">{{ docFulltext.content }}</div>
+        </template>
+        <div v-else class="source-fallback">
+          未能加载原文文档，以下为该引用的摘要：{{ sourceCitation.snippet }}
+        </div>
+      </template>
+      <template #footer>
+        <div class="source-footer">
+          <span v-if="sourceCitation?.page_no != null" class="source-footer-loc">
+            引用位置：第 {{ sourceCitation.page_no }} 页{{ sourceCitation.article_no ? ` · ${sourceCitation.article_no}` : '' }}
+          </span>
+          <span v-else class="source-footer-loc" />
+          <div class="source-footer-actions">
+            <el-button v-if="sourceCitation?.page_no != null" @click="downloadCitation(sourceCitation)">下载原文档</el-button>
+            <el-button type="primary" @click="sourceDlg = false">关闭</el-button>
+          </div>
+        </div>
+      </template>
+    </el-dialog>
 
     <!-- ============ 点踩反馈弹窗 ============ -->
     <el-dialog v-model="feedbackDlg" title="答案纠错反馈" width="440px">
@@ -1152,6 +1231,11 @@ onMounted(() => {
   white-space: pre-wrap;
 }
 
+/* 模型偶尔用 ** 加粗：渲染成强调而不是露出星号，字重比浏览器默认的 700 轻一点 */
+.answer-text strong {
+  font-weight: 600;
+}
+
 .cite-badge {
   display: inline-flex;
   align-items: center;
@@ -1185,37 +1269,14 @@ onMounted(() => {
   font-size: 13px;
 }
 
-/* ---------------- 引用卡片（详情在右侧证据面板） ---------------- */
-/* 消息内只保留「查看参考条文」入口，避免每次回答末尾重复整片条文 */
-.cite-link {
-  margin-top: 10px;
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-size: 12px;
-  cursor: pointer;
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
-}
-
-.cite-link:hover {
-  color: var(--primary);
-  border-color: var(--primary);
-  background: var(--primary-soft);
-}
-
+/* ---------------- 引用角标与右侧参考条文卡片 ---------------- */
 .cite-card {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   margin-bottom: 8px;
-  background: var(--surface-2);
+  background: var(--surface);
   transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
-}
-
-.cite-card.dim {
-  opacity: 0.55;
 }
 
 .cite-card.hl {
@@ -1240,6 +1301,8 @@ onMounted(() => {
 }
 
 .cite-doc {
+  flex: 1;
+  min-width: 0;
   font-weight: 600;
   font-size: 13px;
   color: var(--text-1);
@@ -1263,31 +1326,12 @@ onMounted(() => {
   line-height: 1.6;
 }
 
-/* 答案下方的参考依据保持紧凑（3 行），条文全文在右侧证据面板查看 */
-.citations .cite-snippet {
+/* 右侧列表中的摘要保持紧凑，点击“显示原文”查看完整原文 */
+.evidence-snippet {
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.cite-foot {
-  display: flex;
-  gap: 12px;
-  margin-top: 6px;
-  font-size: 11.5px;
-  color: var(--text-3);
-  flex-wrap: wrap;
-}
-
-.cite-page {
-  color: var(--primary);
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.cite-page:hover {
-  text-decoration: underline;
 }
 
 /* ---------------- 指标行 ---------------- */
@@ -1553,10 +1597,36 @@ onMounted(() => {
   flex: 1;
   overflow-y: auto;
   padding: 12px;
+  scroll-behavior: smooth;
+}
+
+.evidence-hint {
+  margin: 0 2px 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-3);
+}
+
+.evidence-empty {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.evidence-empty-title {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.evidence-empty p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.8;
 }
 
 .evidence-card {
-  cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
@@ -1569,17 +1639,34 @@ onMounted(() => {
   box-shadow: 0 0 0 2px var(--primary-soft);
 }
 
-.evidence-card.dim {
-  opacity: 0.55;
+.evidence-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
 }
 
-.evidence-article {
-  font-size: 12px;
-  color: var(--primary);
-  margin-bottom: 4px;
+.evidence-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
 }
 
-/* 右侧证据面板展示条文全文，不截断 */
+.evidence-page {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.source-btn {
+  flex-shrink: 0;
+}
+
+/* 右侧列表展示引用摘要，完整原文在弹窗中查看 */
 .evidence-card .cite-snippet {
   white-space: normal;
   word-break: break-word;
@@ -1599,8 +1686,12 @@ onMounted(() => {
 
 .doc-paragraphs p {
   margin: 0 0 8px;
+  padding: 4px 8px;
+  border-left: 3px solid transparent;
+  border-radius: 6px;
   text-align: justify;
   word-break: break-word;
+  transition: background 0.2s, border-color 0.2s;
 }
 
 .article-meta {
@@ -1609,8 +1700,145 @@ onMounted(() => {
   margin-bottom: 4px;
 }
 
-/* 答案下方引用卡片可点击，选中后在右侧查看条文全文 */
-.citations .cite-card {
-  cursor: pointer;
+/* ---------------- 原文定位弹窗 ---------------- */
+.source-dialog-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-right: 24px;
+}
+
+.source-dialog-title-main {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.source-dialog-title-sub {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.source-summary {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--primary);
+  border-radius: 6px;
+  background: var(--primary-soft);
+}
+
+.source-summary-label {
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.source-summary-text {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-1);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.source-position {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.source-position-article {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.source-found {
+  color: #2f9e44;
+  font-weight: 500;
+}
+
+.source-not-found {
+  color: var(--text-3);
+}
+
+.source-loading,
+.source-fallback {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-3);
+}
+
+.source-meta {
+  margin-bottom: 8px;
+}
+
+.source-paragraphs {
+  max-height: 56vh;
+  overflow-y: auto;
+  margin-top: 4px;
+  padding: 4px 8px 4px 2px;
+  scroll-behavior: smooth;
+}
+
+.doc-paragraphs p.source-hit {
+  border-left-color: #e6a23c;
+  background: #fff7d6;
+  color: var(--text-1);
+  box-shadow: inset 0 0 0 1px rgba(230, 162, 60, 0.22);
+}
+
+.source-hit-tag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #e6a23c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.7;
+  user-select: none;
+}
+
+.source-plain {
+  max-height: 56vh;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.source-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.source-footer-loc {
+  font-size: 12px;
+  color: var(--text-3);
+  text-align: left;
+}
+
+.source-footer-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.source-footer-actions .el-button + .el-button {
+  margin-left: 0;
 }
 </style>

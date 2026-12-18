@@ -396,6 +396,19 @@ CREATE TABLE IF NOT EXISTS `system_config` (
     PRIMARY KEY (`config_key`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '系统配置表';
 
+-- -----------------------------------------------------------------------------
+-- 17. daily_stat · 每日问答/收藏计数快照（只增不减，user_id=0 为全站汇总）
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `daily_stat` (
+    `user_id`         BIGINT UNSIGNED NOT NULL              COMMENT '用户 ID；0 表示全站汇总',
+    `stat_date`       DATE            NOT NULL              COMMENT '统计自然日',
+    `question_count`  INT             NOT NULL DEFAULT 0    COMMENT '当日提问/问答数',
+    `favorite_count`  INT             NOT NULL DEFAULT 0    COMMENT '当日新增收藏数',
+    `updated_at`      DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`user_id`, `stat_date`),
+    KEY `idx_daily_stat_date` (`stat_date`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '每日问答与收藏计数快照';
+
 -- =============================================================================
 --  初始化数据
 -- =============================================================================

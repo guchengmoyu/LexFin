@@ -23,6 +23,8 @@ async def test_retrieve_hybrid_shape(auth_client):
         assert item["rank"] == i
         assert item["source_type"] in ("chunk", "knowledge_point")
         assert "score" in item and "snippet" in item
+        # 完整正文与截断标记：检索中心「展开全文」依赖这两个字段
+        assert "content" in item and "truncated" in item
         assert "vector_rank" in item and "keyword_rank" in item
 
 

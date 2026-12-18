@@ -5,6 +5,7 @@ import { ArrowLeft, Delete, Plus, Check } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { favoriteApi, kpApi, documentApi, qaApi } from '../api'
 import { useAuthStore } from '../stores/auth'
+import { parseAnswer, plainAnswer } from '../utils/answerText'
 import type { FavoriteItem } from '../types'
 
 const router = useRouter()
@@ -61,15 +62,38 @@ async function openDetail(f: FavoriteItem): Promise<void> {
   detail.value = null
   detailLoading.value = true
   try {
-    const data = await qaApi.messageDetail(f.message_id)
-    if (selected.value?.message_id === f.message_id) detail.value = data
+    const data: any = await qaApi.messageDetail(f.message_id)
+    if (selected.value?.message_id !== f.message_id) return
+    // 消息被清理/无权限时兜底展示收藏里已有的摘要
+    detail.value = {
+      ...data,
+      question: data?.question || f.question || '',
+      answer: data?.content ?? data?.answer ?? f.answer_digest ?? '',
+    }
   } catch (e: any) {
-    if (selected.value?.message_id === f.message_id) {
-      ElMessage.error(e.message || '加载问答详情失败')
+    if (selected.value?.message_id !== f.message_id) return
+    detail.value = {
+      question: f.question || '',
+      answer: f.answer_digest || '',
+      error: e.message || '加载问答详情失败',
     }
   } finally {
     if (selected.value?.message_id === f.message_id) detailLoading.value = false
   }
+}
+
+/** 收藏列表只存 200 字摘要：去掉 Markdown 标记后作为卡片预览 */
+function digestOf(f: FavoriteItem): string {
+  return plainAnswer(f.answer_digest || '').replace(/\s+/g, ' ').trim()
+}
+
+const ANSWER_TYPE_LABEL: Record<string, string> = {
+  answered: '已作答',
+  partial: '部分命中',
+  refused: '知识库未命中',
+  smalltalk: '寒暄',
+  clarify: '需澄清',
+  error: '生成失败',
 }
 
 // ---------------------------------------------------------------- 学习清单（本地持久化，按用户隔离）
@@ -184,65 +208,95 @@ onMounted(() => {
     <template v-if="tab === 'fav'">
       <div v-if="loading" class="empty-tip">加载中…</div>
       <el-empty v-else-if="!list.length" description="暂无收藏，去问答页点击「⭐ 收藏」" />
-      <div v-else class="fav-layout" :class="{ 'has-selection': !!selected }">
-        <div class="fav-list">
-          <div
-            v-for="f in list"
-            :key="f.id"
-            class="fav-card"
-            :class="{ active: selected?.message_id === f.message_id }"
-            @click="openDetail(f)"
-          >
-            <div class="fav-head">
-              <el-tag type="primary" size="small">Q</el-tag>
-              <span class="fav-q">{{ f.question || '（查看详情）' }}</span>
-              <span v-if="f.created_at" class="fav-time">{{ f.created_at }}</span>
-            </div>
-            <div v-if="f.note" class="fav-note">📝 {{ f.note }}</div>
-            <div class="fav-foot">
-              <el-button size="small" type="danger" plain :icon="Delete" @click.stop="remove(f)">取消收藏</el-button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 右侧：选中收藏对应的问答记录 -->
-        <aside class="fav-detail">
-          <el-button
-            class="detail-back"
-            size="small"
-            text
-            :icon="ArrowLeft"
-            @click="selected = null; detail = null"
-          >返回列表</el-button>
-          <div v-if="!selected" class="empty-tip" style="padding: 24px 0">点击左侧收藏查看问答记录</div>
-          <div v-else-if="detailLoading" class="empty-tip" style="padding: 24px 0">加载中…</div>
-          <template v-else-if="detail">
-            <div class="detail-q">Q&nbsp;{{ selected.question || '（无问题）' }}</div>
-            <div class="detail-a">{{ detail.content }}</div>
-            <div class="detail-meta">
-              <el-tag v-if="detail.confidence != null" size="small" type="info">
-                可信度 {{ (Number(detail.confidence) * 100).toFixed(0) }}
-              </el-tag>
-              <span v-if="detail.latency_ms != null">耗时 {{ detail.latency_ms }}ms</span>
-              <span v-if="detail.model_name">{{ detail.model_name }}</span>
-              <span v-if="detail.created_at">{{ detail.created_at }}</span>
-            </div>
-            <div v-if="detail.citations?.length" class="detail-cites">
-              <div class="detail-cites-head">参考依据（{{ detail.citations.length }}）</div>
-              <div v-for="c in detail.citations" :key="c.cite_index" class="detail-cite">
-                <div class="detail-cite-top">
-                  <span class="cite-idx">[{{ c.cite_index }}]</span>
-                  <span class="detail-cite-doc">{{ c.doc_title || ('知识点 KP-' + c.knowledge_point_id) }}</span>
-                  <span v-if="c.article_no" class="cite-article">{{ c.article_no }}</span>
+        <template v-else>
+          <div class="fav-layout" :class="{ 'has-selection': !!selected }">
+            <div class="fav-list">
+              <div
+                v-for="f in list"
+                :key="f.message_id"
+                class="fav-card"
+                :class="{ active: selected?.message_id === f.message_id }"
+                @click="openDetail(f)"
+              >
+                <div class="fav-head">
+                  <el-tag type="primary" size="small" class="fav-q-tag">Q</el-tag>
+                  <span class="fav-q" :title="f.question || ''">{{ f.question || '（查看详情）' }}</span>
+                  <span v-if="f.created_at" class="fav-time">{{ f.created_at }}</span>
                 </div>
-                <div class="detail-cite-text">{{ c.snippet }}</div>
-                <div v-if="c.page_no != null" class="detail-cite-page">第 {{ c.page_no }} 页</div>
+                <div class="fav-answer" :title="digestOf(f)">{{ digestOf(f) || '（暂无回答摘要）' }}</div>
+                <div v-if="f.note" class="fav-note">📝 {{ f.note }}</div>
+                <div class="fav-foot">
+                  <el-button size="small" type="danger" plain :icon="Delete" @click.stop="remove(f)">取消收藏</el-button>
+                </div>
               </div>
             </div>
-          </template>
-          <div v-else class="empty-tip" style="padding: 24px 0">问答记录加载失败</div>
-        </aside>
-      </div>
+
+            <!-- 右侧：选中收藏对应的问答记录 -->
+            <aside class="fav-detail">
+              <el-button
+                class="detail-back"
+                size="small"
+                text
+                :icon="ArrowLeft"
+                @click="selected = null; detail = null"
+              >返回列表</el-button>
+              <div v-if="!selected" class="empty-tip" style="padding: 24px 0">点击左侧收藏查看问答记录</div>
+              <div v-else-if="detailLoading" class="empty-tip" style="padding: 24px 0">加载中…</div>
+              <template v-else-if="detail">
+                <div class="detail-q">Q&nbsp;{{ detail.question || selected.question || '（无问题）' }}</div>
+                <div class="detail-a">
+                  <template v-for="(seg, i) in parseAnswer(detail.answer)" :key="i">
+                    <sup v-if="seg.badge !== undefined" class="detail-cite-mark">{{ seg.badge }}</sup>
+                    <strong v-else-if="seg.strong">{{ seg.text }}</strong>
+                    <span v-else>{{ seg.text }}</span>
+                  </template>
+                  <template v-if="!detail.answer">（内容为空）</template>
+                </div>
+                <div class="detail-meta">
+                  <el-tag v-if="detail.answer_type" size="small" type="info">
+                    {{ ANSWER_TYPE_LABEL[detail.answer_type] || detail.answer_type }}
+                  </el-tag>
+                  <el-tag
+                    v-if="detail.confidence != null && detail.answer_type !== 'refused'"
+                    size="small"
+                    type="info"
+                  >可信度 {{ (Number(detail.confidence) * 100).toFixed(0) }}分</el-tag>
+                  <span v-if="detail.latency_ms != null" class="detail-muted">
+                    {{ (detail.latency_ms / 1000).toFixed(1) }}s
+                  </span>
+                  <span v-if="detail.model_name" class="detail-muted">{{ detail.model_name }}</span>
+                  <span v-if="detail.created_at" class="detail-muted">{{ detail.created_at }}</span>
+                </div>
+                <div v-if="detail.error" class="detail-error">⚠ {{ detail.error }}</div>
+                <div v-if="detail.citations?.length" class="detail-cites">
+                  <div class="detail-cites-head">参考依据（{{ detail.citations.length }}）</div>
+                  <div v-for="c in detail.citations" :key="c.cite_index" class="detail-cite">
+                    <div class="detail-cite-top">
+                      <span class="cite-idx">[{{ c.cite_index }}]</span>
+                      <span class="detail-cite-doc">{{ c.doc_title || ('知识点 KP-' + c.knowledge_point_id) }}</span>
+                      <span v-if="c.article_no" class="cite-article">{{ c.article_no }}</span>
+                    </div>
+                    <div class="detail-cite-text">{{ c.snippet }}</div>
+                    <div v-if="c.page_no != null" class="detail-cite-page">第 {{ c.page_no }} 页</div>
+                  </div>
+                </div>
+              </template>
+              <div v-else class="empty-tip" style="padding: 24px 0">问答记录加载失败</div>
+            </aside>
+          </div>
+
+          <!-- 收藏分页（此前接口已分页，但列表页未渲染分页器） -->
+          <div v-if="total > size" class="pagination">
+            <el-pagination
+              background
+              layout="total, prev, pager, next"
+              :total="total"
+              :page-size="size"
+              v-model:current-page="page"
+              @current-change="load"
+            />
+          </div>
+        </template>
     </template>
 
     <!-- ==================== 学习清单 ==================== -->
@@ -319,10 +373,16 @@ onMounted(() => {
 .fav-card:hover { border-color:var(--primary); }
 .fav-card.active { border-color:var(--primary); box-shadow:0 0 0 2px var(--primary-soft); }
 .fav-head { display:flex; align-items:center; gap:8px; }
+.fav-q-tag { flex-shrink:0; }
 .fav-q { font-weight:500; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .fav-time { font-size:11px; color:var(--text-3); flex-shrink:0; }
+.fav-answer {
+  margin-top:8px; font-size:12.5px; line-height:1.65; color:var(--text-2);
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+}
 .fav-note { font-size:12px; color:var(--text-2); margin-top:6px; }
 .fav-foot { margin-top:8px; }
+.pagination { display:flex; justify-content:flex-end; margin-top:14px; }
 
 /* 右侧问答记录 */
 .fav-detail { min-width:0; position:sticky; top:8px; max-height:calc(100vh - 120px); overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:18px 20px; }
@@ -337,7 +397,11 @@ onMounted(() => {
 }
 .detail-q { font-size:13.5px; font-weight:600; color:var(--text-1); line-height:1.6; }
 .detail-a { margin-top:10px; font-size:13px; line-height:1.75; color:var(--text-2); white-space:pre-wrap; word-break:break-word; }
+.detail-a strong { font-weight:600; color:var(--text-1); }
+.detail-cite-mark { color:var(--primary); font-size:10px; margin:0 1px; vertical-align:super; line-height:0; }
 .detail-meta { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; color:var(--text-3); }
+.detail-muted { font-size:11px; color:var(--text-3); }
+.detail-error { margin-top:8px; font-size:12px; color:#e6a23c; }
 .detail-cites { margin-top:12px; border-top:1px dashed var(--border); padding-top:10px; }
 .detail-cites-head { font-size:12px; color:var(--text-3); margin-bottom:8px; }
 .detail-cite { border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-2); padding:8px 10px; margin-bottom:8px; }

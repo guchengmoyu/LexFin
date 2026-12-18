@@ -4,12 +4,14 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Search, Upload, Download } from '@element-plus/icons-vue'
 import { kpApi } from '../api'
+import { useAuthStore } from '../stores/auth'
 import { useKbStore } from '../stores/kb'
 import type { KnowledgePoint } from '../types'
 
 type TagType = 'primary' | 'success' | 'info' | 'warning' | 'danger'
 
 const kbStore = useKbStore()
+const auth = useAuthStore()
 const router = useRouter()
 
 const list = ref<KnowledgePoint[]>([])
@@ -206,7 +208,7 @@ onMounted(() => { loadList(); loadStats(); kbStore.ensureLoaded() })
     <!-- 顶栏 -->
     <header class="doc-header" style="margin-bottom:12px">
       <div><h1>知识点库</h1><p>核心知识点 ≥ 1000 条，支持导入、校验、关联查询与导出</p></div>
-      <div class="btn-group">
+      <div v-if="auth.canManage" class="btn-group">
         <el-button :icon="Upload" @click="openImport">批量导入</el-button>
         <el-button :icon="Download" @click="kpApi.exportCsv(filters.kbId)">导出 CSV</el-button>
         <el-button type="primary" :icon="Plus" @click="openNew">新增知识点</el-button>
@@ -255,7 +257,7 @@ onMounted(() => { loadList(); loadStats(); kbStore.ensureLoaded() })
     <!-- 列表 -->
     <el-table :data="list" v-loading="loading" stripe>
       <template #empty>
-        <el-empty description="暂无知识点，点击右上角「新增」或「批量导入」" />
+        <el-empty :description="auth.canManage ? '暂无知识点，点击右上角「新增」或「批量导入」' : '暂无知识点'" />
       </template>
       <el-table-column label="编号" width="120">
         <template #default="{ row }">
@@ -299,9 +301,11 @@ onMounted(() => { loadList(); loadStats(); kbStore.ensureLoaded() })
           <div class="ops">
             <el-button link type="primary" @click="router.push({ name: 'knowledge-point-detail', params: { id: row.id } })">详情</el-button>
             <el-button link type="primary" @click="openRelated(row)">关联</el-button>
-            <el-button link type="primary" @click="openVerify(row)">校验</el-button>
-            <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
-            <el-button link type="danger" @click="removeRow(row)">删除</el-button>
+            <template v-if="auth.canManage">
+              <el-button link type="primary" @click="openVerify(row)">校验</el-button>
+              <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
+              <el-button link type="danger" @click="removeRow(row)">删除</el-button>
+            </template>
           </div>
         </template>
       </el-table-column>
