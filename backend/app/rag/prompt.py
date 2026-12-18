@@ -1,4 +1,4 @@
-"""Prompt 模板与组装（docs/05 §6，版本 v1.2）。
+"""Prompt 模板与组装（docs/05 §6，版本 v1.3）。
 
 变更必须同步更新 docs/05 §6 版本号与 qa_message.prompt_version，
 并在评测集上回归（准确率不得下降，docs/00 §6 变更管理约定）。
@@ -55,11 +55,14 @@ TOP1_TRUNCATE_CHARS = 1500
 
 
 def format_entry(index: int, item: RetrievedItem) -> str:
-    """单条参考条文：保留「标题·文号·章节条号」，去掉页码与时效标签以缩短 prefill。"""
+    """单条参考条文：每条附完整出处头（标题/文号/条号/页码/时效）。"""
     doc_title = item.doc_title or item.title or "未知文档"
-    detail = f"（{item.doc_no}）" if item.doc_no else ""
+    timeliness_label = TIMELINESS_LABELS.get(item.timeliness or "unknown", "时效未知")
+    detail_parts = [item.doc_no or "", timeliness_label]
+    detail = "（" + "，".join(d for d in detail_parts if d) + "）"
     struct = " ".join(x for x in (item.chapter_no, item.article_no) if x)
-    head = f"[{index}] 《{doc_title}》{detail} {struct}".rstrip()
+    page = f"  第{item.page_no}页" if item.page_no else ""
+    head = f"[{index}] 《{doc_title}》{detail} {struct}{page}".rstrip()
     body = (item.raw_content or item.content or "").strip()
     return f"{head}\n{body}"
 
@@ -131,7 +134,7 @@ def build_messages(
     """构造 ChatOpenAI 消息列表（system + user）。
 
     settings.answer_style_enabled 为真时在 system 末尾追加「结论先行 + 限长」要求，
-    用于压缩长回答的生成耗时；默认关闭，保持 v1.2 行为不变。
+    用于压缩长回答的生成耗时；默认关闭，保持 v1.3 行为不变。
     """
     system_prompt = SYSTEM_PROMPT
     if settings.answer_style_enabled:

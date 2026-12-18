@@ -35,7 +35,7 @@ async def test_mysql_milvus_chunk_count_consistent(db_session):
 
 
 async def test_knowledge_point_vectors_exist(db_session):
-    from app.models.knowledge_point impornowledgePoint
+    from app.models.knowledge_point import KnowledgePoint
     from app.rag.indexer import indexer
 
     try:

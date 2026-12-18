@@ -72,12 +72,16 @@ def test_expansion_error_degrades_to_empty(monkeypatch):
     assert asyncio.run(QaService._race_expansions("理财产品能提前赎回吗")) == []
 
 
-def test_zero_race_budget_never_waits(monkeypatch):
-    async def _slow(question, llm=None):
-        await asyncio.sleep(0.1)
-        return ["不该等到的扩展式"]
+def test_zero_race_budget_skips_expansion(monkeypatch):
+    called = False
 
-    _patch_expand(monkeypatch, _slow)
+    async def _should_not_run(question, llm=None):
+        nonlocal called
+        called = True
+        return ["不该启动的扩展式"]
+
+    _patch_expand(monkeypatch, _should_not_run)
     monkeypatch.setattr(settings, "query_expansion_race_enabled", True)
     monkeypatch.setattr(settings, "query_expansion_race_ms", 0)
-    assert asyncio.run(QaService._race_expansions("理财产品能提前赎回吗")) is None
+    assert asyncio.run(QaService._race_expansions("理财产品能提前赎回吗")) == []
+    assert called is False

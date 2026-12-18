@@ -77,13 +77,6 @@ class Settings(BaseSettings):
     llm_fallback_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     llm_fallback_api_key: str = "sk-CHANGE_ME"
     llm_fallback_model: str = "qwen-plus"
-    # 对冲首字（B2）：主渠道 N 毫秒内没有首 token，就并行补发备用渠道，取先到者。
-    # 实测首字 p50 567ms / p90 644ms，但高峰期尾部能到 2.4~2.9s（供货侧排队，
-    # 与 prompt 长度无关：30 字 vs 4000 字实测 540/549ms）。对冲把尾部压到
-    # 「延迟 + 备用首字」≈1.5s，代价只有尾部请求多付一份 token。
-    llm_hedge_enabled: bool = False
-    llm_hedge_delay_ms: int = 900
-
     # P0 一致性：制度问答要「同问同答」，生成温度固定 0（原 0.1 会让措辞、
     # 引用密度、可信度在证据相同的情况下漂移）。改写/扩展本来就传 0.0。
     llm_temperature: float = 0.0

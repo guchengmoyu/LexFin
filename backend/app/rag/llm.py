@@ -67,7 +67,7 @@ class LLMClient:
                 yield chunk
             return
         last_exc: Optional[Exception] = None
-        for llm, name in chain:
+        for llm, name in self._chain():
             try:
                 async with self._semaphore:
                     async for chunk in self._stream_once(llm, messages, temperature, max_tokens):
@@ -125,6 +125,9 @@ class LLMClient:
                         int(delay * 1000),
                         settings.llm_fallback_model,
                     )
+                    # 让刚补发的备用任务真正开始执行；否则主渠道的结果若已在这一轮
+                    # 进入队列，下面 queue.get() 会立即返回并取消尚未启动的备用任务。
+                    await asyncio.sleep(0)
                     continue
 
                 if event == "delta":
