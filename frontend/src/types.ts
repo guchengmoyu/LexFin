@@ -84,6 +84,18 @@ export interface DocChunk {
   [key: string]: any
 }
 
+/** 文档整篇全文（问答证据面板用） */
+export interface DocFulltext {
+  document_id: number
+  title: string
+  doc_no?: string | null
+  page_count?: number
+  chunk_count?: number
+  /** 已按「第X条/章/节」切好的自然段 */
+  paragraphs?: string[]
+  content: string
+}
+
 // ---------------- 入库任务 ----------------
 export type TaskStatus =
   | 'queued'
@@ -192,6 +204,25 @@ export interface RelatedKp {
   [key: string]: any
 }
 
+// ---------------- 知识点所在条文全文（问答证据面板） ----------------
+export interface KpArticleItem {
+  chunk_id?: number
+  document_id?: number
+  doc_title?: string | null
+  doc_no?: string | null
+  article_no?: string | null
+  page_no?: number | null
+  content: string
+}
+
+export interface KpArticle {
+  kp_id: number
+  code?: string | null
+  title?: string
+  article_no?: string | null
+  items: KpArticleItem[]
+}
+
 export interface QaAskPayload {
   question: string
   session_no?: string
@@ -215,6 +246,12 @@ export interface QaDoneEvent {
   used_citations?: number[]
   confidence?: number
   latency_ms?: number
+  latency_detail?: {
+    llm_ttft?: number
+    retrieve?: number
+    cache?: string
+    [key: string]: any
+  }
   followup_questions?: string[]
   [key: string]: any
 }

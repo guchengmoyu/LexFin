@@ -8,8 +8,10 @@ import type {
   UserInfo,
   KbInfo,
   DocItem,
+  DocFulltext,
   TaskItem,
   KnowledgePoint,
+  KpArticle,
   KpSource,
   QaAskPayload,
 } from '../types'
@@ -34,6 +36,11 @@ export const authApi = {
   register: (payload: RegisterPayload) =>
     request(`${PREFIX}/auth/register`, { method: 'POST', body: payload }),
   me: () => request<UserInfo>(`${PREFIX}/auth/me`),
+  changePassword: (old_password: string, new_password: string) =>
+    request(`${PREFIX}/auth/password`, {
+      method: 'POST',
+      body: { old_password, new_password },
+    }),
   logout: () => request(`${PREFIX}/auth/logout`, { method: 'POST' }),
 }
 
@@ -70,6 +77,8 @@ export const documentApi = {
     request(`${PREFIX}/documents/${docId}/reparse`, { method: 'POST' }),
   chunks: (docId: number | string, page = 1, size = 20) =>
     request(`${PREFIX}/documents/${docId}/chunks?page=${page}&size=${size}`),
+  fulltext: (docId: number | string) =>
+    request<DocFulltext>(`${PREFIX}/documents/${docId}/fulltext`),
   download: (docId: number | string, name?: string) =>
     downloadFile(`${PREFIX}/documents/${docId}/download`, name || 'download'),
   upload: (formData: FormData, onUploadProgress?: (e: any) => void) =>
@@ -114,6 +123,7 @@ export const kpApi = {
     request(`${PREFIX}/knowledge-points/${id}/verify`, { method: 'POST', body: payload }),
   stats: () => request(`${PREFIX}/knowledge-points/stats`),
   related: (id: number | string) => request(`${PREFIX}/knowledge-points/${id}/related`),
+  article: (id: number | string) => request<KpArticle>(`${PREFIX}/knowledge-points/${id}/article`),
   sources: (id: number | string) => request<KpSource[]>(`${PREFIX}/knowledge-points/${id}/sources`),
   importFile: (formData: FormData) => uploadMultipart(`${PREFIX}/knowledge-points/import`, formData),
   exportCsv: (kbId?: number | string) =>
