@@ -209,6 +209,11 @@ function openDoc(docId: number, pageNo?: number) {
   router.push({ name: 'document-detail', params: { id: docId }, query: pageNo ? { page: pageNo } : {} })
 }
 
+function goBack() {
+  if (auth.canManage) router.push({ name: 'knowledge-points' })
+  else router.back()
+}
+
 onMounted(async () => {
   await kbStore.ensureLoaded()
   try {
@@ -235,7 +240,7 @@ onMounted(async () => {
         <p v-else>加载中…</p>
       </div>
       <div class="page-toolbar" style="margin: 0">
-        <el-button @click="router.push({ name: 'knowledge-points' })">返回列表</el-button>
+        <el-button @click="goBack">{{ auth.canManage ? '返回列表' : '返回' }}</el-button>
         <el-button v-if="auth.canManage" type="primary" :loading="saving" @click="save">
           {{ saving ? '保存中…' : '保存' }}
         </el-button>

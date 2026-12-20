@@ -121,6 +121,11 @@ async function download() {
   }
 }
 
+function goBack() {
+  if (auth.canManage) router.push({ name: 'documents' })
+  else router.back()
+}
+
 onMounted(async () => {
   await kbStore.ensureLoaded()
   loadDoc()
@@ -136,7 +141,7 @@ onMounted(async () => {
         <p v-else>加载中…</p>
       </div>
       <div class="page-toolbar" style="margin: 0">
-        <el-button @click="router.push({ name: 'documents' })">返回列表</el-button>
+        <el-button @click="goBack">{{ auth.canManage ? '返回列表' : '返回' }}</el-button>
         <el-button :icon="Download" @click="download">下载原文</el-button>
         <el-button v-if="auth.canManage" type="primary" :icon="Refresh" @click="reparse">重新解析</el-button>
       </div>

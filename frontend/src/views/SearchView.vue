@@ -130,6 +130,13 @@ const pdfTarget = ref<{
 const textMatchIndex = ref(-1)
 let pdfRequestSeq = 0
 
+const sourceDocHeading = computed(() => {
+  const it = docHit.value
+  if (!it) return docData.value?.title || '未知文档'
+  if (it.source_type === 'knowledge_point') return `知识点 KP-${it.source_id}`
+  return it.doc_title || it.title || docData.value?.title || '未知文档'
+})
+
 const pdfBox = computed<PdfRect | null>(() => {
   const target = pdfTarget.value
   if (!target || !target.box || target.page !== pdfPage.value) return null
@@ -411,14 +418,29 @@ onMounted(() => {
     </div>
 
     <!-- 文档预览弹窗：PDF 展示原页并高亮命中条文，其他格式回退纯文本 -->
-    <el-dialog v-model="docDlg" :title="docData?.title || '文档全文'" width="min(1080px, 94vw)" top="4vh">
+    <el-dialog v-model="docDlg" width="min(1080px, 94vw)" top="4vh">
+      <template #header>
+        <div class="source-dialog-head">
+          <div class="source-dialog-title">
+            <span class="source-dialog-title-main">原文定位</span>
+            <span v-if="docHit" class="source-dialog-title-sub">[{{ docHit.rank }}] {{ sourceDocHeading }}</span>
+          </div>
+          <el-button
+            v-if="isPdfDocument && docViewMode === 'text'"
+            link
+            type="primary"
+            class="source-mode-toggle"
+            @click="showPdfView"
+          >查看 PDF 原页</el-button>
+        </div>
+      </template>
       <div v-if="docLoading" class="empty-tip">正在加载文档…</div>
       <template v-else-if="docData">
-        <div class="doc-dialog-meta">
+        <div v-if="docViewMode === 'pdf'" class="doc-dialog-meta">
           <span v-if="docData.doc_no">{{ docData.doc_no }}</span>
           <span v-if="docData.page_count">共 {{ docData.page_count }} 页</span>
           <span v-if="docData.chunk_count">{{ docData.chunk_count }} 段</span>
-          <span v-if="docViewMode === 'pdf'">原始 PDF · 条文位置已标注</span>
+          <span>原始 PDF · 条文位置已标注</span>
         </div>
         <template v-if="docViewMode === 'pdf'">
           <div class="pdf-toolbar">
@@ -498,19 +520,33 @@ onMounted(() => {
             </div>
           </div>
         </template>
-        <div v-else class="doc-text-view">
-          <div v-if="isPdfDocument" class="pdf-toolbar">
-            <span class="pdf-match">当前为纯文本全文</span>
-            <el-button link type="primary" @click="showPdfView">返回 PDF 模式</el-button>
+        <div v-else class="doc-text-view source-text-view">
+          <div v-if="docHit" class="source-summary">
+            <div class="source-summary-label">引用摘要</div>
+            <div class="source-summary-text">{{ docHit.snippet }}</div>
           </div>
-          <div ref="docBodyEl" class="doc-dialog-body">
+          <div v-if="docHit" class="source-position">
+            <span v-if="docHit.article_no" class="source-position-article">{{ docHit.article_no }}</span>
+            <span v-if="docHit.page_no != null">引用页码：第 {{ docHit.page_no }} 页</span>
+            <span v-if="textMatchIndex >= 0" class="source-found">✓ 已在原文中定位并高亮</span>
+            <span v-else class="source-not-found">未精确匹配到段落，已展示原文全文</span>
+          </div>
+          <div class="source-meta">
+            <span>{{ docData.title }}</span>
+            <span v-if="docData.doc_no"> · {{ docData.doc_no }}</span>
+            <span v-if="docData.page_count"> · 共 {{ docData.page_count }} 页</span>
+            <span v-if="docData.chunk_count"> · {{ docData.chunk_count }} 段</span>
+          </div>
+          <div ref="docBodyEl" class="doc-dialog-body source-paragraphs">
             <template v-if="docData.paragraphs?.length">
               <p
                 v-for="(p, i) in docData.paragraphs"
                 :id="`dlg-para-${i}`"
                 :key="i"
-                :class="{ 'text-match': i === textMatchIndex }"
-              >{{ p }}</p>
+                :class="{ 'source-hit': i === textMatchIndex }"
+              >
+                <span v-if="i === textMatchIndex" class="source-hit-tag">对应条文</span>{{ p }}
+              </p>
             </template>
             <p v-else>{{ docData.content }}</p>
           </div>
@@ -536,6 +572,26 @@ onMounted(() => {
 .doc-dialog-body { max-height:68vh; overflow-y:auto; padding-right:4px; }
 .doc-dialog-body p { margin:0 0 10px; font-size:13.5px; line-height:1.75; color:var(--text-2); text-align:justify; word-break:break-word; }
 .doc-dialog-body p.text-match { color:var(--danger); font-weight:600; }
+
+/* 纯文本模式：与智能问答「原文定位」保持一致（摘要、定位提示与对应条文高亮） */
+.source-dialog-head { display:flex; align-items:center; gap:12px; width:100%; padding-right:24px; }
+.source-dialog-title { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; flex:1; min-width:0; }
+.source-dialog-title-main { font-size:16px; font-weight:600; color:var(--text-1); }
+.source-dialog-title-sub { font-size:13px; color:var(--text-2); }
+.source-mode-toggle { flex:none; padding:0; }
+.source-summary { margin-bottom:12px; padding:10px 12px; border-left:3px solid var(--primary); border-radius:6px; background:var(--primary-soft); }
+.source-summary-label { margin-bottom:4px; font-size:11.5px; font-weight:600; color:var(--primary); }
+.source-summary-text { font-size:13px; line-height:1.7; color:var(--text-1); white-space:pre-wrap; word-break:break-word; }
+.source-position { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; font-size:12px; color:var(--text-2); }
+.source-position-article { padding:2px 8px; border-radius:4px; background:var(--primary-soft); color:var(--primary); font-weight:600; }
+.source-found { color:#2f9e44; font-weight:500; }
+.source-not-found { color:var(--text-3); }
+.source-meta { margin-bottom:8px; font-size:11.5px; color:var(--text-3); }
+.doc-dialog-body.source-paragraphs { max-height:56vh; margin-top:4px; padding:4px 8px 4px 2px; font-size:12.5px; line-height:1.7; color:var(--text-2); scroll-behavior:smooth; }
+.source-paragraphs p { margin:0 0 8px; padding:4px 8px; border-left:3px solid transparent; border-radius:6px; font-size:12.5px; line-height:1.7; color:var(--text-2); text-align:justify; word-break:break-word; transition:background .2s, border-color .2s; }
+.source-paragraphs p.source-hit { border-left-color:#e6a23c; background:#fff7d6; color:var(--text-1); box-shadow:inset 0 0 0 1px rgba(230, 162, 60, .22); }
+.source-hit-tag { display:inline-block; margin-right:8px; padding:0 6px; border-radius:4px; background:#e6a23c; color:#fff; font-size:11px; font-weight:600; line-height:1.7; user-select:none; }
+
 .pdf-toolbar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:8px 10px; margin-bottom:10px; background:var(--surface-2, #f5f7fa); border-radius:6px; }
 .pdf-nav { display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-2); }
 .pdf-nav .el-button + .el-button { margin-left:0; }

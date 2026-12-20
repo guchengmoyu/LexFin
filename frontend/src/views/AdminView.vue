@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { systemApi, statsApi } from '../api'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { authApi, systemApi, statsApi } from '../api'
+import type { EditorInviteCodeInfo } from '../types'
 
 /**
  * 管理员界面（仅 admin）：系统健康、全局统计、运行配置与管理入口。
@@ -12,6 +14,12 @@ const health = ref<any>(null)
 const healthError = ref('')
 const overview = ref<any>(null)
 const config = ref<any>(null)
+const invite = ref<EditorInviteCodeInfo | null>(null)
+const inviteError = ref('')
+const inviteLoading = ref(false)
+const inviteGenerating = ref(false)
+const inviteRemaining = ref(0)
+let inviteClock: number | undefined
 
 const DEP_LABEL: Record<string, string> = {
   mysql: 'MySQL',
@@ -36,6 +44,86 @@ function uptimeText(sec?: number): string {
   return h ? `${h} 小时 ${m} 分` : `${m} 分`
 }
 
+function stopInviteClock(): void {
+  if (inviteClock !== undefined) {
+    window.clearInterval(inviteClock)
+    inviteClock = undefined
+  }
+}
+
+function startInviteClock(seconds: number): void {
+  stopInviteClock()
+  if (seconds <= 0) return
+  inviteClock = window.setInterval(() => {
+    inviteRemaining.value = Math.max(0, inviteRemaining.value - 1)
+    if (inviteRemaining.value === 0) {
+      stopInviteClock()
+      void loadInviteCode(true)
+    }
+  }, 1000)
+}
+
+function applyInvite(data: EditorInviteCodeInfo): void {
+  invite.value = data
+  inviteRemaining.value = data.remaining_seconds
+  startInviteClock(data.valid ? data.remaining_seconds : 0)
+}
+
+async function loadInviteCode(silent = false): Promise<void> {
+  if (!silent) inviteLoading.value = true
+  inviteError.value = ''
+  try {
+    applyInvite(await authApi.getEditorInviteCode())
+  } catch (e: any) {
+    stopInviteClock()
+    inviteError.value = e?.message || '编辑邀请码加载失败'
+  } finally {
+    if (!silent) inviteLoading.value = false
+  }
+}
+
+function formatCountdown(seconds: number): string {
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  const s = seconds % 60
+  return h ? `${h} 小时 ${m} 分 ${s} 秒` : m ? `${m} 分 ${s} 秒` : `${s} 秒`
+}
+
+async function copyInviteCode(): Promise<void> {
+  if (!invite.value?.valid || !invite.value.code) return
+  try {
+    await navigator.clipboard.writeText(invite.value.code)
+    ElMessage.success('编辑码已复制')
+  } catch {
+    ElMessage.warning('复制失败，请手动选择编辑码复制')
+  }
+}
+
+async function generateInviteCode(): Promise<void> {
+  if (invite.value?.valid) {
+    try {
+      await ElMessageBox.confirm(
+        '生成新码后，当前编辑邀请码会立即失效。',
+        '重新生成编辑邀请码',
+        { type: 'warning', confirmButtonText: '生成新码', cancelButtonText: '取消' },
+      )
+    } catch {
+      return
+    }
+  }
+  inviteGenerating.value = true
+  try {
+    applyInvite(await authApi.generateEditorInviteCode())
+    ElMessage.success('编辑邀请码已生成，24 小时内有效')
+  } catch (e: any) {
+    ElMessage.error(e?.message || '编辑邀请码生成失败')
+  } finally {
+    inviteGenerating.value = false
+  }
+}
+
+onBeforeUnmount(stopInviteClock)
+
 onMounted(async () => {
   try {
     health.value = await systemApi.health()
@@ -52,6 +140,7 @@ onMounted(async () => {
   } catch {
     /* 忽略单项失败 */
   }
+  await loadInviteCode()
 })
 </script>
 
@@ -100,6 +189,45 @@ onMounted(async () => {
         </div>
       </template>
       <div v-else class="empty-state">加载中…</div>
+    </div>
+
+    <!-- 编辑邀请码 -->
+    <div class="panel" style="margin-top: 16px">
+      <h3 class="panel-title">
+        <span>编辑邀请码</span>
+        <el-tag v-if="invite?.valid" type="success">有效期 1 天</el-tag>
+        <el-tag v-else type="info">未生成 / 已过期</el-tag>
+      </h3>
+      <el-alert v-if="inviteError" :title="inviteError" type="error" :closable="false" show-icon />
+      <div v-else-if="inviteLoading && !invite" class="empty-state">加载中…</div>
+      <template v-else>
+        <p class="invite-hint">
+          用于注册编辑者账号。生成新码后旧码立即失效；编辑码自生成起 1 天内有效，可在有效期内使用。
+        </p>
+        <div v-if="invite?.valid" class="invite-box">
+          <div class="invite-main">
+            <div class="invite-label">当前有效编辑码</div>
+            <code class="invite-code">{{ invite.code }}</code>
+            <div class="invite-meta">
+              <span>生成时间：{{ invite.created_at }}</span>
+              <span>有效期至：{{ invite.expires_at }}</span>
+              <span class="invite-countdown">剩余 {{ formatCountdown(inviteRemaining) }}</span>
+            </div>
+          </div>
+          <div class="invite-actions">
+            <el-button @click="copyInviteCode">复制编辑码</el-button>
+            <el-button type="primary" :loading="inviteGenerating" @click="generateInviteCode">
+              重新生成
+            </el-button>
+          </div>
+        </div>
+        <div v-else class="invite-empty">
+          <span>{{ invite?.status === 'expired' ? '上一个编辑码已过期，请重新生成。' : '当前没有可用的编辑码，请生成一个。' }}</span>
+          <el-button type="primary" :loading="inviteGenerating" @click="generateInviteCode">
+            生成编辑码
+          </el-button>
+        </div>
+      </template>
     </div>
 
     <!-- 全局统计 -->
@@ -209,6 +337,77 @@ onMounted(async () => {
   color: var(--text-3);
 }
 
+.invite-hint {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-3);
+}
+
+.invite-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #f8faff;
+}
+
+.invite-label {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.invite-code {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px dashed var(--primary);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.invite-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.invite-countdown {
+  color: #d97706;
+  font-weight: 600;
+}
+
+.invite-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.invite-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: #f7f8fa;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
 .shortcut-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -242,5 +441,16 @@ onMounted(async () => {
   margin-top: 2px;
   font-size: 12px;
   color: var(--text-3);
+}
+
+@media (max-width: 720px) {
+  .invite-box {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .invite-code {
+    font-size: 22px;
+  }
 }
 </style>

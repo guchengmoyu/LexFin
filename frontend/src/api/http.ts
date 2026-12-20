@@ -59,10 +59,17 @@ export class ApiError extends Error {
 let redirecting = false
 function handleUnauthorized(): void {
   clearAuth()
+  // 清空内存中的登录态；仅清 localStorage 会让路由守卫仍以为已登录。
+  void import('../stores/auth').then(({ useAuthStore }) => useAuthStore().forceLogout())
   if (redirecting || location.pathname === '/login') return
   redirecting = true
   import('../router')
-    .then(({ default: router }) => router.push({ name: 'login' }))
+    .then(({ default: router }) => {
+      const current = router.currentRoute.value
+      if (current.name !== 'login') {
+        router.replace({ name: 'login', query: { redirect: current.fullPath } })
+      }
+    })
     .finally(() => {
       redirecting = false
     })

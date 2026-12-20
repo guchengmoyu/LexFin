@@ -10,11 +10,13 @@ import type {
   DocItem,
   DocFulltext,
   PdfPageView,
+  OcrScanResult,
   TaskItem,
   KnowledgePoint,
   KpArticle,
   KpSource,
   QaAskPayload,
+  EditorInviteCodeInfo,
 } from '../types'
 
 const PREFIX = '/api/v1'
@@ -43,6 +45,10 @@ export const authApi = {
       body: { old_password, new_password },
     }),
   logout: () => request(`${PREFIX}/auth/logout`, { method: 'POST' }),
+  getEditorInviteCode: () =>
+    request<EditorInviteCodeInfo>(`${PREFIX}/auth/editor-invite-code`),
+  generateEditorInviteCode: () =>
+    request<EditorInviteCodeInfo>(`${PREFIX}/auth/editor-invite-code`, { method: 'POST' }),
 }
 
 // ---------------------------------------------------------------- 系统与统计（docs/06 §5.2）
@@ -82,6 +88,8 @@ export const documentApi = {
     request<DocFulltext>(`${PREFIX}/documents/${docId}/fulltext`),
   pdfPage: (docId: number | string, payload: { page: number; text?: string; article_no?: string }) =>
     request<PdfPageView>(`${PREFIX}/documents/${docId}/pdf-page`, { method: 'POST', body: payload }),
+  ocrScanPreview: (formData: FormData) =>
+    uploadMultipart<OcrScanResult>(`${PREFIX}/documents/ocr-scan-preview`, formData),
   download: (docId: number | string, name?: string) =>
     downloadFile(`${PREFIX}/documents/${docId}/download`, name || 'download'),
   upload: (formData: FormData, onUploadProgress?: (e: any) => void) =>

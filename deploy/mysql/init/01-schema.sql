@@ -267,7 +267,7 @@ CREATE TABLE IF NOT EXISTS `qa_citation` (
     `article_no`          VARCHAR(50)     DEFAULT NULL,
     `page_no`             INT             DEFAULT NULL,
     `timeliness`          VARCHAR(16)     DEFAULT NULL,
-    `snippet`             VARCHAR(1000)   DEFAULT NULL,
+    `snippet`             MEDIUMTEXT      DEFAULT NULL,
     `score`               DECIMAL(6,5)    DEFAULT NULL,
     `created_at`          DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
@@ -408,6 +408,21 @@ CREATE TABLE IF NOT EXISTS `daily_stat` (
     PRIMARY KEY (`user_id`, `stat_date`),
     KEY `idx_daily_stat_date` (`stat_date`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '每日问答与收藏计数快照';
+
+-- -----------------------------------------------------------------------------
+-- 18. editor_invite_code · 动态编辑邀请码（管理员生成，24 小时有效）
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `editor_invite_code` (
+    `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `code`        VARCHAR(32)     NOT NULL                COMMENT '编辑邀请码（管理员生成）',
+    `created_by`  BIGINT UNSIGNED DEFAULT NULL            COMMENT '生成该码的管理员 user.id',
+    `created_at`  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `expires_at`  DATETIME        NOT NULL                COMMENT '过期时间（生成后 24 小时）',
+    `revoked_at`  DATETIME        DEFAULT NULL            COMMENT '被新码替换而提前失效的时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_editor_invite_code_code` (`code`),
+    KEY `idx_editor_invite_code_active` (`revoked_at`, `expires_at`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '编辑邀请码（动态、限时）';
 
 -- =============================================================================
 --  初始化数据

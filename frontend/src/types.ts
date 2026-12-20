@@ -28,6 +28,15 @@ export interface RegisterPayload {
   [key: string]: any
 }
 
+export interface EditorInviteCodeInfo {
+  valid: boolean
+  status: 'active' | 'expired' | 'none'
+  code: string | null
+  created_at: string | null
+  expires_at: string | null
+  remaining_seconds: number
+}
+
 export interface Paginated<T> {
   items: T[]
   total: number
@@ -121,6 +130,48 @@ export interface PdfPageView {
   box: PdfRect | null
   match_type: 'exact' | 'fuzzy' | 'article' | 'none'
   match_score: number
+}
+
+/** 测评页「PDF 扫描识别」单页结果（OCR 试跑，不落库） */
+export interface OcrScanPage {
+  page_no: number
+  mode: 'text' | 'ocr' | 'mixed' | 'blank'
+  used_ocr: boolean
+  text: string
+  paragraphs: string[]
+  text_layer_text: string
+  ocr_text: string
+  text_layer_chars: number
+  ocr_chars: number
+  image_count: number
+  image_coverage: number
+  char_count: number
+  avg_confidence: number | null
+  elapsed_ms: number
+  warning: string | null
+}
+
+export interface OcrScanResult {
+  file_name: string
+  file_type: 'pdf' | 'image'
+  file_size: number
+  page_count: number
+  start_page: number
+  end_page: number
+  force_ocr: boolean
+  parse_method: ParseMode | 'blank'
+  ocr_page_count: number
+  text_layer_pages: number
+  blank_page_count: number
+  image_region_count: number
+  total_chars: number
+  avg_confidence: number | null
+  elapsed_ms: number
+  warnings: string[]
+  pages: OcrScanPage[]
+  engine: string
+  ocr_lang: string
+  ocr_dpi: number
 }
 
 // ---------------- 入库任务 ----------------

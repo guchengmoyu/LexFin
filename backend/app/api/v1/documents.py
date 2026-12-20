@@ -7,6 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, Uplo
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.core.constants import Role
 from app.core.deps import get_current_user, get_db, limit_upload, require_role
@@ -15,6 +16,7 @@ from app.models.user import User
 from app.schemas.kb import DocumentUpdateRequest
 from app.services.document import document_service
 from app.services.ingest import ingest_service
+from app.services.ocr_scan import scan_preview
 from app.services.pdf_view import pdf_page_view
 from app.utils.time import parse_date
 
@@ -214,4 +216,27 @@ async def ocr_preview(
             "avg_confidence": round(avg_conf, 1),
             "warning": ocr_engine.quality_check(text, avg_conf),
         }
+    )
+
+
+@router.post("/ocr-scan-preview")
+async def ocr_scan_preview(
+    file: UploadFile = File(...),
+    page_start: int = Form(1, ge=1),
+    page_end: Optional[int] = Form(None, ge=1),
+    force_ocr: bool = Form(False),
+    user: User = Depends(require_role(Role.editor)),
+    _limit: None = Depends(limit_upload),
+):
+    """测评页「PDF 扫描识别」：试跑扫描件 OCR，返回逐页文本与质量信息（不落库）。"""
+    data = await file.read()
+    return success(
+        await run_in_threadpool(
+            scan_preview,
+            file.filename or "scan.pdf",
+            data,
+            page_start=page_start,
+            page_end=page_end,
+            force_ocr=force_ocr,
+        )
     )

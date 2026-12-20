@@ -312,7 +312,8 @@ if ($Mode -eq 'stack') {
     Write-Host "  提示        启动已预热：首次提问约 1.5~2 秒；重复问题命中缓存约 0.1~0.2 秒；寒暄即时回复" -ForegroundColor DarkGray
     Write-Host "==========================================" -ForegroundColor Green
 
-    Open-Browser "http://localhost:$frontendPort/"
+    # fresh=1 让前端清掉浏览器上次保存的登录态，保证每次启动都进入登录页。
+    Open-Browser "http://localhost:$frontendPort/login?fresh=1"
     return
 }
 
@@ -355,4 +356,5 @@ Write-Host "  改前端代码即时生效；改后端代码 uvicorn 自动重载
 Write-Host "  停止：脚本 停止LexFin.cmd 或 pwsh -File scripts/dev-stop.ps1" -ForegroundColor DarkGray
 Write-Host "====================================================" -ForegroundColor Green
 
-Open-Browser "http://localhost:5173/"
+# fresh=1 让前端清掉浏览器上次保存的登录态，保证每次启动都进入登录页。
+Open-Browser "http://localhost:5173/login?fresh=1"

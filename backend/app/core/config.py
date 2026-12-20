@@ -42,7 +42,8 @@ class Settings(BaseSettings):
     seed_admin_username: str = "admin"
     seed_admin_password: str = "Admin@123"
     seed_admin_real_name: str = "系统管理员"
-    editor_invite_code: str = "FINRAG2025"
+    # 管理员生成的编辑邀请码有效期（默认 1 天；生成新码后旧码立即失效）
+    editor_invite_code_ttl_hours: int = 24
 
     # ---------------------------------------------------------------- 1. MySQL
     mysql_host: str = "127.0.0.1"

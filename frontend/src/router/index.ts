@@ -43,7 +43,9 @@ const routes: RouteRecordRaw[] = [
     path: '/documents/:id',
     name: 'document-detail',
     component: () => import('../views/DocumentDetailView.vue'),
-    meta: { requiresAuth: true, roles: ['editor', 'admin'] },
+    // 详情页有只读模式（操作按钮按 canManage 隐藏），普通用户可通过推荐阅读、
+    // 检索结果和知识点来源进入；文档管理列表仍只对编辑/管理员开放。
+    meta: { requiresAuth: true },
   },
   {
     path: '/knowledge-points',
@@ -55,7 +57,8 @@ const routes: RouteRecordRaw[] = [
     path: '/knowledge-points/:id',
     name: 'knowledge-point-detail',
     component: () => import('../views/KnowledgePointDetailView.vue'),
-    meta: { requiresAuth: true, roles: ['editor', 'admin'] },
+    // 普通用户只读查看；保存、校验等操作在页面内按 canManage 隐藏。
+    meta: { requiresAuth: true },
   },
   {
     path: '/knowledge-base',
@@ -129,8 +132,26 @@ const router = createRouter({
   routes,
 })
 
+let sessionChecked = false
+
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
+
+  // 启动脚本打开 /login?fresh=1：每次用命令行启动都先清掉上次留在
+  // localStorage 的登录态，确保进入账号密码页面；正常的页面刷新不受影响。
+  if (to.query.fresh === '1') {
+    auth.forceLogout()
+    const query = { ...to.query }
+    delete query.fresh
+    return { name: 'login', query }
+  }
+
+  // 应用启动后的第一次导航先向服务端校验本地 token（可能已过期或已失效）。
+  if (auth.isLoggedIn && !sessionChecked) {
+    sessionChecked = true
+    await auth.refreshMe()
+  }
+
   if (to.meta.requiresAuth && !auth.isLoggedIn) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
@@ -138,9 +159,6 @@ router.beforeEach(async (to) => {
     return { name: 'chat' }
   }
   // 首次进入（刷新后 user 丢失）先拉取用户信息，再做角色判定
-  if (to.meta.requiresAuth && auth.isLoggedIn && !auth.user) {
-    await auth.refreshMe()
-  }
   if (to.meta.roles && !auth.hasRole(...to.meta.roles)) {
     ElMessage.warning('无访问权限')
     return { name: 'chat' }

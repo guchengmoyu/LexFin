@@ -158,8 +158,8 @@ async function submitRegister(): Promise<void> {
             <el-input v-model="regForm.email" placeholder="选填" />
           </div>
           <div class="field">
-            <label class="field-label">编辑邀请码</label>
-            <el-input v-model="regForm.invite_code" placeholder="成为编辑者需填写" />
+            <label class="field-label">编辑邀请码（有效期1天）</label>
+            <el-input v-model="regForm.invite_code" placeholder="需成为编辑者时填写" />
           </div>
         </div>
         <div v-if="error" class="error-text">{{ error }}</div>

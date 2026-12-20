@@ -7,7 +7,8 @@ import { useAuthStore } from '../stores/auth'
 
 const router = useRouter()
 const auth = useAuthStore()
-const canManage = computed(() => auth.canManage)
+// 数据概览的全站版仅 admin 可见；editor 与 viewer 一样展示个人学习动态。
+const canManage = computed(() => auth.isAdmin)
 const loading = ref(true)
 const error = ref('')
 const data = ref<any>(null)
@@ -250,7 +251,7 @@ onMounted(load)
         </template>
       </div>
 
-      <!-- 每日问答 / 收藏趋势：viewer 看自己的互动，editor/admin 看全站 -->
+      <!-- 每日问答 / 收藏趋势：仅 admin 看全站，viewer/editor 看自己的互动 -->
       <div class="panel trend-panel">
         <div class="trend-head">
           <div>
@@ -435,7 +436,7 @@ onMounted(load)
         </div>
       </div>
 
-      <!-- 普通用户：只展示个人学习动态，不展示全站知识库/文档/知识点规模与分布 -->
+      <!-- 非管理员：只展示个人学习动态，不展示全站知识库/文档/知识点规模与分布 -->
       <div v-else class="panel">
         <h3 class="panel-title">我的最近问答</h3>
         <el-empty v-if="!data.recent_sessions?.length" description="还没有问答记录，去提一个问题吧" :image-size="60" />

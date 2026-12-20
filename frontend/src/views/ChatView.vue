@@ -11,6 +11,8 @@ import type {
   Citation,
   DocFulltext,
   FeedbackReason,
+  PdfPageView,
+  PdfRect,
   QaDoneEvent,
   QaMetaEvent,
   RetrieveMode,
@@ -100,6 +102,136 @@ const sourceHitIndex = ref(-1)
 const sourceListEl = ref<HTMLElement | null>(null)
 let sourceRequestId = 0
 
+// 原文弹窗支持「纯文本 / PDF 原页」两种模式。PDF 页由后端按需渲染，
+// 与检索页共用同一份定位结果（命中矩形、条号回退与遮罩）。
+const sourceViewMode = ref<'text' | 'pdf'>('text')
+const isSourcePdf = computed(() => (docFulltext.value?.file_ext || '').toLowerCase() === '.pdf')
+const sourcePdfData = ref<PdfPageView | null>(null)
+const sourcePdfLoading = ref(false)
+const sourcePdfError = ref('')
+const sourcePdfPage = ref(1)
+const sourcePdfPageCount = ref(0)
+const sourcePdfScrollEl = ref<HTMLElement | null>(null)
+const sourcePdfPageEl = ref<HTMLElement | null>(null)
+const sourcePdfTarget = ref<{
+  page: number
+  box: PdfRect | null
+  matchType: PdfPageView['match_type']
+  matchScore: number
+} | null>(null)
+let sourcePdfRequestSeq = 0
+
+const sourcePdfBox = computed<PdfRect | null>(() => {
+  const target = sourcePdfTarget.value
+  if (!target || !target.box || target.page !== sourcePdfPage.value) return null
+  return target.box
+})
+
+const sourcePdfMatchLabel = computed(() => {
+  const target = sourcePdfTarget.value
+  if (!target) return ''
+  if (target.matchType === 'exact') return '已定位并高亮'
+  if (target.matchType === 'fuzzy') return '已高亮最相近的条文区域'
+  if (target.matchType === 'article') return '已定位到条号所在位置'
+  return '未找到对应文本，可翻页查看'
+})
+
+function resetSourcePdfView() {
+  sourcePdfRequestSeq += 1
+  sourceViewMode.value = 'text'
+  sourcePdfData.value = null
+  sourcePdfLoading.value = false
+  sourcePdfError.value = ''
+  sourcePdfPage.value = 1
+  sourcePdfPageCount.value = 0
+  sourcePdfTarget.value = null
+}
+
+function scrollToSourcePdfBox() {
+  const container = sourcePdfScrollEl.value
+  const page = sourcePdfPageEl.value
+  const data = sourcePdfData.value
+  if (!container || !page || !data) return
+  const box = sourcePdfBox.value
+  if (!box) {
+    container.scrollTop = 0
+    return
+  }
+  const scale = page.clientWidth / data.width
+  const cRect = container.getBoundingClientRect()
+  const pRect = page.getBoundingClientRect()
+  const boxTop = pRect.top - cRect.top + container.scrollTop + box.y * scale
+  const targetTop = boxTop + (box.height * scale) / 2 - container.clientHeight / 2
+  container.scrollTop = Math.max(0, targetTop)
+}
+
+async function loadSourcePdfPage(page: number, locate = false) {
+  const docId = docFulltext.value?.document_id || activeDocId.value
+  const citation = sourceCitation.value
+  if (!docId || !citation) return
+  const seq = ++sourcePdfRequestSeq
+  sourcePdfLoading.value = true
+  sourcePdfError.value = ''
+  sourcePdfData.value = null
+  try {
+    const payload: { page: number; text?: string; article_no?: string } = { page }
+    if (locate) {
+      payload.text = citation.snippet || ''
+      if (citation.article_no) payload.article_no = citation.article_no
+    }
+    const data = await documentApi.pdfPage(docId, payload)
+    if (seq !== sourcePdfRequestSeq) return
+    sourcePdfData.value = data
+    sourcePdfPage.value = data.page_no
+    sourcePdfPageCount.value = data.page_count
+    if (locate) {
+      sourcePdfTarget.value = {
+        page: data.page_no,
+        box: data.box,
+        matchType: data.match_type,
+        matchScore: data.match_score,
+      }
+    }
+    await nextTick()
+    if (seq === sourcePdfRequestSeq) scrollToSourcePdfBox()
+  } catch (e: any) {
+    if (seq === sourcePdfRequestSeq) sourcePdfError.value = e?.message || 'PDF 原文加载失败'
+  } finally {
+    if (seq === sourcePdfRequestSeq) sourcePdfLoading.value = false
+  }
+}
+
+async function sourcePdfGo(delta: number) {
+  if (sourcePdfLoading.value) return
+  const target = sourcePdfPage.value + delta
+  if (target < 1 || target > sourcePdfPageCount.value) return
+  await loadSourcePdfPage(target)
+}
+
+function retrySourcePdf() {
+  loadSourcePdfPage(sourcePdfPage.value || 1, true)
+}
+
+async function showSourceText() {
+  ++sourcePdfRequestSeq
+  sourceViewMode.value = 'text'
+  sourcePdfLoading.value = false
+  await nextTick()
+  if (sourceHitIndex.value >= 0) await scrollToCitedParagraph(sourceHitIndex.value)
+}
+
+/** 从纯文本切到 PDF 原页；首次进入时按当前引用重新定位（后端会选中最合适的一页）。 */
+async function showSourcePdf() {
+  if (!isSourcePdf.value) return
+  sourceViewMode.value = 'pdf'
+  if (!sourcePdfData.value) {
+    await loadSourcePdfPage(sourcePdfPage.value || 1, true)
+    return
+  }
+  await nextTick()
+  scrollToSourcePdfBox()
+}
+
 /** 在全文段落中定位选中引用对应的条文（优先条号，其次摘要文本） */
 function findParagraphIndex(paragraphs: string[], c: Citation): number {
   const compact = (s: string) => String(s || '').replace(/\s+/g, '')
@@ -152,6 +284,7 @@ function selectCitation(msg: ChatItem, c: Citation) {
 
 function resetSourceView() {
   sourceRequestId += 1
+  resetSourcePdfView()
   sourceDlg.value = false
   sourceCite.value = null
   activeDocId.value = null
@@ -168,6 +301,7 @@ async function openSource(msg: ChatItem, c: Citation) {
   evidenceOpen.value = true
   selectedCite.value = { msgId: msg.id, citeIndex: c.cite_index }
   sourceCite.value = { msgId: msg.id, citeIndex: c.cite_index }
+  resetSourcePdfView()
   sourceHitIndex.value = -1
   activeDocId.value = null
   docLoading.value = false
@@ -943,7 +1077,7 @@ onMounted(() => {
     <!-- ============ 原文定位弹窗 ============ -->
     <el-dialog
       v-model="sourceDlg"
-      width="min(920px, 92vw)"
+      width="min(1080px, 94vw)"
       top="4vh"
       class="source-dialog"
       @closed="onSourceClosed"
@@ -954,42 +1088,129 @@ onMounted(() => {
           <span v-if="sourceCitation" class="source-dialog-title-sub">
             [{{ sourceCitation.cite_index }}] {{ citationDoc(sourceCitation) }}
           </span>
+          <el-button
+            v-if="isSourcePdf && docFulltext && sourceViewMode === 'text'"
+            link
+            type="primary"
+            class="source-mode-toggle"
+            @click="showSourcePdf"
+          >查看 PDF 原页</el-button>
         </div>
       </template>
       <template v-if="sourceCitation">
-        <div class="source-summary">
-          <div class="source-summary-label">引用摘要</div>
-          <div class="source-summary-text">{{ sourceCitation.snippet }}</div>
-        </div>
-        <div class="source-position">
-          <span v-if="sourceCitation.article_no" class="source-position-article">{{ sourceCitation.article_no }}</span>
-          <span v-if="sourceCitation.page_no != null">引用页码：第 {{ sourceCitation.page_no }} 页</span>
-          <span v-if="sourceHitIndex >= 0" class="source-found">✓ 已在原文中定位并高亮</span>
-          <span v-else-if="docFulltext && !docLoading" class="source-not-found">未精确匹配到段落，已展示原文全文</span>
-        </div>
-        <div v-if="docLoading" class="source-loading">正在加载原文…</div>
-        <template v-else-if="docFulltext">
-          <div class="article-meta source-meta">
-            <span>{{ docFulltext.title }}</span>
-            <span v-if="docFulltext.doc_no"> · {{ docFulltext.doc_no }}</span>
-            <span v-if="docFulltext.page_count"> · 共 {{ docFulltext.page_count }} 页</span>
-            <span v-if="docFulltext.chunk_count"> · {{ docFulltext.chunk_count }} 段</span>
+        <template v-if="sourceViewMode === 'pdf'">
+          <div class="pdf-toolbar">
+            <div class="pdf-nav">
+              <el-button size="small" :disabled="sourcePdfLoading || sourcePdfPage <= 1" @click="sourcePdfGo(-1)">上一页</el-button>
+              <span v-if="sourcePdfPageCount">第 {{ sourcePdfPage }} / {{ sourcePdfPageCount }} 页</span>
+              <el-button size="small" :disabled="sourcePdfLoading || sourcePdfPage >= sourcePdfPageCount" @click="sourcePdfGo(1)">下一页</el-button>
+            </div>
+            <span v-if="sourcePdfMatchLabel" class="pdf-match">{{ sourcePdfMatchLabel }}</span>
+            <el-button link type="primary" @click="showSourceText">纯文本模式</el-button>
           </div>
-          <div v-if="docFulltext.paragraphs?.length" ref="sourceListEl" class="doc-paragraphs source-paragraphs">
-            <p
-              v-for="(p, i) in docFulltext.paragraphs"
-              :id="`source-para-${i}`"
-              :key="i"
-              :class="{ 'source-hit': i === sourceHitIndex }"
+          <div v-if="sourcePdfLoading" class="pdf-placeholder">正在加载 PDF 原始页面…</div>
+          <div v-else-if="sourcePdfError" class="pdf-error">
+            <p>{{ sourcePdfError }}</p>
+            <div class="pdf-error-actions">
+              <el-button size="small" @click="retrySourcePdf">重试</el-button>
+              <el-button size="small" type="primary" @click="showSourceText">查看纯文本全文</el-button>
+            </div>
+          </div>
+          <div v-else-if="sourcePdfData" ref="sourcePdfScrollEl" class="pdf-scroll">
+            <div
+              ref="sourcePdfPageEl"
+              class="pdf-page"
+              :style="{ aspectRatio: `${sourcePdfData.width} / ${sourcePdfData.height}` }"
             >
-              <span v-if="i === sourceHitIndex" class="source-hit-tag">对应条文</span>{{ p }}
-            </p>
+              <img
+                :src="sourcePdfData.image"
+                :alt="`${sourcePdfData.title} 第 ${sourcePdfPage} 页原文`"
+                draggable="false"
+                @load="scrollToSourcePdfBox"
+              />
+              <svg
+                v-if="sourcePdfBox"
+                class="pdf-mark"
+                :viewBox="`0 0 ${sourcePdfData.width} ${sourcePdfData.height}`"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <defs>
+                  <mask
+                    id="source-pdf-focus-mask"
+                    maskUnits="userSpaceOnUse"
+                    x="0"
+                    y="0"
+                    :width="sourcePdfData.width"
+                    :height="sourcePdfData.height"
+                  >
+                    <rect x="0" y="0" :width="sourcePdfData.width" :height="sourcePdfData.height" fill="white" />
+                    <rect
+                      :x="sourcePdfBox.x"
+                      :y="sourcePdfBox.y"
+                      :width="sourcePdfBox.width"
+                      :height="sourcePdfBox.height"
+                      fill="black"
+                    />
+                  </mask>
+                </defs>
+                <rect
+                  x="0"
+                  y="0"
+                  :width="sourcePdfData.width"
+                  :height="sourcePdfData.height"
+                  fill="rgba(15, 23, 42, 0.55)"
+                  mask="url(#source-pdf-focus-mask)"
+                />
+                <rect
+                  :x="sourcePdfBox.x"
+                  :y="sourcePdfBox.y"
+                  :width="sourcePdfBox.width"
+                  :height="sourcePdfBox.height"
+                  fill="none"
+                  stroke="#f59e0b"
+                  stroke-width="2.5"
+                  vector-effect="non-scaling-stroke"
+                />
+              </svg>
+            </div>
           </div>
-          <div v-else class="cite-snippet doc-fulltext source-plain">{{ docFulltext.content }}</div>
         </template>
-        <div v-else class="source-fallback">
-          未能加载原文文档，以下为该引用的摘要：{{ sourceCitation.snippet }}
-        </div>
+        <template v-else>
+          <div class="source-summary">
+            <div class="source-summary-label">引用摘要</div>
+            <div class="source-summary-text">{{ sourceCitation.snippet }}</div>
+          </div>
+          <div class="source-position">
+            <span v-if="sourceCitation.article_no" class="source-position-article">{{ sourceCitation.article_no }}</span>
+            <span v-if="sourceCitation.page_no != null">引用页码：第 {{ sourceCitation.page_no }} 页</span>
+            <span v-if="sourceHitIndex >= 0" class="source-found">✓ 已在原文中定位并高亮</span>
+            <span v-else-if="docFulltext && !docLoading" class="source-not-found">未精确匹配到段落，已展示原文全文</span>
+          </div>
+          <div v-if="docLoading" class="source-loading">正在加载原文…</div>
+          <template v-else-if="docFulltext">
+            <div class="article-meta source-meta">
+              <span>{{ docFulltext.title }}</span>
+              <span v-if="docFulltext.doc_no"> · {{ docFulltext.doc_no }}</span>
+              <span v-if="docFulltext.page_count"> · 共 {{ docFulltext.page_count }} 页</span>
+              <span v-if="docFulltext.chunk_count"> · {{ docFulltext.chunk_count }} 段</span>
+            </div>
+            <div v-if="docFulltext.paragraphs?.length" ref="sourceListEl" class="doc-paragraphs source-paragraphs">
+              <p
+                v-for="(p, i) in docFulltext.paragraphs"
+                :id="`source-para-${i}`"
+                :key="i"
+                :class="{ 'source-hit': i === sourceHitIndex }"
+              >
+                <span v-if="i === sourceHitIndex" class="source-hit-tag">对应条文</span>{{ p }}
+              </p>
+            </div>
+            <div v-else class="cite-snippet doc-fulltext source-plain">{{ docFulltext.content }}</div>
+          </template>
+          <div v-else class="source-fallback">
+            未能加载原文文档，以下为该引用的摘要：{{ sourceCitation.snippet }}
+          </div>
+        </template>
       </template>
       <template #footer>
         <div class="source-footer">
@@ -1706,6 +1927,8 @@ onMounted(() => {
   align-items: baseline;
   gap: 10px;
   flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
   padding-right: 24px;
 }
 
@@ -1718,6 +1941,12 @@ onMounted(() => {
 .source-dialog-title-sub {
   font-size: 13px;
   color: var(--text-2);
+}
+
+.source-mode-toggle {
+  margin-left: auto;
+  align-self: center;
+  padding: 0;
 }
 
 .source-summary {
@@ -1840,5 +2069,107 @@ onMounted(() => {
 
 .source-footer-actions .el-button + .el-button {
   margin-left: 0;
+}
+
+/* ---------------- PDF 原页模式（与检索页保持一致） ---------------- */
+.pdf-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: var(--surface-2, #f5f7fa);
+  border-radius: 6px;
+}
+
+.pdf-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.pdf-nav .el-button + .el-button {
+  margin-left: 0;
+}
+
+.pdf-match {
+  font-size: 12px;
+  color: var(--primary);
+}
+
+.pdf-match:has(+ .el-button) {
+  margin-right: auto;
+}
+
+.pdf-placeholder {
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.pdf-error {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.pdf-error p {
+  margin: 0;
+}
+
+.pdf-error-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pdf-scroll {
+  height: 68vh;
+  max-height: 720px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #e9edf3;
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.pdf-page {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  line-height: 0;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, .12);
+}
+
+.pdf-page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.pdf-mark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pdf-mark rect {
+  pointer-events: none;
 }
 </style>

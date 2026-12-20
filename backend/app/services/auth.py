@@ -6,7 +6,6 @@ from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.core.constants import ErrorCode, Role
 from app.core.exceptions import BizError
 from app.core.security import (
@@ -17,6 +16,7 @@ from app.core.security import (
     verify_password,
 )
 from app.models.user import User
+from app.services.editor_invite import editor_invite_service
 from app.utils.time import now
 
 
@@ -36,8 +36,11 @@ class AuthService:
         if exists:
             raise BizError(ErrorCode.CONFLICT, "用户名已存在")
         role = Role.viewer.value
-        if invite_code and invite_code == settings.editor_invite_code:
-            role = Role.editor.value  # 邀请码匹配授予 editor（docs/06 §5.1）
+        if invite_code and invite_code.strip():
+            # 仅接受管理员生成且当前仍有效的邀请码；固定配置码不再有效。
+            if not editor_invite_service.is_valid(db, invite_code):
+                raise BizError(ErrorCode.PARAM_INVALID, "编辑邀请码无效或已过期")
+            role = Role.editor.value
         user = User(
             username=username,
             password_hash=hash_password(password),

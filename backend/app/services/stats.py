@@ -244,9 +244,8 @@ class StatsService:
                 trend_start.date(), today.date(), qa_trend_rows, fav_trend_rows
             ),
         }
-        # 普通用户（viewer）：只看内容规模 + 个人问答/收藏动态；
-        # 切片、审核质量、运行性能、入库流水等运营指标仅 editor/admin 可见。
-        if user is not None and getattr(user, "role", "viewer") not in ("admin", "editor"):
+        # 数据概览的全站版仅 admin 可见；viewer 和 editor 都只看个人问答/收藏动态。
+        if user is not None and getattr(user, "role", "viewer") != "admin":
             uid = user.id
             my_questions = db.scalar(
                 select(func.sum(DailyStat.question_count)).where(

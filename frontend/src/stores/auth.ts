@@ -14,7 +14,9 @@ export const useAuthStore = defineStore('auth', {
     user: getSavedUser(), // {id, username, real_name, role}
   }),
   getters: {
-    isLoggedIn: (s): boolean => !!s.token,
+    // 只认与 localStorage 一致的 token：401 时 http 层会先清 localStorage，
+    // 这样路由守卫能立即识别会话失效，不会把用户困在“已登录”的页面里。
+    isLoggedIn: (s): boolean => !!s.token && s.token === getToken(),
     role: (s): string => s.user?.role || 'viewer',
     displayName: (s): string => s.user?.real_name || s.user?.username || '未登录',
     canManage: (s): boolean => ['admin', 'editor'].includes(s.user?.role || ''),
@@ -43,7 +45,8 @@ export const useAuthStore = defineStore('auth', {
         this.user = user
         setSavedUser(user)
       } catch {
-        /* 401 已由 http 层处理 */
+        // token 已过期/无效：同步清理 Pinia 与 localStorage，交由路由回到登录页。
+        this.forceLogout()
       }
     },
     async logout() {
