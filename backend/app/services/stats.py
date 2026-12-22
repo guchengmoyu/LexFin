@@ -19,6 +19,7 @@ from app.models.chunk import DocumentChunk
 from app.models.daily_stat import DailyStat
 from app.models.document import Document
 from app.models.favorite import Favorite
+from app.models.news_favorite import NewsFavorite
 from app.models.knowledge_base import KnowledgeBase
 from app.models.knowledge_point import KnowledgePoint
 from app.models.qa import QAMessage, QASession
@@ -264,6 +265,9 @@ class StatsService:
             my_favorites = db.scalar(
                 select(func.count()).select_from(Favorite).where(Favorite.user_id == uid)
             ) or 0
+            my_news_favorites = db.scalar(
+                select(func.count()).select_from(NewsFavorite).where(NewsFavorite.user_id == uid)
+            ) or 0
             recent_sessions = db.scalars(
                 select(QASession)
                 .where(QASession.user_id == uid)
@@ -280,7 +284,7 @@ class StatsService:
                 "my_question_count": int(my_questions),
                 "my_question_today": int(my_questions_today),
                 "my_session_count": int(my_sessions),
-                "my_favorite_count": int(my_favorites),
+                "my_favorite_count": int(my_favorites) + int(my_news_favorites),
                 "category_distribution": [
                     {"category": r[0], "kps": int(r[1])} for r in category_rows
                 ],

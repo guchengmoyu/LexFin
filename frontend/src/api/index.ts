@@ -17,6 +17,9 @@ import type {
   KpSource,
   QaAskPayload,
   EditorInviteCodeInfo,
+  NewsFeed,
+  NewsItem,
+  UserSuggestion,
 } from '../types'
 
 const PREFIX = '/api/v1'
@@ -168,11 +171,70 @@ export const favoriteApi = {
 export const feedbackApi = {
   submit: (messageId: number | string, payload: Record<string, any>) =>
     request(`${PREFIX}/qa/messages/${messageId}/feedback`, { method: 'POST', body: payload }),
+  remove: (messageId: number | string) =>
+    request(`${PREFIX}/qa/messages/${messageId}/feedback`, { method: 'DELETE' }),
   list: (params: Record<string, any> = {}) => request(buildQuery(`${PREFIX}/qa/feedback`, params)),
+  updateStatus: (feedbackId: number, payload: Record<string, any>) =>
+    request(`${PREFIX}/qa/feedback/${feedbackId}`, { method: 'PUT', body: payload }),
   review: (payload: Record<string, any>) =>
     request(`${PREFIX}/qa/reviews`, { method: 'POST', body: payload }),
   reviewStats: (batchNo: string, targetType = 'answer') =>
     request(
       `${PREFIX}/qa/reviews/stats?batch_no=${encodeURIComponent(batchNo)}&target_type=${targetType}`,
+  ),
+}
+
+// ---------------------------------------------------------------- 近期金融资讯
+export const newsApi = {
+  feed: (params: { category?: string; q?: string; region?: string; date?: string } = {}) =>
+    request<NewsFeed>(buildQuery(`${PREFIX}/news`, params)),
+  refresh: () => request<NewsFeed>(`${PREFIX}/news/refresh`, { method: 'POST' }),
+}
+
+export const newsFavoriteApi = {
+  list: (page = 1, size = 10) =>
+    request(`${PREFIX}/favorites/news?page=${page}&size=${size}`),
+  add: (item: NewsItem) =>
+    request(`${PREFIX}/favorites/news`, {
+      method: 'POST',
+      body: {
+        news_id: item.id,
+        title: item.title,
+        summary: item.summary || '',
+        url: item.url,
+        source_key: item.source_key || '',
+        source_name: item.source_name || '',
+        publisher: item.publisher || null,
+        is_official: !!item.is_official,
+        category: item.category || 'market',
+        category_label: item.category_label || '市场资讯',
+        region: item.region || 'domestic',
+        region_label: item.region_label || '国内',
+        published_at: item.published_at || '',
+        published_ts: item.published_ts || 0,
+      },
+    }),
+  remove: (newsId: string) =>
+    request(`${PREFIX}/favorites/news/${encodeURIComponent(newsId)}`, { method: 'DELETE' }),
+}
+
+// ---------------------------------------------------------------- 意见建议直通车
+export const suggestionApi = {
+  create: (payload: { category: string; content: string }) =>
+    request<UserSuggestion>(`${PREFIX}/suggestions`, { method: 'POST', body: payload }),
+  mine: (page = 1, size = 5) =>
+    request<{ total: number; page: number; size: number; items: UserSuggestion[] }>(
+      `${PREFIX}/suggestions/mine?page=${page}&size=${size}`,
     ),
+  list: (params: Record<string, any> = {}) =>
+    request(
+      buildQuery(`${PREFIX}/suggestions`, {
+        status: params.status,
+        category: params.category,
+        page: params.page,
+        size: params.size,
+      }),
+    ),
+  update: (id: number, payload: { status: string; reply?: string }) =>
+    request<UserSuggestion>(`${PREFIX}/suggestions/${id}`, { method: 'PUT', body: payload }),
 }

@@ -29,6 +29,7 @@ interface NavItem {
 const NAVS: NavItem[] = [
   { name: 'chat', label: '智能问答', icon: '💬', base: '/chat', group: 'main' },
   { name: 'search', label: '检索条文', icon: '🔍', base: '/search', group: 'main' },
+  { name: 'news', label: '金融资讯', icon: '📰', base: '/news', group: 'main' },
   { name: 'documents', label: '文档管理', icon: '📄', base: '/documents', group: 'main', roles: ['editor', 'admin'] },
   { name: 'knowledge-base', label: '知识库', icon: '📚', base: '/knowledge-base', group: 'main', roles: ['editor', 'admin'] },
   { name: 'knowledge-points', label: '知识点', icon: '🧩', base: '/knowledge-points', group: 'main', roles: ['editor', 'admin'] },

@@ -252,6 +252,15 @@ class Settings(BaseSettings):
     llm_keep_alive: str = "24h"
     llm_keepalive_interval_s: int = 600
 
+    # ------------------------------------------------- 7.2 金融资讯（外部公开信息）
+    # 后台聚合公开渠道的近期金融/监管资讯，默认每 15 分钟刷新一次；仅作资讯参考，
+    # 不写入制度知识库，也不作为问答引用来源。
+    news_enabled: bool = True
+    news_refresh_interval_minutes: int = 15
+    news_http_timeout_s: int = 12
+    news_max_items: int = 80
+    news_max_age_days: int = 30
+
     # 关键词通道的「口语 → 术语」归一（docs/05 §2.4，开关见 app/rag/synonyms.py）
     synonym_enabled: bool = True
     # 归一后是否追加同义术语。实测「追加」会让 hit@1 从 0.717 掉到 0.667

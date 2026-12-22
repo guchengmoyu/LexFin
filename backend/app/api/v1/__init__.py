@@ -9,9 +9,11 @@ from app.api.v1 import (
     health,
     kb,
     knowledge_points,
+    news,
     qa,
     retrieve,
     stats,
+    suggestions,
     tasks,
 )
 
@@ -27,3 +29,5 @@ api_router.include_router(qa.router)
 api_router.include_router(favorites.router)
 api_router.include_router(feedback.router)
 api_router.include_router(stats.router)
+api_router.include_router(news.router)
+api_router.include_router(suggestions.router)

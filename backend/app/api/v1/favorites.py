@@ -7,10 +7,40 @@ from sqlalchemy.orm import Session
 from app.core.deps import get_current_user, get_db
 from app.core.response import success
 from app.models.user import User
-from app.schemas.misc import FavoriteCreate, FavoriteUpdate
+from app.schemas.misc import FavoriteCreate, FavoriteUpdate, NewsFavoriteCreate
 from app.services.favorite import favorite_service
+from app.services.news_favorite import news_favorite_service
 
 router = APIRouter(prefix="/favorites", tags=["09 Favorites"])
+
+
+@router.get("/news")
+def list_news_favorites(
+    page: int = Query(1, ge=1),
+    size: int = Query(10, ge=1, le=100),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """我的资讯收藏（与 /favorites 的问答收藏分开）。"""
+    return success(news_favorite_service.list(db, user, page, size))
+
+
+@router.post("/news")
+def add_news_favorite(
+    payload: NewsFavoriteCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    return success(news_favorite_service.add(db, user, payload.model_dump()))
+
+
+@router.delete("/news/{news_id}")
+def remove_news_favorite(
+    news_id: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    return success(news_favorite_service.remove(db, user, news_id))
 
 
 @router.get("")

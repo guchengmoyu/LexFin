@@ -10,7 +10,7 @@ from app.core.constants import Role
 from app.core.deps import get_current_user, get_db, require_role
 from app.core.response import success
 from app.models.user import User
-from app.schemas.misc import FeedbackCreate, ReviewCreate
+from app.schemas.misc import FeedbackCreate, FeedbackUpdate, ReviewCreate
 from app.services.favorite import feedback_service, review_service
 
 router = APIRouter(tags=["10 Feedback & Review"])
@@ -26,6 +26,16 @@ def submit_feedback(
     return success(feedback_service.submit(db, user, message_id, payload.model_dump()))
 
 
+@router.delete("/qa/messages/{message_id}/feedback")
+def withdraw_feedback(
+    message_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """撤回当前用户对答案的点赞/点踩。"""
+    return success(feedback_service.withdraw(db, user, message_id))
+
+
 @router.get("/qa/feedback")
 def list_feedback(
     status: Optional[str] = None,
@@ -38,6 +48,17 @@ def list_feedback(
 ):
     filters = {"status": status, "rating": rating, "reason": reason}
     return success(feedback_service.list(db, filters, page, size))
+
+
+@router.put("/qa/feedback/{feedback_id}")
+def update_feedback_status(
+    feedback_id: int,
+    payload: FeedbackUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_role(Role.editor)),
+):
+    """标记反馈为已处理/已忽略，或重新打开待处理。"""
+    return success(feedback_service.update_status(db, user, feedback_id, payload.model_dump()))
 
 
 @router.post("/qa/reviews")

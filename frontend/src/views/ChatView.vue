@@ -723,6 +723,10 @@ const FEEDBACK_REASONS: { value: FeedbackReason; label: string }[] = [
 ]
 
 async function submitFeedback(msg: ChatItem, rating: number) {
+  if (msg.feedbackRating === rating) {
+    await clearFeedback(msg)
+    return
+  }
   try {
     await feedbackApi.submit(msg.id, { rating })
     msg.feedbackRating = rating
@@ -731,7 +735,22 @@ async function submitFeedback(msg: ChatItem, rating: number) {
   }
 }
 
-function openFeedbackDlg(msg: ChatItem) {
+async function clearFeedback(msg: ChatItem) {
+  try {
+    await feedbackApi.remove(msg.id)
+    msg.feedbackRating = null
+    ElMessage.success('已取消反馈')
+  } catch (e: any) {
+    ElMessage.error(e?.message || '取消反馈失败')
+  }
+}
+
+async function openFeedbackDlg(msg: ChatItem) {
+  // 已点踩时再次点击即撤回；点赞后点击点踩则进入纠错弹窗并覆盖为点踩。
+  if (msg.feedbackRating === -1) {
+    await clearFeedback(msg)
+    return
+  }
   feedbackTarget.value = msg
   feedbackForm.reason = ''
   feedbackForm.comment = ''
@@ -951,13 +970,13 @@ onMounted(() => {
                 <el-button
                   size="small"
                   :type="msg.feedbackRating === 1 ? 'primary' : 'default'"
-                  title="点赞"
+                  :title="msg.feedbackRating === 1 ? '取消点赞' : '点赞'"
                   @click="submitFeedback(msg, 1)"
                 >👍</el-button>
                 <el-button
                   size="small"
                   :type="msg.feedbackRating === -1 ? 'primary' : 'default'"
-                  title="点踩/纠错"
+                  :title="msg.feedbackRating === -1 ? '取消点踩' : '点踩/纠错'"
                   @click="openFeedbackDlg(msg)"
                 >👎</el-button>
                 <el-button
@@ -967,8 +986,8 @@ onMounted(() => {
                   title="收藏答案"
                   @click="toggleFavorite(msg)"
                 />
-                <span v-if="msg.feedbackRating === 1" class="act-tip">已点赞</span>
-                <span v-else-if="msg.feedbackRating === -1" class="act-tip">已反馈</span>
+                <span v-if="msg.feedbackRating === 1" class="act-tip">已点赞 · 可取消</span>
+                <span v-else-if="msg.feedbackRating === -1" class="act-tip">已反馈 · 可取消</span>
                 <span v-if="msg.favorited" class="act-tip">已收藏</span>
               </div>
             </div>

@@ -129,6 +129,9 @@ class FeedbackService:
             feedback.reason = payload.get("reason")
             feedback.comment = payload.get("comment")
             feedback.status = "open"
+            feedback.handled_by = None
+            feedback.handled_at = None
+            feedback.handle_note = None
             feedback.updated_at = now()
         else:
             feedback = QAFeedback(
@@ -151,6 +154,45 @@ class FeedbackService:
             "created_at": feedback.created_at.strftime("%Y-%m-%d %H:%M:%S"),
         }
 
+    def withdraw(self, db: Session, user: User, message_id: int) -> dict:
+        """撤回当前用户对某条答案的点赞/点踩；重复撤回保持幂等。"""
+        message = db.get(QAMessage, message_id)
+        if message is None:
+            raise BizError(ErrorCode.NOT_FOUND, "消息不存在")
+        feedback = db.scalar(
+            select(QAFeedback).where(
+                QAFeedback.user_id == user.id, QAFeedback.message_id == message_id
+            )
+        )
+        if feedback is None:
+            return {"message_id": message_id, "deleted": False}
+        db.delete(feedback)
+        db.commit()
+        return {"message_id": message_id, "deleted": True}
+
+    def update_status(
+        self, db: Session, handler: User, feedback_id: int, payload: dict
+    ) -> dict:
+        """由编辑者/管理员处理反馈；open 会清空原处理记录。"""
+        feedback = db.get(QAFeedback, feedback_id)
+        if feedback is None:
+            raise BizError(ErrorCode.NOT_FOUND, "反馈不存在")
+        status = payload["status"]
+        if status == "open":
+            feedback.status = "open"
+            feedback.handled_by = None
+            feedback.handled_at = None
+            feedback.handle_note = None
+        else:
+            feedback.status = status
+            feedback.handled_by = handler.id
+            feedback.handled_at = now()
+            feedback.handle_note = (payload.get("handle_note") or "").strip() or None
+        feedback.updated_at = now()
+        db.commit()
+        db.refresh(feedback)
+        return self._feedback_item(db, feedback)
+
     def list(self, db: Session, filters: dict, page: int, size: int) -> dict:
         query = select(QAFeedback)
         if filters.get("status"):
@@ -165,21 +207,26 @@ class FeedbackService:
         ).all()
         items = []
         for f in rows:
-            message = db.get(QAMessage, f.message_id)
-            items.append(
-                {
-                    "id": f.id,
-                    "message_id": f.message_id,
-                    "user_id": f.user_id,
-                    "rating": f.rating,
-                    "reason": f.reason,
-                    "comment": f.comment,
-                    "status": f.status,
-                    "answer_digest": (message.content[:200] if message else None),
-                    "created_at": f.created_at.strftime("%Y-%m-%d %H:%M:%S"),
-                }
-            )
+            items.append(self._feedback_item(db, f))
         return paged_result(total or 0, page, size, items)
+
+    @staticmethod
+    def _feedback_item(db: Session, f: QAFeedback) -> dict:
+        message = db.get(QAMessage, f.message_id)
+        return {
+            "id": f.id,
+            "message_id": f.message_id,
+            "user_id": f.user_id,
+            "rating": f.rating,
+            "reason": f.reason,
+            "comment": f.comment,
+            "status": f.status,
+            "answer_digest": (message.content[:200] if message else None),
+            "handled_by": f.handled_by,
+            "handled_at": f.handled_at.strftime("%Y-%m-%d %H:%M:%S") if f.handled_at else None,
+            "handle_note": f.handle_note,
+            "created_at": f.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+        }
 
 
 class ReviewService:

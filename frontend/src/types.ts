@@ -398,6 +398,72 @@ export interface FeedbackItem {
   reason?: FeedbackReason
   comment?: string
   status?: FeedbackStatus
+  handled_by?: number | null
+  handled_at?: string | null
+  handle_note?: string | null
   created_at?: string
   [key: string]: any
+}
+
+// ---------------- 近期金融资讯 ----------------
+export interface NewsItem {
+  id: string
+  title: string
+  summary: string
+  url: string
+  source_key: string
+  source_name: string
+  publisher?: string
+  is_official: boolean
+  published_at: string
+  published_ts: number
+  category: 'policy' | 'market'
+  category_label: string
+  region: 'domestic' | 'overseas'
+  region_label: string
+  is_favorited?: boolean
+  favorited_at?: string | null
+}
+
+export interface NewsSourceStatus {
+  key: string
+  name: string
+  ok: boolean
+  count: number
+  error?: string | null
+}
+
+export interface NewsFeed {
+  items: NewsItem[]
+  total: number
+  filtered_total?: number
+  updated_at?: string | null
+  last_attempt_at?: string | null
+  next_refresh_at?: string | null
+  refresh_interval_minutes: number
+  last_error?: string | null
+  sources: NewsSourceStatus[]
+  categories: Array<{ key: string; label: string; count: number }>
+  regions: Array<{ key: string; label: string; count: number }>
+  notice: string
+}
+
+// ---------------- 用户直接提交的意见与建议 ----------------
+export type SuggestionCategory = 'feature' | 'content' | 'experience' | 'other'
+export type SuggestionStatus = 'open' | 'handled' | 'ignored'
+
+export interface UserSuggestion {
+  id: number
+  user_id: number
+  username?: string | null
+  real_name?: string | null
+  category: SuggestionCategory
+  category_label?: string
+  content: string
+  status: SuggestionStatus
+  handled_by?: number | null
+  handled_at?: string | null
+  reply?: string | null
+  created_at?: string
+  updated_at?: string
 }

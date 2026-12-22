@@ -294,6 +294,32 @@ CREATE TABLE IF NOT EXISTS `favorite` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '收藏表';
 
 -- -----------------------------------------------------------------------------
+-- 11b. news_favorite · 金融资讯收藏（与问答 favorite 分开存储）
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `news_favorite` (
+    `id`            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id`       BIGINT UNSIGNED NOT NULL,
+    `news_id`       VARCHAR(32)     NOT NULL,
+    `title`         VARCHAR(500)    NOT NULL,
+    `summary`       VARCHAR(1000)   DEFAULT NULL,
+    `url`           VARCHAR(1000)   NOT NULL,
+    `source_key`    VARCHAR(50)     DEFAULT NULL,
+    `source_name`   VARCHAR(100)    DEFAULT NULL,
+    `publisher`     VARCHAR(200)    DEFAULT NULL,
+    `is_official`   TINYINT(1)      NOT NULL DEFAULT 0,
+    `category`      VARCHAR(20)     NOT NULL DEFAULT 'market',
+    `category_label` VARCHAR(50)    NOT NULL DEFAULT '市场资讯',
+    `region`        VARCHAR(20)     NOT NULL DEFAULT 'domestic',
+    `region_label`  VARCHAR(20)     NOT NULL DEFAULT '国内',
+    `published_at`  VARCHAR(40)     DEFAULT NULL,
+    `published_ts`  BIGINT          NOT NULL DEFAULT 0,
+    `created_at`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_news_user` (`user_id`, `news_id`),
+    KEY `idx_news_fav_user_time` (`user_id`, `created_at`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '金融资讯收藏表';
+
+-- -----------------------------------------------------------------------------
 -- 12. qa_feedback · 答案反馈
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `qa_feedback` (
@@ -315,6 +341,26 @@ CREATE TABLE IF NOT EXISTS `qa_feedback` (
     KEY `idx_status` (`status`),
     KEY `idx_rating` (`rating`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '答案反馈表';
+
+-- -----------------------------------------------------------------------------
+-- 12b. user_suggestion · 用户直接提交的意见建议（不绑定问答消息）
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `user_suggestion` (
+    `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id`     BIGINT UNSIGNED NOT NULL,
+    `category`    VARCHAR(32)     NOT NULL DEFAULT 'other' COMMENT 'feature/content/experience/other',
+    `content`     VARCHAR(1000)   NOT NULL,
+    `status`      VARCHAR(16)     NOT NULL DEFAULT 'open'  COMMENT 'open/handled/ignored',
+    `handled_by`  BIGINT UNSIGNED DEFAULT NULL,
+    `handled_at`  DATETIME        DEFAULT NULL,
+    `reply`       VARCHAR(1000)   DEFAULT NULL,
+    `created_at`  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_suggestion_user` (`user_id`, `created_at`),
+    KEY `idx_suggestion_status` (`status`),
+    KEY `idx_suggestion_category` (`category`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '用户意见建议表';
 
 -- -----------------------------------------------------------------------------
 -- 13. qa_review · 人工校验记录（★ 85% 准确率的数据来源）

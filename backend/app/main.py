@@ -101,9 +101,11 @@ async def on_startup() -> None:
 
     await _warmup_models()
     _start_keepalive()
+    _start_news_scheduler()
 
 
 _keepalive_task = None
+_news_task = None
 
 
 def _start_keepalive() -> None:
@@ -135,11 +137,26 @@ async def _keepalive_loop() -> None:
         await asyncio.sleep(settings.llm_keepalive_interval_s)
 
 
+def _start_news_scheduler() -> None:
+    """后台定时刷新近期金融资讯（外部公开源；失败不影响主服务）。"""
+    global _news_task
+    if not settings.news_enabled:
+        logger.info("金融资讯后台刷新已关闭（NEWS_ENABLED=false）")
+        return
+    if _news_task and not _news_task.done():
+        return
+    from app.services.news import news_scheduler_loop
+
+    _news_task = asyncio.create_task(news_scheduler_loop())
+
+
 @app.on_event("shutdown")
 async def on_shutdown() -> None:
-    global _keepalive_task
+    global _keepalive_task, _news_task
     if _keepalive_task and not _keepalive_task.done():
         _keepalive_task.cancel()
+    if _news_task and not _news_task.done():
+        _news_task.cancel()
 
 
 async def _warmup_models() -> None:

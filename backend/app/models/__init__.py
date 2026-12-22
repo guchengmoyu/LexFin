@@ -11,9 +11,11 @@ from app.models.knowledge_point import (  # noqa: F401
 )
 from app.models.qa import QACitation, QAMessage, QASession  # noqa: F401
 from app.models.favorite import Favorite  # noqa: F401
+from app.models.news_favorite import NewsFavorite  # noqa: F401
 from app.models.daily_stat import DailyStat  # noqa: F401
 from app.models.editor_invite_code import EditorInviteCode  # noqa: F401
 from app.models.feedback import QAFeedback  # noqa: F401
+from app.models.suggestion import UserSuggestion  # noqa: F401
 from app.models.task import IngestTask, QAReview  # noqa: F401
 from app.models.system_config import SystemConfig  # noqa: F401
 from app.models.operation_log import OperationLog  # noqa: F401
@@ -31,9 +33,11 @@ __all__ = [
     "QAMessage",
     "QACitation",
     "Favorite",
+    "NewsFavorite",
     "DailyStat",
     "EditorInviteCode",
     "QAFeedback",
+    "UserSuggestion",
     "QAReview",
     "IngestTask",
     "SystemConfig",

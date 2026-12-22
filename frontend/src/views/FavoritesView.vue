@@ -3,15 +3,15 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowLeft, Delete, Plus, Check } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { favoriteApi, kpApi, documentApi, qaApi } from '../api'
+import { favoriteApi, kpApi, documentApi, qaApi, newsFavoriteApi } from '../api'
 import { useAuthStore } from '../stores/auth'
 import { parseAnswer, plainAnswer } from '../utils/answerText'
-import type { FavoriteItem } from '../types'
+import type { FavoriteItem, NewsItem } from '../types'
 
 const router = useRouter()
 const auth = useAuthStore()
 
-const tab = ref<'fav' | 'study' | 'recommend'>('fav')
+const tab = ref<'fav' | 'news' | 'study' | 'recommend'>('fav')
 
 // ---------------------------------------------------------------- 我的收藏（原有功能）
 const list = ref<FavoriteItem[]>([])
@@ -49,6 +49,43 @@ async function remove(item: FavoriteItem): Promise<void> {
     load()
   } catch (e: any) {
     ElMessage.error(e.message || '删除失败')
+  }
+}
+
+// ---------------------------------------------------------------- 资讯收藏（独立于问答收藏）
+const newsList = ref<NewsItem[]>([])
+const newsTotal = ref(0)
+const newsPage = ref(1)
+const newsSize = ref(10)
+const newsLoading = ref(false)
+
+async function loadNewsFavorites(): Promise<void> {
+  newsLoading.value = true
+  try {
+    const data: any = await newsFavoriteApi.list(newsPage.value, newsSize.value)
+    newsList.value = data.items || []
+    newsTotal.value = data.total || 0
+  } catch (e: any) {
+    ElMessage.error(e.message || '加载资讯收藏失败')
+  } finally {
+    newsLoading.value = false
+  }
+}
+
+async function removeNewsFavorite(item: NewsItem): Promise<void> {
+  const ok = await ElMessageBox.confirm(`取消收藏「${item.title}」？`, '提示', {
+    type: 'warning',
+  })
+    .then(() => true)
+    .catch(() => false)
+  if (!ok) return
+  try {
+    await newsFavoriteApi.remove(item.id)
+    if (newsList.value.length === 1 && newsPage.value > 1) newsPage.value -= 1
+    await loadNewsFavorites()
+    ElMessage.success('已取消收藏')
+  } catch (e: any) {
+    ElMessage.error(e.message || '取消收藏失败')
   }
 }
 
@@ -184,6 +221,7 @@ function openDoc(id: number) {
 
 onMounted(() => {
   load()
+  loadNewsFavorites()
   loadStudy()
   loadRecommend()
 })
@@ -194,12 +232,13 @@ onMounted(() => {
     <header class="doc-header">
       <div>
         <h1>我的收藏</h1>
-        <p>收藏的问答、个人学习清单与推荐阅读</p>
+        <p>问答收藏与金融资讯收藏分开管理，另含个人学习清单与推荐阅读</p>
       </div>
     </header>
 
     <div class="tabs">
-      <button class="tab" :class="{ active: tab === 'fav' }" @click="tab = 'fav'">我的收藏</button>
+      <button class="tab" :class="{ active: tab === 'fav' }" @click="tab = 'fav'">问答收藏</button>
+      <button class="tab" :class="{ active: tab === 'news' }" @click="tab = 'news'">资讯收藏</button>
       <button class="tab" :class="{ active: tab === 'study' }" @click="tab = 'study'">学习清单</button>
       <button class="tab" :class="{ active: tab === 'recommend' }" @click="tab = 'recommend'">推荐阅读</button>
     </div>
@@ -297,6 +336,52 @@ onMounted(() => {
             />
           </div>
         </template>
+    </template>
+
+    <!-- ==================== 资讯收藏 ==================== -->
+    <template v-else-if="tab === 'news'">
+      <div v-if="newsLoading" class="empty-tip">加载中…</div>
+      <el-empty v-else-if="!newsList.length" description="暂无资讯收藏，去「金融资讯」点击「收藏」" />
+      <template v-else>
+        <div class="news-fav-list">
+          <article v-for="n in newsList" :key="n.id" class="panel news-fav-card">
+            <div class="news-fav-meta">
+              <el-tag size="small" :type="n.region === 'overseas' ? 'warning' : 'success'">
+                {{ n.region_label || (n.region === 'overseas' ? '海外' : '国内') }}
+              </el-tag>
+              <el-tag size="small" :type="n.category === 'policy' ? 'danger' : 'primary'">
+                {{ n.category_label || (n.category === 'policy' ? '制度 / 监管' : '市场资讯') }}
+              </el-tag>
+              <span class="news-fav-source">{{ n.publisher || n.source_name }}</span>
+              <span class="news-fav-dot">·</span>
+              <span>{{ n.published_at }}</span>
+              <el-tag v-if="n.is_official" size="small" type="warning" effect="plain">官方来源</el-tag>
+            </div>
+            <a class="news-fav-title" :href="n.url" target="_blank" rel="noopener noreferrer">
+              {{ n.title }} ↗
+            </a>
+            <p v-if="n.summary" class="news-fav-summary">{{ n.summary }}</p>
+            <div class="news-fav-foot">
+              <span>来自 {{ n.source_name }}</span>
+              <span v-if="n.favorited_at" class="news-fav-saved">收藏于 {{ n.favorited_at }}</span>
+              <a class="news-fav-origin" :href="n.url" target="_blank" rel="noopener noreferrer">查看原文</a>
+              <el-button size="small" type="danger" plain :icon="Delete" @click="removeNewsFavorite(n)">
+                取消收藏
+              </el-button>
+            </div>
+          </article>
+        </div>
+        <div v-if="newsTotal > newsSize" class="pagination">
+          <el-pagination
+            background
+            layout="total, prev, pager, next"
+            :total="newsTotal"
+            :page-size="newsSize"
+            v-model:current-page="newsPage"
+            @current-change="loadNewsFavorites"
+          />
+        </div>
+      </template>
     </template>
 
     <!-- ==================== 学习清单 ==================== -->
@@ -506,4 +591,18 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
 }
+
+/* 资讯收藏：与问答收藏的两栏详情式布局区分，按资讯卡片纵向排列 */
+.news-fav-list { display: flex; flex-direction: column; gap: 10px; }
+.news-fav-card { padding: 15px 18px; }
+.news-fav-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text-3); font-size: 12px; }
+.news-fav-source { color: var(--text-2); font-weight: 500; }
+.news-fav-dot { color: var(--text-3); }
+.news-fav-title { display: inline-block; margin-top: 8px; color: var(--text-1); font-size: 16px; line-height: 1.55; font-weight: 600; text-decoration: none; }
+.news-fav-title:hover { color: var(--primary); text-decoration: underline; }
+.news-fav-summary { margin: 6px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.7; }
+.news-fav-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; color: var(--text-3); font-size: 12px; }
+.news-fav-saved { color: var(--text-3); }
+.news-fav-origin { margin-left: auto; color: var(--primary); text-decoration: none; }
+.news-fav-origin:hover { text-decoration: underline; }
 </style>
