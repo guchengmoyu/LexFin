@@ -105,7 +105,8 @@ export const taskApi = {
 // ---------------------------------------------------------------- 问答与会话
 export const qaApi = {
   ask: (payload: QaAskPayload) => request(`${PREFIX}/qa/ask`, { method: 'POST', body: payload }),
-  sessions: (page = 1, size = 50) => request(`${PREFIX}/qa/sessions?page=${page}&size=${size}`),
+  sessions: (page = 1, size = 50, filters?: Record<string, any>) =>
+    request(buildQuery(`${PREFIX}/qa/sessions`, { page, size, ...(filters || {}) })),
   sessionDetail: (sessionNo: string) => request(`${PREFIX}/qa/sessions/${sessionNo}`),
   deleteSession: (sessionNo: string) =>
     request(`${PREFIX}/qa/sessions/${sessionNo}`, { method: 'DELETE' }),

@@ -5,6 +5,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Promotion, Star, StarFilled, VideoPause } from '@element-plus/icons-vue'
 import { qaApi, documentApi, feedbackApi, favoriteApi, kpApi } from '../api'
 import { streamAsk } from '../api/sse'
+import { useAuthStore } from '../stores/auth'
 import { useKbStore } from '../stores/kb'
 import { parseAnswer } from '../utils/answerText'
 import type {
@@ -20,6 +21,7 @@ import type {
 } from '../types'
 
 const kbStore = useKbStore()
+const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -43,11 +45,20 @@ interface ChatItem {
 // ---------------------------------------------------------------- 状态
 const sessions = ref<SessionSummary[]>([])
 const currentSessionNo = ref<string | null>(null)
+const currentSessionOwnerId = ref<number | null>(null)
+const currentSessionOwnerName = ref('')
 const messages = ref<ChatItem[]>([])
 const question = ref('')
 const sending = ref(false)
 const loadingSession = ref(false)
 const sessionsLoading = ref(false)
+// 管理员从“问答历史”进入其他用户的会话时只读回看，不能续问或反馈。
+const readonlyHistory = computed(
+  () =>
+    auth.isAdmin &&
+    currentSessionOwnerId.value !== null &&
+    currentSessionOwnerId.value !== auth.user?.id,
+)
 
 const settings = reactive({
   kbIds: [] as number[],
@@ -470,7 +481,8 @@ async function downloadCitation(c: any) {
 async function loadSessions() {
   sessionsLoading.value = true
   try {
-    const data = await qaApi.sessions(1, 50)
+    // 管理员历史页可看全站会话，但侧栏只列自己的，避免聊天工作区混入他人会话。
+    const data = await qaApi.sessions(1, 50, auth.user?.id ? { user_id: auth.user.id } : undefined)
     sessions.value = data.items || []
   } catch {
     /* 忽略 */
@@ -482,6 +494,8 @@ async function loadSessions() {
 function newChat() {
   if (sending.value) return
   currentSessionNo.value = null
+  currentSessionOwnerId.value = null
+  currentSessionOwnerName.value = ''
   messages.value = []
   selectedCite.value = null
   resetSourceView()
@@ -499,6 +513,8 @@ async function loadSessionNo(sessionNo: string) {
   try {
     const data = await qaApi.sessionDetail(sessionNo)
     currentSessionNo.value = sessionNo
+    currentSessionOwnerId.value = typeof data.user_id === 'number' ? data.user_id : null
+    currentSessionOwnerName.value = data.username || ''
     messages.value = ((data.messages || data.items || []) as any[]).map((m): ChatItem => ({
       id: m.message_id,
       role: m.role,
@@ -609,6 +625,10 @@ function newPlaceholder(): ChatItem {
 }
 
 async function send(text?: string) {
+  if (readonlyHistory.value) {
+    ElMessage.info('正在查看他人历史，仅可回看，不能继续提问')
+    return
+  }
   const q = (text ?? question.value).trim()
   if (!q || sending.value) return
   if (q.length > 500) {
@@ -911,7 +931,7 @@ onMounted(() => {
               </div>
 
               <!-- 拒答建议检索词 -->
-              <div v-if="msg.done?.suggestions?.length" class="suggestions">
+              <div v-if="msg.done?.suggestions?.length && !readonlyHistory" class="suggestions">
                 <span class="sug-label">建议尝试：</span>
                 <el-button
                   v-for="s in msg.done.suggestions"
@@ -924,7 +944,10 @@ onMounted(() => {
               </div>
 
               <!-- 反馈与收藏（仅真实消息 id，本地占位 id 不展示） -->
-              <div v-if="msg.done && !msg.streaming && typeof msg.id === 'number'" class="msg-actions">
+              <div
+                v-if="msg.done && !msg.streaming && typeof msg.id === 'number' && !readonlyHistory"
+                class="msg-actions"
+              >
                 <el-button
                   size="small"
                   :type="msg.feedbackRating === 1 ? 'primary' : 'default'"
@@ -956,7 +979,13 @@ onMounted(() => {
       </div>
 
       <!-- ============ 输入区 ============ -->
-      <div class="composer">
+      <div v-if="readonlyHistory" class="readonly-history">
+        <span class="readonly-badge">只读回看</span>
+        <span>
+          正在查看用户 #{{ currentSessionOwnerId }}<template v-if="currentSessionOwnerName">（{{ currentSessionOwnerName }}）</template>的历史会话，不能继续提问或反馈。
+        </span>
+      </div>
+      <div v-else class="composer">
         <div class="composer-settings">
           <div class="kb-picker">
             <span class="picker-label">知识库</span>
@@ -1670,6 +1699,26 @@ onMounted(() => {
 }
 
 /* ---------------- 输入区 ---------------- */
+.readonly-history {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2, #f5f7fa);
+  padding: 16px 8%;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.readonly-badge {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e8f1ff;
+  color: var(--primary);
+  font-weight: 600;
+}
+
 .composer {
   border-top: 1px solid var(--border);
   background: var(--surface);

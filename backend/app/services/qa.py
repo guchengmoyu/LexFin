@@ -10,14 +10,15 @@ import asyncio
 import json
 import re
 import time
+from datetime import datetime, timedelta
 from typing import Any, AsyncIterator, Dict, List, Optional, Sequence, Tuple
 
 from loguru import logger
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.constants import AnswerType, ErrorCode
+from app.core.constants import AnswerType, ErrorCode, Role
 from app.core.exceptions import BizError
 from app.models.favorite import Favorite
 from app.models.feedback import QAFeedback
@@ -670,24 +671,76 @@ class QaService:
         )
 
     # ================================================================ 会话
-    def list_sessions(self, db: Session, user: User, page: int, size: int) -> dict:
+    def list_sessions(
+        self,
+        db: Session,
+        user: User,
+        page: int,
+        size: int,
+        keyword: Optional[str] = None,
+        date_str: Optional[str] = None,
+        user_id: Optional[int] = None,
+    ) -> dict:
+        """分页查询历史会话。
+
+        普通用户始终只能查自己的记录；管理员默认查看全体用户的记录，并可通过
+        ``user_id`` 缩小到指定用户。``keyword`` 同时匹配会话标题和问答正文，
+        ``date_str`` 按界面显示的“最后活跃时间”精确到自然日筛选。
+        """
         from app.core.response import paged
 
-        total = db.scalar(
-            select(func.count()).select_from(QASession).where(QASession.user_id == user.id)
-        ) or 0
+        filters = []
+        if user.role == Role.admin.value:
+            # 管理员视图默认查看全部用户；输入用户编号后再缩小到指定用户。
+            if user_id is not None:
+                filters.append(QASession.user_id == user_id)
+        else:
+            if user_id is not None and user_id != user.id:
+                raise BizError(ErrorCode.FORBIDDEN, "仅管理员可按用户编号筛选")
+            filters.append(QASession.user_id == user.id)
+        kw = (keyword or "").strip()
+        if kw:
+            # autoescape 避免用户输入的 % / _ 被当作 LIKE 通配符。
+            filters.append(
+                or_(
+                    QASession.title.contains(kw, autoescape=True),
+                    exists(
+                        select(QAMessage.id).where(
+                            QAMessage.session_id == QASession.id,
+                            QAMessage.content.contains(kw, autoescape=True),
+                        )
+                    ),
+                )
+            )
+        if date_str:
+            try:
+                day_start = datetime.strptime(date_str.strip(), "%Y-%m-%d")
+            except ValueError:
+                raise BizError(ErrorCode.PARAM_INVALID, "日期格式应为 YYYY-MM-DD")
+            filters.append(QASession.last_active_at >= day_start)
+            filters.append(QASession.last_active_at < day_start + timedelta(days=1))
+
+        total = db.scalar(select(func.count()).select_from(QASession).where(*filters)) or 0
         rows = db.scalars(
             select(QASession)
-            .where(QASession.user_id == user.id)
-            .order_by(QASession.last_active_at.desc())
+            .where(*filters)
+            .order_by(QASession.last_active_at.desc(), QASession.id.desc())
             .offset((page - 1) * size)
             .limit(size)
         ).all()
+        names: Dict[int, str] = {}
+        owner_ids = {s.user_id for s in rows}
+        if owner_ids:
+            names = dict(
+                db.execute(select(User.id, User.username).where(User.id.in_(owner_ids))).all()
+            )
         items = [
             {
                 "session_no": s.session_no,
                 "title": s.title,
                 "kb_id": s.kb_id,
+                "user_id": s.user_id,
+                "username": names.get(s.user_id),
                 "message_count": s.message_count,
                 "last_active_at": s.last_active_at.strftime("%Y-%m-%d %H:%M:%S")
                 if s.last_active_at
@@ -698,7 +751,10 @@ class QaService:
         return paged(total, page, size, items)
 
     def session_detail(self, db: Session, user: User, session_no: str) -> dict:
-        session = self._get_session(db, user, session_no)
+        session = self._get_session(db, user, session_no, allow_admin=True)
+        # 管理员查看他人会话时，收藏/反馈状态应以会话所有者为口径，
+        # 不能误用管理员自己的点赞收藏记录。
+        owner_id = session.user_id
         messages = db.scalars(
             select(QAMessage)
             .where(QAMessage.session_id == session.id)
@@ -727,13 +783,13 @@ class QaService:
                     db.scalar(
                         select(func.count())
                         .select_from(Favorite)
-                        .where(Favorite.user_id == user.id, Favorite.message_id == m.id)
+                        .where(Favorite.user_id == owner_id, Favorite.message_id == m.id)
                     )
                     or 0
                 ) > 0
                 fb = db.scalar(
                     select(QAFeedback).where(
-                        QAFeedback.user_id == user.id, QAFeedback.message_id == m.id
+                        QAFeedback.user_id == owner_id, QAFeedback.message_id == m.id
                     )
                 )
                 item["feedback"] = (
@@ -746,6 +802,8 @@ class QaService:
             "session_no": session.session_no,
             "title": session.title,
             "kb_id": session.kb_id,
+            "user_id": session.user_id,
+            "username": db.scalar(select(User.username).where(User.id == session.user_id)),
             "created_at": session.created_at.strftime("%Y-%m-%d %H:%M:%S")
             if session.created_at
             else None,
@@ -753,7 +811,7 @@ class QaService:
         }
 
     def delete_session(self, db: Session, user: User, session_no: str) -> dict:
-        session = self._get_session(db, user, session_no)
+        session = self._get_session(db, user, session_no, allow_admin=True)
         db.query(QAMessage).filter(QAMessage.session_id == session.id).delete()
         db.delete(session)
         db.commit()
@@ -810,11 +868,13 @@ class QaService:
         db.refresh(session)
         return session
 
-    def _get_session(self, db: Session, user: User, session_no: str) -> QASession:
+    def _get_session(
+        self, db: Session, user: User, session_no: str, *, allow_admin: bool = False
+    ) -> QASession:
         session = db.scalar(select(QASession).where(QASession.session_no == session_no))
         if session is None:
             raise BizError(ErrorCode.SESSION_NOT_FOUND, "会话不存在")
-        if session.user_id != user.id:
+        if session.user_id != user.id and not (allow_admin and user.role == Role.admin.value):
             raise BizError(ErrorCode.FORBIDDEN, "无操作权限")
         return session
 

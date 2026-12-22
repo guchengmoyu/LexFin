@@ -367,6 +367,8 @@ export interface ChatMessage {
 export interface SessionSummary {
   session_no: string
   title?: string
+  user_id?: number
+  username?: string
   message_count?: number
   created_at?: string
   updated_at?: string

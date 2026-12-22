@@ -109,10 +109,23 @@ async def ask_stream(
 def list_sessions(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
+    keyword: Optional[str] = Query(None, max_length=100, description="匹配会话标题或问答正文"),
+    date: Optional[str] = Query(None, max_length=20, description="最后活跃日期，格式 YYYY-MM-DD"),
+    user_id: Optional[int] = Query(None, ge=1, description="仅管理员可用：按用户编号筛选"),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return success(qa_service.list_sessions(db, user, page, size))
+    return success(
+        qa_service.list_sessions(
+            db,
+            user,
+            page,
+            size,
+            keyword=keyword.strip() if keyword else None,
+            date_str=date.strip() if date else None,
+            user_id=user_id,
+        )
+    )
 
 
 @router.get("/qa/sessions/{session_no}")

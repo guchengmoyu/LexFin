@@ -3,7 +3,10 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Star, StarFilled } from '@element-plus/icons-vue'
 import { qaApi, feedbackApi, favoriteApi } from '../api'
+import { useAuthStore } from '../stores/auth'
 import { plainAnswer } from '../utils/answerText'
+
+const auth = useAuthStore()
 
 /**
  * 意见反馈（用户侧入口）：
@@ -33,7 +36,7 @@ const REASONS: Record<string, string> = {
 async function load() {
   loading.value = true
   try {
-    const data: any = await qaApi.sessions(1, 5)
+    const data: any = await qaApi.sessions(1, 5, auth.user?.id ? { user_id: auth.user.id } : undefined)
     const sessions: any[] = data.items || []
     const details = await Promise.allSettled(
       sessions.map((s) => qaApi.sessionDetail(s.session_no)),
