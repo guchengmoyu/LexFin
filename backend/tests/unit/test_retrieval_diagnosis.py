@@ -68,6 +68,15 @@ def test_keyword_metadata_constraints():
     assert not _in_scope(item, None, ["effective"])
 
 
+def test_long_milvus_label_uses_only_the_generated_header():
+    from app.rag.indexer import row_to_item
+    label = "第一百四十七条~第一百四十九条"
+    row = {"content": f"【公司法｜第六章 {label}】\n正文", "article_no": ""}
+    assert row_to_item(row).article_no == label
+    assert row_to_item(dict(row, article_no="第四条")).article_no == "第四条"
+    assert row_to_item({"content": f"正文\n【公司法｜{label}】"}).article_no is None
+
+
 def test_rank_requires_title():
     items = [dict(doc_title=t, article_no="第一条~第三条") for t in ["甲", "乙"]]
     assert first_hit(items, "乙", "第二条") == 2

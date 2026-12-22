@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, List, Optional, Sequence
 
 from loguru import logger
@@ -261,6 +262,16 @@ def build_filter(
 def row_to_item(row: Dict[str, Any]) -> RetrievedItem:
     """Milvus 行 → RetrievedItem（content 冗余免回表 MySQL，docs/03 §3.2）。"""
     source_type = row.get("source_type", "chunk")
+    article_no = row.get("article_no") or None
+    if source_type == "chunk" and not article_no:
+        # Long ranges exceed the 32-byte scalar. Read only the structured
+        # prefix produced by Chunker.build_prefix, never the quoted body.
+        header, sep, _ = (row.get("content") or "").partition("\n")
+        if sep and header.startswith("【"):
+            label = r"第[零〇一二三四五六七八九十百千0-9]+条"
+            match = re.search(rf"(?:【|｜| )({label}~{label})】$", header)
+            if match:
+                article_no = match[1]
     return RetrievedItem(
         source_type=source_type,
         source_id=int(row.get("source_id") or 0),
@@ -268,7 +279,7 @@ def row_to_item(row: Dict[str, Any]) -> RetrievedItem:
         document_id=int(row.get("document_id") or 0),
         category=row.get("category") or "",
         timeliness=row.get("timeliness") or "unknown",
-        article_no=row.get("article_no") or None,
+        article_no=article_no,
         page_no=int(row.get("page_no") or 0) or None,
         chunk_index=int(row.get("chunk_index") or -1),
         content=row.get("content") or "",
