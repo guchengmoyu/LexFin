@@ -141,6 +141,7 @@ export interface OcrScanPage {
   paragraphs: string[]
   text_layer_text: string
   ocr_text: string
+  grid?: { clockwise: number; columns: number; rows: { text: string; rowspan: number }[][] } | null
   text_layer_chars: number
   ocr_chars: number
   image_count: number

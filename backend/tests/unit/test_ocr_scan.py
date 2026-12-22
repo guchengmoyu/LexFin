@@ -87,6 +87,11 @@ def fake_ocr(monkeypatch):
     return calls
 
 
+def test_text_never_initializes_ocr(monkeypatch):
+    monkeypatch.setattr(ocr_engine, "available", lambda: pytest.fail("unexpected OCR init"))
+    assert scan_preview("digital.pdf", _text_pdf())["parse_method"] == "text"
+
+
 def test_text_pdf_skips_ocr_without_force(fake_ocr):
     result = scan_preview("digital.pdf", _text_pdf())
 

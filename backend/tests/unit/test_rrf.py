@@ -159,7 +159,7 @@ def test_rrf_fuse_multi_sums_weighted_channels(make_item):
 
 
 @pytest.mark.unit
-def test_score_norm_is_route_count_invariant(make_item, make_citation):
+def test_score_norm_is_route_count_invariant(make_item, make_citation, monkeypatch):
     """回归：可信度不得随「这次跑了几路检索」（扩展缓存冷热）漂移。
 
     复现路径：冷启动时检索式扩展没等到（350ms 竞速超时）→ 只走原问题 1 路；
@@ -187,6 +187,10 @@ def test_score_norm_is_route_count_invariant(make_item, make_citation):
     assert warm[0].score > cold[0].score * 2.5, "原始分确实被路数放大（这就是漂移的来源）"
     assert warm[0].score_norm == pytest.approx(cold[0].score_norm), "归一化后必须与路数无关"
     assert confidence(warm) == pytest.approx(confidence(cold)), "冷热两次的可信度必须一致"
+    # 当前默认参考值按首名理论分校准。另在历史参考值下复现原回归场景。
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "rrf_ref", 0.03)
+    assert confidence(warm) == pytest.approx(confidence(cold))
     assert confidence(warm) < 0.80, "缓存变热不构成「可信度高」"
 
 

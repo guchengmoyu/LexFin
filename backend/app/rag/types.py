@@ -80,6 +80,8 @@ class RetrievedItem:
     score_norm: float = 0.0
     vector_rank: Optional[int] = None
     keyword_rank: Optional[int] = None
+    comparison_rank: Optional[int] = None
+    role_match: bool = False  # unique joint-responsibility clause
     vector_similarity: Optional[float] = None  # Raw metric score, distinct from RRF rank score.
 
     @property

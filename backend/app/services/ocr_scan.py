@@ -18,6 +18,7 @@ from typing import Any, List, Optional, Tuple
 from loguru import logger
 
 from app.core.config import settings
+from app.services.scan_grid import scan_grid
 from app.core.constants import ErrorCode
 from app.core.exceptions import BizError
 from app.rag.parser.ocr_engine import ocr_engine
@@ -155,6 +156,8 @@ def _scan_image(data: bytes, file_name: str, engine_detail: str) -> dict:
             ocr_text=text,
         )
     ]
+    if settings.ocr_engine == "paddle":
+        pages[0]["grid"] = scan_grid(image, cache)
     warnings = [f"第 1 页：{warning}"] if warning else []
     return {
         "file_name": file_name,
@@ -186,8 +189,8 @@ def _scan_pdf(
     page_start: int,
     page_end: Optional[int],
     force_ocr: bool,
-    engine_detail: str,
 ) -> dict:
+    engine_detail = None
     try:
         import fitz  # PyMuPDF
         from PIL import Image
@@ -221,6 +224,9 @@ def _scan_pdf(
                 image_rects, image_coverage = [], 0.0
             else:
                 image_rects, image_coverage = _meaningful_image_rects(page, fitz)
+
+            if engine_detail is None and (force_ocr or image_rects):
+                engine_detail = _require_engine()
 
             # 1) 有文本层：保留文本层。仅当页面还含有效图片时，对图片区域补 OCR。
             if text_chars > 0 and image_rects and not force_ocr:
@@ -330,6 +336,8 @@ def _scan_pdf(
                     ocr_text=text,
                 )
             )
+            if settings.ocr_engine == "paddle":
+                pages[-1]["grid"] = scan_grid(image, cache_dir / f"p{page_no}.json")
             if warning:
                 warnings.append(f"第 {page_no} 页：{warning}")
 
@@ -363,7 +371,7 @@ def _scan_pdf(
             "elapsed_ms": sum(p["elapsed_ms"] for p in pages),
             "warnings": warnings,
             "pages": pages,
-            "engine": engine_detail,
+            "engine": engine_detail or "PyMuPDF（未调用 OCR）",
             "ocr_lang": settings.ocr_lang,
             "ocr_dpi": settings.ocr_dpi,
         }
@@ -388,10 +396,14 @@ def scan_preview(
     check_size(len(data))
     check_magic(ext, data[:16])
 
+    if ext == ".pdf":
+        return _scan_pdf(data, file_name, page_start, page_end, force_ocr)
+    return _scan_image(data, file_name, _require_engine())
+
+
+def _require_engine() -> str:
     ok, detail = ocr_engine.available()
     if not ok:
         raise BizError(ErrorCode.OCR_UNAVAILABLE, f"OCR 引擎不可用：{detail}")
 
-    if ext == ".pdf":
-        return _scan_pdf(data, file_name, page_start, page_end, force_ocr, detail)
-    return _scan_image(data, file_name, detail)
+    return detail

@@ -72,13 +72,13 @@ def trim_context(
     max_chars: Optional[int] = None,
 ) -> List[RetrievedItem]:
     """上下文裁剪（docs/05 §6.4）：
-    1. 按融合分降序累加长度；
+    1. 沿用最终检索顺序，与已生成的引用编号保持一致；
     2. 超预算停止加入（调用方重新编号保持连续）；
     3. Top-1 单独超预算 → 1500 字截断并保留条号前缀；
     4. 保证至少 2 条证据进入上下文（除非只有 1 条通过阈值）。
     """
     budget = max_chars or settings.max_context_chars
-    ordered = sorted(items, key=lambda x: -x.score) if items else []
+    ordered = list(items) if items else []
     if not ordered:
         return []
 

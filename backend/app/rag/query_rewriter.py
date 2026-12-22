@@ -89,6 +89,29 @@ class QueryInfo:
         return bool(self.article_nos or self.doc_nos)
 
 
+def comparison_terms(question: str):
+    """Recognize only two named products in an explicit comparison."""
+    match = re.fullmatch(
+        r"(?:请问[，, ]*)?(证券投资基金|基金|股票)(?:和|与|跟|、)"
+        r"(证券投资基金|基金|股票)(?:之间)?(?:有何|有什么|有哪些|的|有啥)?"
+        r"(?:区别|差别|不同|差异)[?？]?", re.sub(r"\s+", "", question))
+    if not match:
+        return ()
+    sides = tuple("基金" if "基金" in side else side for side in match.groups())
+    return sides if sides[0] != sides[1] else ()
+
+
+def role_clue(question: str):
+    """Only simple joint-responsibility questions. Never use arbitrary regex from a query."""
+    match = re.fullmatch(
+        r"(?:请问[，, ]*)?([\u4e00-\u9fff]{3,24})由谁(?:负责)?"
+        r"(管理|托管|监督|保管|登记|发行|清算)(?:和|与|及|、)"
+        r"(管理|托管|监督|保管|登记|发行|清算)[?？]?", question.strip())
+    if not match or match[2] == match[3]:
+        return None
+    return match.groups()
+
+
 def clean_question(question: str) -> str:
     """基础清洗：NFKC、去首尾空白、长度限制（docs/05 §2.1）。"""
     q = unicodedata.normalize("NFKC", question or "").strip()

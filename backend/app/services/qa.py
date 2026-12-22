@@ -39,7 +39,7 @@ from app.rag.prompt import (
     effective_prompt_version,
 )
 from app.rag.query_expansion import expand_queries, should_expand
-from app.rag.query_rewriter import analyze, need_rewrite, rewrite
+from app.rag.query_rewriter import analyze, need_rewrite, rewrite, role_clue, comparison_terms
 from app.rag.smalltalk import detect_smalltalk
 from app.rag.retriever.hybrid_retriever import hybrid_retriever
 from app.rag.retriever.reranker import rerank
@@ -409,6 +409,17 @@ class QaService:
         # ④ 重排（一期为按分截断）
         t_rerank = time.perf_counter()
         items = rerank(query_info.effective_query, items, payload.get("top_k") or settings.final_top_n)
+        if comparison_terms(question):
+            direct = [i for i in items if i.comparison_rank]
+            if len({i.document_id for i in direct}) >= 2:
+                items = direct
+        # Explicit joint roles: avoid mixing unrelated products with a matching
+        # statute. Only narrow when the statute title also names the subject.
+        role = role_clue(question)
+        if role:
+            direct = [i for i in items if i.role_match and role[0] in (i.doc_title or "")]
+            if len(direct) == 1:
+                items = [i for i in items if i.document_id == direct[0].document_id]
         latency["rerank"] = int((time.perf_counter() - t_rerank) * 1000)
 
         # ⑤ 拒答判定（前置，docs/05 §5）
@@ -1014,6 +1025,10 @@ class QaService:
         except Exception as exc:  # pragma: no cover - 指纹是优化项，失败不应阻断问答
             logger.debug("索引指纹计算失败，本次跳过答案缓存: {}", exc)
             return None, None
+        if comparison_terms(question):
+            fingerprint = f"{fingerprint}:comparison-v1"
+        if role_clue(question):
+            fingerprint = f"{fingerprint}:joint-roles-v3"
         scope = answer_cache.make_scope(
             kb_ids=payload.get("kb_ids"),
             mode=payload.get("mode"),

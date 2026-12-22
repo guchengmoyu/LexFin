@@ -2,13 +2,14 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { retrieveApi, feedbackApi, documentApi } from '../api'
+import type { RetrievalDiagnosis } from '../api'
 import type { OcrScanResult } from '../types'
 
 /**
  * 测评（原「人工校验」页改造）：
  * 选择评测题文件（.jsonl / .json，字段 question/doc_title/article_no）→ 逐题调用 /retrieve
  * → 右侧实时返回结果，含 hit@1/3/5/10 柱状图、MRR、空召回率与逐题明细。
- * 命中判定口径与后端 scripts/eval_retrieval.py 一致：同一制度(doc_title) + 同一条号(去空白)。
+ * 命中判定口径与后端 scripts/eval_retrieval.py 一致：同一制度(doc_title) + 条号匹配（含合并区间）。
  */
 interface EvalRow {
   id?: string
@@ -20,6 +21,8 @@ interface EvalRow {
 
 interface RowResult {
   row: EvalRow
+  diagnosis?: RetrievalDiagnosis
+  checking?: boolean
   rank: number // 首个命中名次（1 起），0=未命中，-1=请求失败
   docRank: number
   latency: number
@@ -35,6 +38,69 @@ const fileName = ref('')
 const rows = ref<EvalRow[]>([])
 const invalidRows = ref(0)
 const parseError = ref('')
+
+function examples() {
+  resetRun()
+  fileName.value = '基础回归与双侧证据检查.json'
+  parseRows(JSON.stringify([
+  {
+    "question": "根据存款保险条例，存款保险的最高偿付限额是多少？",
+    "doc_title": "存款保险条例",
+    "article_no": "第五条"
+  },
+  {
+    "question": "存款保险最多能赔多少钱？",
+    "doc_title": "存款保险条例",
+    "article_no": "第五条"
+  },
+  {
+    "question": "商业银行流动性覆盖率的最低监管标准是多少？",
+    "doc_title": "商业银行流动性风险管理办法",
+    "article_no": "第三十八条"
+  },
+  {
+    "question": "基金份额持有人有哪些权利？",
+    "doc_title": "中华人民共和国证券投资基金法",
+    "article_no": "第四十六条"
+  },
+  {
+    "question": "证券投资基金由谁管理和托管？",
+    "doc_title": "中华人民共和国证券投资基金法",
+    "article_no": "第二条"
+  },
+  {
+    "question": "保险理赔情形复杂时，保险人应当多久作出核定？",
+    "doc_title": "中华人民共和国保险法",
+    "article_no": "第二十三条"
+  },
+  {
+    "question": "基金和股票有什么区别？",
+    "doc_title": "中华人民共和国证券投资基金法",
+    "article_no": "第四十六条"
+  },
+  {
+    "question": "基金和股票有什么区别？",
+    "doc_title": "中华人民共和国公司法",
+    "article_no": "第四条"
+  }
+]), fileName.value)
+}
+
+async function checkResult(result: RowResult) {
+  result.checking = true
+  const { question, doc_title, article_no, kb_id } = result.row
+  try {
+    result.diagnosis = await retrieveApi.diagnose({ query: question, doc_title, article_no, kb_id })
+  } catch (e: any) {
+    ElMessage.error(e?.message || '诊断请求失败，请检查服务及编辑权限')
+  } finally {
+    result.checking = false
+  }
+}
+
+function rankText(rank: number | null) {
+  return rank === null ? '异常' : rank ? '#' + rank : '未进前十'
+}
 
 function normArticle(v?: string): string {
   return (v || '').replace(/\s+/g, '')
@@ -164,17 +230,18 @@ async function start() {
     try {
       const res: any = await retrieveApi.retrieve({
         query: row.question,
+        target: { doc_title: row.doc_title, article_no: row.article_no },
         mode: mode.value,
         top_k: TOP_K,
         ...(row.kb_id ? { kb_ids: [row.kb_id] } : {}),
       })
       const items: any[] = res.items || []
-      const rank =
+      const rank = res.target_rank ?? (
         items.findIndex(
           (it) =>
             (it.doc_title || '') === row.doc_title &&
             normArticle(it.article_no) === normArticle(row.article_no),
-        ) + 1
+        ) + 1)
       const docRank = items.findIndex((it) => (it.doc_title || '') === row.doc_title) + 1
       results.value.push({
         row,
@@ -449,6 +516,7 @@ onBeforeUnmount(() => {
           type="file"
           accept=".jsonl,.json,application/json"
           class="file-input"
+          :disabled="running"
           @change="onFileChange"
         />
         <p class="hint">
@@ -456,6 +524,8 @@ onBeforeUnmount(() => {
           <code>question</code>、<code>doc_title</code>、<code>article_no</code>（可选 <code>id</code>、<code>kb_id</code>）。
         </p>
 
+        <el-button plain size="small" :disabled="running" @click="examples">载入 8 条示例</el-button>
+        <p class="hint">最后两条分别检查基金、股票的权利依据。缺少对应制度会计为未命中。</p>
         <el-alert v-if="parseError" :title="parseError" type="error" :closable="false" show-icon />
         <template v-else-if="rows.length">
           <div class="file-summary">
@@ -514,12 +584,13 @@ onBeforeUnmount(() => {
 
           <template v-if="metrics">
             <div class="metric-grid" style="margin-top: 14px">
-              <div class="metric-card highlight"><div class="metric-num">{{ pct(metrics.hit1) }}</div><div class="metric-label">hit@1</div></div>
-              <div class="metric-card"><div class="metric-num">{{ pct(metrics.hit5) }}</div><div class="metric-label">hit@5</div></div>
+              <div class="metric-card highlight"><div class="metric-num">{{ pct(metrics.hit1) }}</div><div class="metric-label">首位命中率 hit@1</div></div>
+              <div class="metric-card"><div class="metric-num">{{ pct(metrics.hit5) }}</div><div class="metric-label">前五命中率 hit@5</div></div>
               <div class="metric-card"><div class="metric-num">{{ metrics.mrr.toFixed(3) }}</div><div class="metric-label">MRR</div></div>
               <div class="metric-card"><div class="metric-num">{{ metrics.avgMs.toFixed(0) }}ms</div><div class="metric-label">平均耗时</div></div>
             </div>
 
+            <p class="hint">首位命中 {{ results.filter(r => r.rank === 1).length }}/{{ metrics.total }} 条，前五命中 {{ results.filter(r => r.rank > 0 && r.rank <= 5).length }}/{{ metrics.total }} 条。同一问题的不同目标条文分别计数。命中率不代表答案正确率。</p>
             <h3 class="panel-title" style="margin-top: 18px">hit@k 命中率</h3>
             <div class="hit-chart">
               <div v-for="b in hitBars" :key="b.label" class="bar-row">
@@ -539,6 +610,7 @@ onBeforeUnmount(() => {
             </div>
 
             <h3 class="panel-title" style="margin-top: 18px">逐题明细</h3>
+            <p class="hint">诊断会重新检查目标条文和三路前十排名。仅评估检索，不能判定最终答案是否正确。</p>
             <el-table :data="results" max-height="380" size="small">
               <el-table-column label="#" width="56">
                 <template #default="{ $index }">{{ $index + 1 }}</template>
@@ -547,6 +619,18 @@ onBeforeUnmount(() => {
                 <template #default="{ row }">
                   <div class="q-cell">{{ row.row.question }}</div>
                   <div class="doc-no">{{ row.row.doc_title }} · {{ row.row.article_no }}</div>
+                  <el-button link type="primary" size="small" :disabled="running" :loading="row.checking" @click="checkResult(row)">
+                    {{ row.diagnosis ? '重新诊断' : '检索诊断' }}
+                  </el-button>
+                  <div v-if="row.diagnosis" style="white-space: normal; line-height: 1.6">
+                    {{ row.diagnosis.advice }}
+                    <div v-if="row.diagnosis.ranks" class="doc-no">
+                      向量核验 {{ row.diagnosis.vectors ?? '未知' }}/{{ row.diagnosis.expected }} ·
+                      关键词 {{ rankText(row.diagnosis.ranks.keyword) }} ·
+                      向量 {{ rankText(row.diagnosis.ranks.vector) }} ·
+                      混合 {{ rankText(row.diagnosis.ranks.hybrid) }}
+                    </div>
+                  </div>
                 </template>
               </el-table-column>
               <el-table-column label="命中" width="80">
@@ -854,6 +938,18 @@ onBeforeUnmount(() => {
                   </div>
                   <pre class="scan-text">{{ scanActive.text_layer_text }}</pre>
                 </template>
+                <div v-if="scanActive.grid" class="grid-preview">
+                  <strong>表格预览 · {{ scanActive.grid.rows.length }} 行 × {{ scanActive.grid.columns }} 列</strong>
+                  <span v-if="scanActive.grid.clockwise"> · 已顺时针旋转 {{ scanActive.grid.clockwise }}°</span>
+                  <p class="hint">请对照原件核对合并单元格、数字和空白栏。下方保留原始识别文本。</p>
+                  <div style="overflow: auto; max-height: 520px">
+                    <table aria-label="扫描表格识别结果">
+                      <tr v-for="(row, i) in scanActive.grid.rows" :key="i">
+                        <td v-for="(cell, j) in row" :key="j" :rowspan="cell.rowspan">{{ cell.text }}</td>
+                      </tr>
+                    </table>
+                  </div>
+                </div>
                 <template v-if="scanActive.used_ocr">
                   <div class="scan-source-label">
                     <span>{{ scanActive.mode === 'mixed' ? `图片 OCR · ${scanActive.image_count} 处有效图片` : 'OCR 识别' }}</span>
@@ -1267,4 +1363,11 @@ onBeforeUnmount(() => {
   white-space: pre-wrap;
   word-break: break-word;
 }
+</style>
+
+<style scoped>
+.grid-preview { margin: 14px 0; font-size: 14px; min-width: 0; }
+.grid-preview table { border-collapse: collapse; width: 100%; }
+.grid-preview td { padding: 8px; border: 1px solid var(--el-border-color); line-height: 1.6; min-width: 3em; overflow-wrap: anywhere; }
+.grid-preview td:has(+ td) { max-width: 38em; }
 </style>
