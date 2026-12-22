@@ -20,6 +20,12 @@ from app.rag.types import RetrievedItem
 from app.utils.text import ngram_jaccard
 
 
+def _in_scope(item, categories, timeliness):
+    """Apply the same metadata constraints to keyword evidence as to vectors."""
+    return ((not categories or item.category in categories)
+            and (not timeliness or item.timeliness in timeliness))
+
+
 def _keyword_channel(db, query_info, kb_ids=None) -> List[RetrievedItem]:
     """关键词通道按 settings.keyword_backend 分流（docs/05 §3.2.1）。
 
@@ -44,7 +50,8 @@ def _keyword_channel(db, query_info, kb_ids=None) -> List[RetrievedItem]:
             key = f"{item.source_type}_{item.source_id}"
             scores[key] = scores.get(key, 0.0) + 1.0 / (settings.rrf_k + rank)
     pool = {f"{i.source_type}_{i.source_id}": i for i in mysql_items}
-    pool.update({f"{i.source_type}_{i.source_id}": i for i in bm25_items})
+    for item in bm25_items:
+        pool.setdefault(item.key, item)  # retain structured MySQL evidence flags
     merged = sorted(pool.items(), key=lambda kv: scores.get(kv[0], 0.0), reverse=True)
     out = []
     for rank, (_key, item) in enumerate(merged, start=1):
@@ -124,6 +131,10 @@ def rrf_fuse_multi(
         # disappear when the vector channel creates the clone first.
         if item.vector_rank is not None:
             fused[key].vector_rank = item.vector_rank
+        if item.comparison_rank:
+            fused[key].comparison_rank = item.comparison_rank
+        if item.role_match:
+            fused[key].role_match = True
         if item.keyword_rank is not None:
             fused[key].keyword_rank = item.keyword_rank
         if item.vector_similarity is not None:
@@ -156,6 +167,13 @@ def rrf_fuse_multi(
 
     # 排序：分数降序；同分时按 source_type 与 source_id 稳定排序
     result.sort(key=lambda x: (-x.score, x.source_type, x.source_id))
+    # Keep the two sides adjacent, preserving raw scores for confidence.
+    if any(i.comparison_rank for i in result):
+        result.sort(key=lambda i: i.comparison_rank or 100)
+    # Reserve one evidence slot without inflating the confidence score.
+    matches = [i for i, item in enumerate(result) if item.role_match]
+    if len(matches) == 1 and matches[0] > 0:
+        result.insert(0, result.pop(matches[0]))
     return result
 
 
@@ -312,7 +330,8 @@ class HybridRetriever:
                 _keyword_channel, db, query_info, kb_ids
             )
         vector_items = self._published_items(db, vector_items)
-        keyword_items = self._published_items(db, keyword_items)
+        keyword_items = [i for i in self._published_items(db, keyword_items)
+                         if _in_scope(i, categories, timeliness)]
         # Milvus stores IDs and vector metadata; hydrate provenance from SQL
         # before fusion so structured document-number boosts also work.
         from sqlalchemy import select
@@ -453,7 +472,7 @@ class HybridRetriever:
             ]
             kw_items = [
                 i for i in self._published_items(db, kw_items, lookups)
-                if i.source_type in source_types
+                if i.source_type in source_types and _in_scope(i, categories, timeliness)
             ]
             if mode in ("hybrid", "vector"):
                 # 单向量模式与 retrieve() 保持同一分值口径；只有混合模式才乘通道权重。

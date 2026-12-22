@@ -9,7 +9,18 @@ from app.core.constants import QUESTION_MAX_LEN, ErrorCode
 from app.core.exceptions import BizError
 
 
+class EvaluationTarget(BaseModel):
+    doc_title: str = Field(min_length=1, max_length=300)
+    article_no: str = Field(min_length=1, max_length=80)
+
+
+class DiagnosisRequest(EvaluationTarget):
+    query: str = Field(min_length=1, max_length=500)
+    kb_id: Optional[int] = Field(None, ge=1)
+
+
 class RetrieveRequest(BaseModel):
+    target: Optional[EvaluationTarget] = None
     query: str = Field(..., min_length=1, max_length=500)
     mode: str = Field("hybrid", description="keyword/vector/hybrid")
     kb_ids: Optional[List[int]] = None

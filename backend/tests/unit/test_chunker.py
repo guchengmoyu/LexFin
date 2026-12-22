@@ -46,6 +46,16 @@ def _doc(lines, page_no: int = 1, block_type: str = "text", make_parsed=None):
 #  标准条文切分
 # --------------------------------------------------------------------------- #
 @pytest.mark.unit
+def test_wrapped_reference_keeps_current_article(make_parsed):
+    doc = make_parsed([(1, [("text", "第六条 除依照本法")]),
+                       (2, [("text", "第二条第三款的规定外。\n第七条 另有规定。")])])
+    units = Chunker()._to_units(doc.pages)
+    assert [u.article_no for u in units] == ["第六条", "第七条"]
+    assert units[0].page_range == (1, 2)
+    assert "第二条第三款" in units[0].text
+
+
+@pytest.mark.unit
 def test_standard_five_articles(make_parsed):
     lines = [_article(no, _body()) for no in ARTICLE_NOS]
     chunks = Chunker().split(_doc(lines, make_parsed=make_parsed), DOC_TITLE, DOC_NO)

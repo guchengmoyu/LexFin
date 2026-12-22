@@ -1,7 +1,7 @@
 """口语化提问的检索评测（recall@k / MRR），用于 A/B 对比检索侧改动。
 
 判定口径：Top-k 中存在一条命中「同一部制度 + 同一条号」的切片或知识点，
-即视为命中（条号按去空白归一化比较）。
+即视为命中（合并切片按条号范围判定）。
 
 用法（backend 目录下）：
     ./.venv/Scripts/python.exe scripts/eval_retrieval.py --tag baseline
@@ -34,6 +34,7 @@ from app.db.session import get_session_factory  # noqa: E402
 from app.rag.retriever.hybrid_retriever import HybridRetriever  # noqa: E402
 from app.rag.retriever.reranker import rerank as rerank_items  # noqa: E402
 from app.rag.query_rewriter import analyze  # noqa: E402
+from app.rag.article_match import covers
 from app.rag.types import RetrievedItem  # noqa: E402
 
 
@@ -44,7 +45,7 @@ def _norm_article(value: Optional[str]) -> str:
 
 
 def _hit(item: RetrievedItem, doc_title: str, article_no: str) -> bool:
-    return _norm_article(item.article_no) == article_no and (item.doc_title or "") == doc_title
+    return covers(item.article_no, article_no) and (item.doc_title or "") == doc_title
 
 
 def _same_doc(item: RetrievedItem, doc_title: str) -> bool:

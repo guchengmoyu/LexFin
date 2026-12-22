@@ -181,6 +181,12 @@ class Chunker:
                         section_label = line if len(line) <= 40 else m_sec.group(1)
                         current.section_label = section_label
                         continue
+                    # A wrapped reference such as “依照本法\n第十条第三款”
+                    # continues the current article even at the start of a line.
+                    if (m_art and current.article_no and current.lines
+                            and re.search(r"(?:本法|本条例|本办法|依照|依据|按照|根据|适用)$", current.lines[-1][0])
+                            and re.match(rf"^\s*(?:第{CN_NUM}[款项]|的规定)", m_art.group(2))):
+                        m_art = None
                     if m_art:
                         close_current()
                         current.article_no = m_art.group(1)

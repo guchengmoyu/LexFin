@@ -9,7 +9,11 @@ from sqlalchemy.orm import Session
 from app.core.deps import get_current_user, get_db
 from app.core.response import success
 from app.models.user import User
-from app.schemas.qa import RetrieveRequest
+from app.core.constants import Role
+from app.core.deps import require_role
+from app.rag.article_match import first_hit
+from app.schemas.qa import DiagnosisRequest, RetrieveRequest
+from app.services.retrieval_diagnosis import diagnose
 from app.services.retrieval import retrieval_service
 
 router = APIRouter(tags=["06 Retrieve"])
@@ -21,7 +25,19 @@ async def retrieve(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return success(await retrieval_service.retrieve(db, payload.model_dump()))
+    result = await retrieval_service.retrieve(db, payload.model_dump(exclude={"target"}))
+    if payload.target:
+        result["target_rank"] = first_hit(result["items"], payload.target.doc_title, payload.target.article_no)
+    return success(result)
+
+
+@router.post("/retrieve/diagnose")
+async def diagnose_retrieval(
+    payload: DiagnosisRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_role(Role.editor)),
+):
+    return success(await diagnose(db, payload))
 
 
 @router.get("/search")

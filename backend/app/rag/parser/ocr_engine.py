@@ -208,7 +208,7 @@ class PaddleOcrEngine:
                     "device": settings.paddle_ocr_device,
                     "doc_orientation": settings.paddle_ocr_use_doc_orientation,
                 }
-                if cached.get("engine") == "paddle" and cached.get("config") == cache_config and cached.get("format_version") == 3:
+                if cached.get("engine") == "paddle" and cached.get("config") == cache_config and cached.get("format_version") == 4 and cached.get("size") == list(image.size):
                     return cached["paragraphs"], cached["avg_conf"]
             except Exception:
                 pass
@@ -219,7 +219,11 @@ class PaddleOcrEngine:
             results = self._get_ocr().predict(input=np.asarray(image.convert("RGB")))
         paragraphs: List[str] = []
         confidences: List[float] = []
+        boxes, angle = [], None
         for result in results or []:
+            if hasattr(result, "get") and result.get("rec_boxes") is not None:
+                angle = int((result.get("doc_preprocessor_res") or {}).get("angle", -1) or 0)
+                boxes.extend([list(map(int, b)) for b,t in zip(result["rec_boxes"], result["rec_texts"]) if str(t).strip()])
             texts, scores = self._result_fields(result)
             paragraphs.extend(texts)
             confidences.extend(scores)
@@ -237,7 +241,8 @@ class PaddleOcrEngine:
                                 "device": settings.paddle_ocr_device,
                                 "doc_orientation": settings.paddle_ocr_use_doc_orientation,
                             },
-                            "format_version": 3,
+                            "format_version": 4,
+                            "size": list(image.size), "angle": angle, "boxes": boxes,
                             "paragraphs": paragraphs,
                             "avg_conf": avg_conf,
                         },

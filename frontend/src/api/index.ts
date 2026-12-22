@@ -114,9 +114,19 @@ export const qaApi = {
 
 // ---------------------------------------------------------------- 检索（docs/06 §5.7）
 export const retrieveApi = {
+  diagnose: (payload: Record<string, unknown>) =>
+    request<RetrievalDiagnosis>(`${PREFIX}/retrieve/diagnose`, { method: 'POST', body: payload }),
   retrieve: (payload: Record<string, any>) =>
     request(`${PREFIX}/retrieve`, { method: 'POST', body: payload }),
   search: (params: Record<string, any>) => request(buildQuery(`${PREFIX}/search`, params)),
+}
+
+export interface RetrievalDiagnosis {
+  code: string
+  advice: string
+  ranks?: Record<'keyword' | 'vector' | 'hybrid', number | null>
+  vectors?: number | null
+  expected?: number
 }
 
 // ---------------------------------------------------------------- 知识点（docs/06 §5.6）

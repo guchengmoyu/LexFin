@@ -13,7 +13,7 @@ from sqlalchemy import bindparam, text as sql_text
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.rag.query_rewriter import QueryInfo
+from app.rag.query_rewriter import QueryInfo, role_clue, comparison_terms
 from app.rag.synonyms import apply_synonyms
 from app.rag.types import RetrievedItem
 
@@ -151,6 +151,34 @@ def _row_to_kp_item(row: Any, rank: int) -> RetrievedItem:
     )
 
 
+# Retrieve evidence from the actual clauses, without assuming article numbers.
+_COMPARISON_CLUES = {
+    "基金": (("基金份额持有人", "基金份额持有人享有下列权利"),
+           ("证券投资基金", "证券投资基金.{0,35}由基金管理人管理.{0,12}基金托管人托管")),
+    "股票": (("股东", "公司股东对公司依法享有"),
+           ("股票", "股票是.{0,25}证明股东所持股份的凭证")),
+}
+
+
+def _comparison_hits(db, sides, kb_ids):
+    kb_sql, params = _kb_filter(kb_ids)
+    query = LIKE_CHUNK_SQL.text.format(
+        like_cond="MATCH(c.content) AGAINST (:term IN NATURAL LANGUAGE MODE) "
+                  "AND c.raw_content REGEXP :pattern AND d.status = 'ready' "
+                  "AND d.is_latest = 1 AND d.timeliness IN ('effective','unknown')",
+        kb_filter=kb_sql)
+    result = []
+    for pair in zip(*(_COMPARISON_CLUES[side] for side in sides)):
+        for term, pattern in pair:
+            rows = db.execute(sql_text(query), dict(term=term, pattern=pattern,
+                                                    limit=2, **params)).fetchall()
+            if len(rows) == 1:
+                item = _row_to_chunk_item(rows[0], len(result) + 1)
+                item.comparison_rank = len(result) + 1
+                result.append(item)
+    return result
+
+
 def search_keyword(
     db: Session,
     query_info: QueryInfo,
@@ -172,6 +200,28 @@ def search_keyword(
     # 1) 结构化线索精确匹配（条号/文号），命中置顶（融合阶段 ×1.5）
     if query_info.has_structured_clue:
         items.extend(_clue_search(db, query_info, kb_ids, limit))
+
+    sides = comparison_terms(raw)
+    if sides:
+        items.extend(_comparison_hits(db, sides, kb_ids))
+    # For joint responsibilities require both predicates in one clause.
+    # Keep ambiguous matches on the normal ranking path.
+    role = role_clue(raw)
+    if role:
+        subject, a, b = role
+        gap = "[^。；;]{1,30}"
+        pattern = f"{subject}[^。；;]{{0,40}}由{gap}({a}{gap}{b}|{b}{gap}{a})"
+        kb_sql, params = _kb_filter(kb_ids)
+        query = LIKE_CHUNK_SQL.text.format(
+            like_cond="MATCH(c.content) AGAINST (:subject IN NATURAL LANGUAGE MODE) "
+                      "AND d.status = 'ready' AND d.is_latest = 1 AND d.timeliness IN ('effective','unknown') "
+                      "AND c.raw_content REGEXP :pattern", kb_filter=kb_sql)
+        rows = db.execute(sql_text(query), dict(subject=subject, pattern=pattern,
+                                                limit=2, **params)).fetchall()
+        if len(rows) == 1:
+            clue = _row_to_chunk_item(rows[0], 1)
+            clue.role_match = True
+            items.append(clue)
 
     # 2) FULLTEXT 主通道
     kb_sql, kb_params = _kb_filter(kb_ids)
