@@ -18,7 +18,11 @@ from app.core.deps import get_current_user, get_db, limit_qa, require_role
 from app.core.response import success
 from app.db.session import get_session_factory
 from app.models.user import User
-from app.schemas.qa import QaAskRequest
+from app.schemas.qa import (
+    QaAskRequest,
+    SessionBatchDeleteRequest,
+    SessionRenameRequest,
+)
 from app.services.qa import qa_service
 
 router = APIRouter(tags=["07 QA / 08 Sessions"])
@@ -112,6 +116,7 @@ def list_sessions(
     size: int = Query(20, ge=1, le=100),
     keyword: Optional[str] = Query(None, max_length=100, description="匹配会话标题或问答正文"),
     date: Optional[str] = Query(None, max_length=20, description="最后活跃日期，格式 YYYY-MM-DD"),
+    days: Optional[int] = Query(None, ge=1, le=365, description="快捷时间范围（天数，如 1=今天 / 7=近7天 / 30=近30天）"),
     user_id: Optional[int] = Query(None, ge=1, description="仅管理员可用：按用户编号筛选"),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -124,9 +129,19 @@ def list_sessions(
             size,
             keyword=keyword.strip() if keyword else None,
             date_str=date.strip() if date else None,
+            days=days,
             user_id=user_id,
         )
     )
+
+
+@router.post("/qa/sessions/batch-delete")
+def batch_delete_sessions(
+    payload: SessionBatchDeleteRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    return success(qa_service.batch_delete_sessions(db, user, payload.session_nos))
 
 
 @router.get("/qa/sessions/{session_no}")
@@ -136,6 +151,16 @@ def session_detail(
     user: User = Depends(get_current_user),
 ):
     return success(qa_service.session_detail(db, user, session_no))
+
+
+@router.patch("/qa/sessions/{session_no}")
+def rename_session(
+    session_no: str,
+    payload: SessionRenameRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    return success(qa_service.rename_session(db, user, session_no, payload.title))
 
 
 @router.delete("/qa/sessions/{session_no}")

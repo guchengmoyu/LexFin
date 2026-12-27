@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.constants import ErrorCode
@@ -46,21 +46,38 @@ class FavoriteService:
         db.refresh(fav)
         return self._to_dict(fav)
 
-    def list(self, db: Session, user: User, page: int, size: int) -> dict:
-        total = db.scalar(
-            select(func.count()).select_from(Favorite).where(Favorite.user_id == user.id)
-        )
+    def list(
+        self,
+        db: Session,
+        user: User,
+        page: int,
+        size: int,
+        *,
+        q: str = "",
+        only_noted: bool = False,
+    ) -> dict:
+        stmt = select(Favorite).where(Favorite.user_id == user.id)
+        keyword = (q or "").strip()
+        if keyword:
+            like = f"%{keyword}%"
+            stmt = stmt.where(
+                or_(
+                    Favorite.question.ilike(like),
+                    Favorite.answer_digest.ilike(like),
+                    Favorite.note.ilike(like),
+                )
+            )
+        if only_noted:
+            stmt = stmt.where(Favorite.note.is_not(None), func.trim(Favorite.note) != "")
+        total = db.scalar(select(func.count()).select_from(stmt.subquery()))
         rows = db.scalars(
-            select(Favorite)
-            .where(Favorite.user_id == user.id)
-            .order_by(Favorite.created_at.desc())
+            stmt.order_by(Favorite.created_at.desc(), Favorite.id.desc())
             .offset((page - 1) * size)
             .limit(size)
         ).all()
         items = []
         for fav in rows:
             item = self._to_dict(fav)
-            session = db.get(QAMessage, fav.message_id)
             item["session_no"] = self._session_no(db, fav.session_id)
             items.append(item)
         return paged_result(total or 0, page, size, items)
@@ -71,7 +88,8 @@ class FavoriteService:
         )
         if fav is None:
             raise BizError(ErrorCode.NOT_FOUND, "收藏不存在")
-        fav.note = note
+        cleaned = (note or "").strip() or None
+        fav.note = cleaned
         db.commit()
         return self._to_dict(fav)
 
@@ -231,6 +249,8 @@ class FeedbackService:
 
     def list(self, db: Session, filters: dict, page: int, size: int) -> dict:
         query = select(QAFeedback)
+        if filters.get("user_id") is not None:
+            query = query.where(QAFeedback.user_id == filters["user_id"])
         if filters.get("status"):
             query = query.where(QAFeedback.status == filters["status"])
         if filters.get("rating") is not None:
@@ -239,25 +259,70 @@ class FeedbackService:
             query = query.where(QAFeedback.reason == filters["reason"])
         total = db.scalar(select(func.count()).select_from(query.subquery()))
         rows = db.scalars(
-            query.order_by(QAFeedback.created_at.desc()).offset((page - 1) * size).limit(size)
+            query.order_by(QAFeedback.updated_at.desc(), QAFeedback.id.desc())
+            .offset((page - 1) * size)
+            .limit(size)
         ).all()
         items = []
         for f in rows:
             items.append(self._feedback_item(db, f))
         return paged_result(total or 0, page, size, items)
 
+    def list_mine(
+        self, db: Session, user: User, page: int, size: int, status: Optional[str] = None
+    ) -> dict:
+        """返回当前用户提交过的所有问答评价反馈（含管理员处理状态与回复）。"""
+        filters: dict = {"user_id": user.id}
+        if status in {"open", "handled", "ignored"}:
+            filters["status"] = status
+        res = self.list(db, filters, page, size)
+        count_rows = db.execute(
+            select(QAFeedback.status, func.count())
+            .where(QAFeedback.user_id == user.id)
+            .group_by(QAFeedback.status)
+        ).all()
+        status_counts = {"open": 0, "handled": 0, "ignored": 0}
+        for st, cnt in count_rows:
+            if st in status_counts:
+                status_counts[st] = int(cnt)
+        res["status_counts"] = status_counts
+        return res
+
     @staticmethod
     def _feedback_item(db: Session, f: QAFeedback) -> dict:
+        from sqlalchemy.exc import OperationalError
+
         message = db.get(QAMessage, f.message_id)
+        question: Optional[str] = None
+        if message is not None and message.parent_id:
+            parent = db.get(QAMessage, message.parent_id)
+            if parent is not None and parent.content:
+                question = parent.content[:500]
+        session_no: Optional[str] = None
+        if message is not None and message.session_id:
+            try:
+                session_no = FavoriteService._session_no(db, message.session_id)
+            except OperationalError:
+                session_no = None
+        username: Optional[str] = None
+        try:
+            owner = db.get(User, f.user_id)
+            username = owner.username if owner is not None else None
+        except OperationalError:
+            username = None
         return {
             "id": f.id,
             "message_id": f.message_id,
+            "session_no": session_no,
             "user_id": f.user_id,
+            "username": username,
             "rating": f.rating,
             "reason": f.reason,
             "comment": f.comment,
             "status": f.status,
+            "question": question,
             "answer_digest": (message.content[:200] if message else None),
+            "answer_content": (message.content if message else None),
             "handled_by": f.handled_by,
             "handled_at": f.handled_at.strftime("%Y-%m-%d %H:%M:%S") if f.handled_at else None,
             "handle_note": f.handle_note,

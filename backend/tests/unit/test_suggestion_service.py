@@ -49,7 +49,29 @@ def test_create_and_mine_are_isolated_by_user():
         mine = svc.list_mine(db, db.get(User, 2), 1, 10)
         assert mine["total"] == 1
         assert mine["items"][0]["content"] == "希望增加金融资讯页面"
+        assert mine["status_counts"] == {"open": 1, "handled": 0, "ignored": 0}
         assert all(row["user_id"] == 2 for row in mine["items"])
+
+        # 按状态筛选与待处理撤回
+        assert svc.list_mine(db, db.get(User, 2), 1, 10, status="handled")["total"] == 0
+        # 不能撤回他人意见
+        with pytest.raises(BizError):
+            svc.delete_mine(db, db.get(User, 1), created["id"])
+        # 本人撤回待处理意见成功
+        deleted = svc.delete_mine(db, db.get(User, 2), created["id"])
+        assert deleted["deleted"] is True
+        assert svc.list_mine(db, db.get(User, 2), 1, 10)["total"] == 0
+
+
+def test_handled_suggestion_cannot_be_withdrawn():
+    with _session() as db:
+        svc = SuggestionService()
+        reader = db.get(User, 2)
+        admin = db.get(User, 1)
+        row = svc.create(db, reader, {"category": "feature", "content": "支持导出 PDF"})
+        svc.update_status(db, admin, row["id"], {"status": "handled", "reply": "已排期"})
+        with pytest.raises(BizError):
+            svc.delete_mine(db, reader, row["id"])
 
 
 def test_admin_lists_with_owner_info_filters_and_handles_with_reply():

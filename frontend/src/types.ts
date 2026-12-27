@@ -371,6 +371,10 @@ export interface SessionSummary {
   user_id?: number
   username?: string
   message_count?: number
+  last_preview?: string | null
+  matched_snippet?: string | null
+  last_answer_type?: string | null
+  last_active_at?: string | null
   created_at?: string
   updated_at?: string
   [key: string]: any
@@ -394,9 +398,16 @@ export type FeedbackStatus = 'open' | 'handled' | 'ignored'
 export interface FeedbackItem {
   id?: number
   message_id?: number
+  session_no?: string | null
+  user_id?: number
+  username?: string | null
+  rating?: number
   type?: 'like' | 'dislike'
   reason?: FeedbackReason
   comment?: string
+  question?: string | null
+  answer_digest?: string | null
+  answer_content?: string | null
   status?: FeedbackStatus
   handled_by?: number | null
   handled_at?: string | null

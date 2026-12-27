@@ -22,6 +22,7 @@ import type {
   NewsDraftKpResult,
   NewsFeed,
   NewsItem,
+  FeedbackItem,
   UserSuggestion,
 } from '../types'
 
@@ -129,8 +130,18 @@ export const qaApi = {
   sessions: (page = 1, size = 50, filters?: Record<string, any>) =>
     request(buildQuery(`${PREFIX}/qa/sessions`, { page, size, ...(filters || {}) })),
   sessionDetail: (sessionNo: string) => request(`${PREFIX}/qa/sessions/${sessionNo}`),
+  renameSession: (sessionNo: string, title: string) =>
+    request<{ session_no: string; title: string }>(`${PREFIX}/qa/sessions/${sessionNo}`, {
+      method: 'PATCH',
+      body: { title },
+    }),
   deleteSession: (sessionNo: string) =>
     request(`${PREFIX}/qa/sessions/${sessionNo}`, { method: 'DELETE' }),
+  batchDeleteSessions: (sessionNos: string[]) =>
+    request<{ deleted_count: number; deleted_session_nos: string[] }>(
+      `${PREFIX}/qa/sessions/batch-delete`,
+      { method: 'POST', body: { session_nos: sessionNos } },
+    ),
   messageDetail: (messageId: number | string) => request(`${PREFIX}/qa/messages/${messageId}`),
 }
 
@@ -178,9 +189,19 @@ export const kpApi = {
 
 // ---------------------------------------------------------------- 收藏（docs/06 §5.10）
 export const favoriteApi = {
-  list: (page = 1, size = 20) => request(`${PREFIX}/favorites?page=${page}&size=${size}`),
+  list: (page = 1, size = 20, params: { q?: string; only_noted?: boolean } = {}) =>
+    request(
+      buildQuery(`${PREFIX}/favorites`, {
+        page,
+        size,
+        q: params.q?.trim() || undefined,
+        only_noted: params.only_noted ? 'true' : undefined,
+      }),
+    ),
   add: (messageId: number | string, note?: string) =>
     request(`${PREFIX}/favorites`, { method: 'POST', body: { message_id: messageId, note } }),
+  updateNote: (messageId: number | string, note: string) =>
+    request(`${PREFIX}/favorites/${messageId}`, { method: 'PUT', body: { note } }),
   remove: (messageId: number | string) =>
     request(`${PREFIX}/favorites/${messageId}`, { method: 'DELETE' }),
 }
@@ -191,6 +212,14 @@ export const feedbackApi = {
     request(`${PREFIX}/qa/messages/${messageId}/feedback`, { method: 'POST', body: payload }),
   remove: (messageId: number | string) =>
     request(`${PREFIX}/qa/messages/${messageId}/feedback`, { method: 'DELETE' }),
+  mine: (page = 1, size = 5, status?: string) =>
+    request<{
+      total: number
+      page: number
+      size: number
+      items: FeedbackItem[]
+      status_counts?: Record<string, number>
+    }>(buildQuery(`${PREFIX}/qa/feedback/mine`, { page, size, status: status || undefined })),
   list: (params: Record<string, any> = {}) => request(buildQuery(`${PREFIX}/qa/feedback`, params)),
   updateStatus: (feedbackId: number, payload: Record<string, any>) =>
     request(`${PREFIX}/qa/feedback/${feedbackId}`, { method: 'PUT', body: payload }),
@@ -227,8 +256,20 @@ export const newsApi = {
 }
 
 export const newsFavoriteApi = {
-  list: (page = 1, size = 10) =>
-    request(`${PREFIX}/favorites/news?page=${page}&size=${size}`),
+  list: (
+    page = 1,
+    size = 10,
+    params: { q?: string; category?: string; region?: string } = {},
+  ) =>
+    request(
+      buildQuery(`${PREFIX}/favorites/news`, {
+        page,
+        size,
+        q: params.q?.trim() || undefined,
+        category: params.category && params.category !== 'all' ? params.category : undefined,
+        region: params.region && params.region !== 'all' ? params.region : undefined,
+      }),
+    ),
   add: (item: NewsItem) =>
     request(`${PREFIX}/favorites/news`, {
       method: 'POST',
@@ -257,10 +298,15 @@ export const newsFavoriteApi = {
 export const suggestionApi = {
   create: (payload: { category: string; content: string }) =>
     request<UserSuggestion>(`${PREFIX}/suggestions`, { method: 'POST', body: payload }),
-  mine: (page = 1, size = 5) =>
-    request<{ total: number; page: number; size: number; items: UserSuggestion[] }>(
-      `${PREFIX}/suggestions/mine?page=${page}&size=${size}`,
-    ),
+  mine: (page = 1, size = 10, status?: string) =>
+    request<{
+      total: number
+      page: number
+      size: number
+      items: UserSuggestion[]
+      status_counts?: Record<string, number>
+    }>(buildQuery(`${PREFIX}/suggestions/mine`, { page, size, status: status || undefined })),
+  remove: (id: number) => request(`${PREFIX}/suggestions/${id}`, { method: 'DELETE' }),
   list: (params: Record<string, any> = {}) =>
     request(
       buildQuery(`${PREFIX}/suggestions`, {

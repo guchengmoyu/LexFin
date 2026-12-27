@@ -1,107 +1,106 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ArrowLeft, Delete, Plus, Check } from '@element-plus/icons-vue'
+import {
+  ArrowLeft,
+  ChatDotRound,
+  CopyDocument,
+  Delete,
+  Download,
+  EditPen,
+  Link,
+  MagicStick,
+  Search,
+} from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { favoriteApi, kpApi, documentApi, qaApi, newsFavoriteApi } from '../api'
-import { useAuthStore } from '../stores/auth'
+import { favoriteApi, newsApi, newsFavoriteApi, qaApi } from '../api'
 import { parseAnswer, plainAnswer } from '../utils/answerText'
-import type { FavoriteItem, NewsItem } from '../types'
+import type { FavoriteItem, NewsAnalysis, NewsItem } from '../types'
 
 const router = useRouter()
-const auth = useAuthStore()
 
-const tab = ref<'fav' | 'news' | 'study' | 'recommend'>('fav')
+const tab = ref<'fav' | 'news'>('fav')
 
-// ---------------------------------------------------------------- 我的收藏（原有功能）
+// ================================================================ 问答收藏
 const list = ref<FavoriteItem[]>([])
 const total = ref(0)
+const qaTotalAll = ref(0)
 const page = ref(1)
 const size = ref(20)
 const loading = ref(false)
 
-async function load(): Promise<void> {
+const qaKeyword = ref('')
+const qaOnlyNoted = ref(false)
+
+const isQaFiltering = computed(() => Boolean(qaKeyword.value.trim()) || qaOnlyNoted.value)
+
+// 右侧详情
+const selected = ref<FavoriteItem | null>(null)
+const detail = ref<any>(null)
+const detailLoading = ref(false)
+
+// 合规笔记内联编辑
+const noteEditing = ref(false)
+const noteDraft = ref('')
+const noteSaving = ref(false)
+
+async function load(autoSelectFirst = true): Promise<void> {
   loading.value = true
   try {
-    const data: any = await favoriteApi.list(page.value, size.value)
+    const data: any = await favoriteApi.list(page.value, size.value, {
+      q: qaKeyword.value,
+      only_noted: qaOnlyNoted.value,
+    })
     list.value = data.items || []
     total.value = data.total || 0
+    if (!isQaFiltering.value) {
+      qaTotalAll.value = total.value
+    }
+
+    if (!list.value.length) {
+      selected.value = null
+      detail.value = null
+      noteEditing.value = false
+      return
+    }
+
+    // 保留当前选中项（若仍在当前页），否则自动选中首条避免右侧大块空白
+    const existing = selected.value
+      ? list.value.find((item) => item.message_id === selected.value?.message_id)
+      : null
+    if (existing) {
+      selected.value = existing
+    } else if (autoSelectFirst) {
+      await openDetail(list.value[0])
+    }
   } catch (e: any) {
-    ElMessage.error(e.message || '加载失败')
+    ElMessage.error(e.message || '加载问答收藏失败')
   } finally {
     loading.value = false
   }
 }
 
-async function remove(item: FavoriteItem): Promise<void> {
-  const ok = await ElMessageBox.confirm(`取消收藏「${item.title || item.message_id}」？`, '提示', {
-    type: 'warning',
-  })
-    .then(() => true)
-    .catch(() => false)
-  if (!ok) return
-  try {
-    await favoriteApi.remove(item.message_id)
-    if (selected.value?.message_id === item.message_id) {
-      selected.value = null
-      detail.value = null
-    }
-    load()
-  } catch (e: any) {
-    ElMessage.error(e.message || '删除失败')
-  }
+function searchQa(): void {
+  page.value = 1
+  load(true)
 }
 
-// ---------------------------------------------------------------- 资讯收藏（独立于问答收藏）
-const newsList = ref<NewsItem[]>([])
-const newsTotal = ref(0)
-const newsPage = ref(1)
-const newsSize = ref(10)
-const newsLoading = ref(false)
-
-async function loadNewsFavorites(): Promise<void> {
-  newsLoading.value = true
-  try {
-    const data: any = await newsFavoriteApi.list(newsPage.value, newsSize.value)
-    newsList.value = data.items || []
-    newsTotal.value = data.total || 0
-  } catch (e: any) {
-    ElMessage.error(e.message || '加载资讯收藏失败')
-  } finally {
-    newsLoading.value = false
-  }
+function resetQaFilter(): void {
+  qaKeyword.value = ''
+  qaOnlyNoted.value = false
+  page.value = 1
+  load(true)
 }
-
-async function removeNewsFavorite(item: NewsItem): Promise<void> {
-  const ok = await ElMessageBox.confirm(`取消收藏「${item.title}」？`, '提示', {
-    type: 'warning',
-  })
-    .then(() => true)
-    .catch(() => false)
-  if (!ok) return
-  try {
-    await newsFavoriteApi.remove(item.id)
-    if (newsList.value.length === 1 && newsPage.value > 1) newsPage.value -= 1
-    await loadNewsFavorites()
-    ElMessage.success('已取消收藏')
-  } catch (e: any) {
-    ElMessage.error(e.message || '取消收藏失败')
-  }
-}
-
-// ---------------------------------------------------------------- 右侧问答详情
-const selected = ref<FavoriteItem | null>(null)
-const detail = ref<any>(null)
-const detailLoading = ref(false)
 
 async function openDetail(f: FavoriteItem): Promise<void> {
   selected.value = f
   detail.value = null
+  noteEditing.value = false
+  noteDraft.value = f.note || ''
   detailLoading.value = true
   try {
     const data: any = await qaApi.messageDetail(f.message_id)
     if (selected.value?.message_id !== f.message_id) return
-    // 消息被清理/无权限时兜底展示收藏里已有的摘要
     detail.value = {
       ...data,
       question: data?.question || f.question || '',
@@ -119,7 +118,144 @@ async function openDetail(f: FavoriteItem): Promise<void> {
   }
 }
 
-/** 收藏列表只存 200 字摘要：去掉 Markdown 标记后作为卡片预览 */
+function startEditNote(): void {
+  if (!selected.value) return
+  noteDraft.value = selected.value.note || ''
+  noteEditing.value = true
+}
+
+function cancelEditNote(): void {
+  noteEditing.value = false
+  noteDraft.value = selected.value?.note || ''
+}
+
+async function saveNote(): Promise<void> {
+  if (!selected.value) return
+  noteSaving.value = true
+  try {
+    const updated: any = await favoriteApi.updateNote(selected.value.message_id, noteDraft.value)
+    const savedNote = updated?.note ?? (noteDraft.value.trim() || '')
+    selected.value.note = savedNote
+    const target = list.value.find((item) => item.message_id === selected.value?.message_id)
+    if (target) target.note = savedNote
+    noteEditing.value = false
+    ElMessage.success(savedNote ? '笔记已保存' : '笔记已清空')
+    if (qaOnlyNoted.value && !savedNote) {
+      await load(true)
+    }
+  } catch (e: any) {
+    ElMessage.error(e.message || '保存笔记失败')
+  } finally {
+    noteSaving.value = false
+  }
+}
+
+function displayQuestion(item: FavoriteItem): string {
+  const q = (item.question || '').trim()
+  if (!q) return `问答 #${item.message_id}`
+  return q.length > 32 ? `${q.slice(0, 32)}…` : q
+}
+
+async function remove(item: FavoriteItem): Promise<void> {
+  const ok = await ElMessageBox.confirm(`取消收藏「${displayQuestion(item)}」？`, '提示', {
+    type: 'warning',
+  })
+    .then(() => true)
+    .catch(() => false)
+  if (!ok) return
+  try {
+    await favoriteApi.remove(item.message_id)
+    if (selected.value?.message_id === item.message_id) {
+      selected.value = null
+      detail.value = null
+    }
+    if (list.value.length === 1 && page.value > 1) page.value -= 1
+    if (qaTotalAll.value > 0) qaTotalAll.value -= 1
+    ElMessage.success('已取消收藏')
+    await load(true)
+  } catch (e: any) {
+    ElMessage.error(e.message || '删除失败')
+  }
+}
+
+function goOriginalSession(): void {
+  if (!selected.value?.session_no) return
+  router.push({ name: 'chat-session', params: { sessionNo: selected.value.session_no } })
+}
+
+function askFollowUp(): void {
+  const q = (detail.value?.question || selected.value?.question || '').trim()
+  if (!q) {
+    router.push({ name: 'chat' })
+    return
+  }
+  router.push({ name: 'chat', query: { q } })
+}
+
+function buildExportMarkdown(): string {
+  const q = detail.value?.question || selected.value?.question || '未命名问答'
+  const a = detail.value?.answer || selected.value?.answer_digest || ''
+  const note = selected.value?.note?.trim()
+  const lines: string[] = [`# ${q}`, '']
+  if (selected.value?.created_at) {
+    lines.push(`> 收藏时间：${selected.value.created_at}`, '')
+  }
+  if (note) {
+    lines.push('## 个人合规笔记', '', note, '')
+  }
+  lines.push('## 问答内容', '', a, '')
+  const cites = detail.value?.citations || []
+  if (cites.length) {
+    lines.push('## 参考依据', '')
+    for (const c of cites) {
+      const title = c.doc_title || (c.knowledge_point_id ? `知识点 KP-${c.knowledge_point_id}` : '参考条文')
+      const loc = [c.article_no, c.page_no != null ? `第 ${c.page_no} 页` : ''].filter(Boolean).join(' · ')
+      lines.push(`- [${c.cite_index}] **${title}**${loc ? `（${loc}）` : ''}：${(c.snippet || '').trim()}`)
+    }
+    lines.push('')
+  }
+  return lines.join('\n')
+}
+
+async function copyQa(): Promise<void> {
+  if (!selected.value) return
+  const text = buildExportMarkdown()
+  try {
+    await navigator.clipboard.writeText(text)
+    ElMessage.success('已复制完整问答与参考依据')
+  } catch {
+    ElMessage.error('复制失败，请检查浏览器剪贴板权限')
+  }
+}
+
+function exportQaMarkdown(): void {
+  if (!selected.value) return
+  const md = buildExportMarkdown()
+  const safeName = (detail.value?.question || selected.value.question || `favorite-${selected.value.message_id}`)
+    .replace(/[\\/:*?"<>|]/g, '_')
+    .slice(0, 36)
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `${safeName}.md`
+  a.click()
+  URL.revokeObjectURL(url)
+  ElMessage.success('已导出 Markdown')
+}
+
+function canOpenCitation(c: any): boolean {
+  return Boolean(c?.document_id || c?.knowledge_point_id)
+}
+
+function openCitation(c: any): void {
+  if (c?.document_id) {
+    router.push({ name: 'document-detail', params: { id: c.document_id } })
+  } else if (c?.knowledge_point_id) {
+    router.push({ name: 'knowledge-point-detail', params: { id: c.knowledge_point_id } })
+  }
+}
+
 function digestOf(f: FavoriteItem): string {
   return plainAnswer(f.answer_digest || '').replace(/\s+/g, ' ').trim()
 }
@@ -133,217 +269,426 @@ const ANSWER_TYPE_LABEL: Record<string, string> = {
   error: '生成失败',
 }
 
-// ---------------------------------------------------------------- 学习清单（本地持久化，按用户隔离）
-interface StudyItem {
-  id: number
-  title: string
-  note: string
-  done: boolean
-  createdAt: string
-}
+// ================================================================ 资讯收藏
+const newsList = ref<NewsItem[]>([])
+const newsTotal = ref(0)
+const newsTotalAll = ref(0)
+const newsPage = ref(1)
+const newsSize = ref(12)
+const newsLoading = ref(false)
 
-const storageKey = computed(() => `lexfin_study_list_${auth.user?.id || 'anon'}`)
-const studyList = ref<StudyItem[]>([])
-const studyForm = reactive({ title: '', note: '' })
+const newsKeyword = ref('')
+const newsCategory = ref<'all' | 'policy' | 'market'>('all')
+const newsRegion = ref<'all' | 'domestic' | 'overseas'>('all')
 
-function loadStudy() {
+const isNewsFiltering = computed(
+  () => Boolean(newsKeyword.value.trim()) || newsCategory.value !== 'all' || newsRegion.value !== 'all',
+)
+
+// 资讯 AI 速读抽屉
+const analysisOpen = ref(false)
+const analysisLoading = ref(false)
+const analysisItem = ref<NewsItem | null>(null)
+const analysisData = ref<NewsAnalysis | null>(null)
+const analysisError = ref('')
+
+async function loadNewsFavorites(): Promise<void> {
+  newsLoading.value = true
   try {
-    studyList.value = JSON.parse(localStorage.getItem(storageKey.value) || '[]')
-  } catch {
-    studyList.value = []
-  }
-}
-
-function saveStudy() {
-  localStorage.setItem(storageKey.value, JSON.stringify(studyList.value))
-}
-
-const studyDone = computed(() => studyList.value.filter((s) => s.done).length)
-
-function addStudy() {
-  if (!studyForm.title.trim()) {
-    ElMessage.warning('请填写学习内容')
-    return
-  }
-  studyList.value.unshift({
-    id: Date.now(),
-    title: studyForm.title.trim(),
-    note: studyForm.note.trim(),
-    done: false,
-    createdAt: new Date().toLocaleString('zh-CN', { hour12: false }),
-  })
-  studyForm.title = ''
-  studyForm.note = ''
-  saveStudy()
-}
-
-function toggleStudy(item: StudyItem) {
-  item.done = !item.done
-  saveStudy()
-}
-
-function removeStudy(item: StudyItem) {
-  studyList.value = studyList.value.filter((s) => s.id !== item.id)
-  saveStudy()
-}
-
-function clearDone() {
-  studyList.value = studyList.value.filter((s) => !s.done)
-  saveStudy()
-}
-
-// ---------------------------------------------------------------- 推荐阅读（来自知识库的公开内容）
-const recKps = ref<any[]>([])
-const recDocs = ref<any[]>([])
-const recLoading = ref(false)
-
-async function loadRecommend() {
-  recLoading.value = true
-  try {
-    const [kpData, docData]: any[] = await Promise.allSettled([
-      kpApi.list({ size: 6, status: 'published' }),
-      documentApi.list({ size: 4 }),
-    ])
-    recKps.value = kpData.status === 'fulfilled' ? kpData.value?.items || [] : []
-    recDocs.value = docData.status === 'fulfilled' ? docData.value?.items || [] : []
+    const data: any = await newsFavoriteApi.list(newsPage.value, newsSize.value, {
+      q: newsKeyword.value,
+      category: newsCategory.value,
+      region: newsRegion.value,
+    })
+    newsList.value = data.items || []
+    newsTotal.value = data.total || 0
+    if (!isNewsFiltering.value) {
+      newsTotalAll.value = newsTotal.value
+    }
+  } catch (e: any) {
+    ElMessage.error(e.message || '加载资讯收藏失败')
   } finally {
-    recLoading.value = false
+    newsLoading.value = false
   }
 }
 
-function openKp(id: number) {
-  router.push({ name: 'knowledge-point-detail', params: { id } })
+function searchNews(): void {
+  newsPage.value = 1
+  loadNewsFavorites()
 }
 
-function openDoc(id: number) {
+function setNewsCategory(val: 'all' | 'policy' | 'market'): void {
+  newsCategory.value = val
+  newsPage.value = 1
+  loadNewsFavorites()
+}
+
+function setNewsRegion(val: 'all' | 'domestic' | 'overseas'): void {
+  newsRegion.value = val
+  newsPage.value = 1
+  loadNewsFavorites()
+}
+
+function resetNewsFilter(): void {
+  newsKeyword.value = ''
+  newsCategory.value = 'all'
+  newsRegion.value = 'all'
+  newsPage.value = 1
+  loadNewsFavorites()
+}
+
+function askWithNews(item: NewsItem): void {
+  const snippet = (item.summary || '').trim().slice(0, 140)
+  const prompt = snippet
+    ? `请结合知识库现行金融制度条文，解读以下资讯涉及的监管要求与合规要点：「${item.title}」（摘要：${snippet}）`
+    : `请结合知识库现行金融制度条文，解读以下资讯涉及的监管要求与合规要点：「${item.title}」`
+  router.push({ name: 'chat', query: { q: prompt } })
+}
+
+async function openNewsAnalysis(item: NewsItem): Promise<void> {
+  analysisItem.value = item
+  analysisData.value = null
+  analysisError.value = ''
+  analysisOpen.value = true
+  analysisLoading.value = true
+  try {
+    analysisData.value = await newsApi.analyze(item.id, false)
+  } catch (e: any) {
+    analysisError.value =
+      e?.status === 404 || String(e?.message || '').includes('不存在')
+        ? '该收藏资讯已滚出近期实时抓取缓存，暂不支持离线速读；可直接点击下方「带此资讯提问」结合知识库分析。'
+        : e?.message || 'AI 速读加载失败，请稍后重试'
+  } finally {
+    analysisLoading.value = false
+  }
+}
+
+function openDoc(id: number): void {
   router.push({ name: 'document-detail', params: { id } })
 }
 
+function openKp(id: number): void {
+  router.push({ name: 'knowledge-point-detail', params: { id } })
+}
+
+function askQuestion(q: string): void {
+  analysisOpen.value = false
+  router.push({ name: 'chat', query: { q } })
+}
+
+async function removeNewsFavorite(item: NewsItem): Promise<void> {
+  const ok = await ElMessageBox.confirm(`取消收藏「${item.title}」？`, '提示', {
+    type: 'warning',
+  })
+    .then(() => true)
+    .catch(() => false)
+  if (!ok) return
+  try {
+    await newsFavoriteApi.remove(item.id)
+    if (newsList.value.length === 1 && newsPage.value > 1) newsPage.value -= 1
+    if (newsTotalAll.value > 0) newsTotalAll.value -= 1
+    await loadNewsFavorites()
+    ElMessage.success('已取消收藏')
+  } catch (e: any) {
+    ElMessage.error(e.message || '取消收藏失败')
+  }
+}
+
 onMounted(() => {
-  load()
+  load(true)
   loadNewsFavorites()
-  loadStudy()
-  loadRecommend()
 })
 </script>
 
 <template>
-  <div class="doc-page">
+  <div class="fav-page">
     <header class="doc-header">
       <div>
         <h1>我的收藏</h1>
-        <p>问答收藏与金融资讯收藏分开管理，另含个人学习清单与推荐阅读</p>
+        <p>集中管理已收藏的合规问答与金融监管资讯，支持关键词检索、合规笔记与原文溯源</p>
+      </div>
+      <div class="header-actions">
+        <el-button v-if="tab === 'fav'" plain @click="router.push({ name: 'chat' })">
+          去智能问答
+        </el-button>
+        <el-button v-else plain @click="router.push({ name: 'news' })">
+          去金融资讯
+        </el-button>
       </div>
     </header>
 
     <div class="tabs">
-      <button class="tab" :class="{ active: tab === 'fav' }" @click="tab = 'fav'">问答收藏</button>
-      <button class="tab" :class="{ active: tab === 'news' }" @click="tab = 'news'">资讯收藏</button>
-      <button class="tab" :class="{ active: tab === 'study' }" @click="tab = 'study'">学习清单</button>
-      <button class="tab" :class="{ active: tab === 'recommend' }" @click="tab = 'recommend'">推荐阅读</button>
+      <button class="tab" :class="{ active: tab === 'fav' }" @click="tab = 'fav'">
+        问答收藏
+        <span class="tab-count">{{ qaTotalAll }}</span>
+      </button>
+      <button class="tab" :class="{ active: tab === 'news' }" @click="tab = 'news'">
+        资讯收藏
+        <span class="tab-count">{{ newsTotalAll }}</span>
+      </button>
     </div>
 
-    <!-- ==================== 我的收藏 ==================== -->
+    <!-- ==================== 问答收藏 ==================== -->
     <template v-if="tab === 'fav'">
+      <section class="panel filter-bar">
+        <el-input
+          v-model="qaKeyword"
+          clearable
+          placeholder="搜索问题、回答摘要或个人笔记…"
+          class="filter-search"
+          @keyup.enter="searchQa"
+          @clear="searchQa"
+        >
+          <template #prefix><el-icon><Search /></el-icon></template>
+        </el-input>
+        <el-checkbox v-model="qaOnlyNoted" @change="searchQa">仅看有笔记</el-checkbox>
+        <el-button type="primary" plain @click="searchQa">筛选</el-button>
+        <el-button v-if="isQaFiltering" text @click="resetQaFilter">重置</el-button>
+        <span class="filter-summary">
+          <template v-if="isQaFiltering">匹配 {{ total }} / 共 {{ qaTotalAll }} 条</template>
+          <template v-else>共 {{ qaTotalAll }} 条收藏</template>
+        </span>
+      </section>
+
       <div v-if="loading" class="empty-tip">加载中…</div>
-      <el-empty v-else-if="!list.length" description="暂无收藏，去问答页点击「⭐ 收藏」" />
-        <template v-else>
-          <div class="fav-layout" :class="{ 'has-selection': !!selected }">
-            <div class="fav-list">
-              <div
-                v-for="f in list"
-                :key="f.message_id"
-                class="fav-card"
-                :class="{ active: selected?.message_id === f.message_id }"
-                @click="openDetail(f)"
-              >
-                <div class="fav-head">
-                  <el-tag type="primary" size="small" class="fav-q-tag">Q</el-tag>
-                  <span class="fav-q" :title="f.question || ''">{{ f.question || '（查看详情）' }}</span>
-                  <span v-if="f.created_at" class="fav-time">{{ f.created_at }}</span>
-                </div>
-                <div class="fav-answer" :title="digestOf(f)">{{ digestOf(f) || '（暂无回答摘要）' }}</div>
-                <div v-if="f.note" class="fav-note">📝 {{ f.note }}</div>
-                <div class="fav-foot">
-                  <el-button size="small" type="danger" plain :icon="Delete" @click.stop="remove(f)">取消收藏</el-button>
-                </div>
+      <el-empty
+        v-else-if="!list.length"
+        :description="isQaFiltering ? '没有匹配的收藏，试试调整搜索条件' : '暂无问答收藏，去智能问答点击「收藏」即可沉淀到此处'"
+      >
+        <el-button v-if="isQaFiltering" @click="resetQaFilter">清空筛选</el-button>
+        <el-button v-else type="primary" @click="router.push({ name: 'chat' })">前往智能问答</el-button>
+      </el-empty>
+      <template v-else>
+        <div class="fav-layout" :class="{ 'has-selection': !!selected }">
+          <div class="fav-list">
+            <div
+              v-for="f in list"
+              :key="f.message_id"
+              class="fav-card"
+              :class="{ active: selected?.message_id === f.message_id }"
+              @click="openDetail(f)"
+            >
+              <div class="fav-head">
+                <el-tag type="primary" size="small" class="fav-q-tag">Q</el-tag>
+                <span class="fav-q" :title="f.question || ''">{{ f.question || '（查看详情）' }}</span>
+              </div>
+              <div class="fav-answer" :title="digestOf(f)">{{ digestOf(f) || '（暂无回答摘要）' }}</div>
+              <div v-if="f.note" class="fav-note-chip" :title="f.note">
+                <span class="fav-note-label">笔记</span>
+                <span class="fav-note-text">{{ f.note }}</span>
+              </div>
+              <div class="fav-card-foot">
+                <span v-if="f.created_at" class="fav-time">{{ f.created_at }}</span>
+                <el-button
+                  size="small"
+                  link
+                  type="danger"
+                  :icon="Delete"
+                  @click.stop="remove(f)"
+                >取消收藏</el-button>
               </div>
             </div>
 
-            <!-- 右侧：选中收藏对应的问答记录 -->
-            <aside class="fav-detail">
-              <el-button
-                class="detail-back"
-                size="small"
-                text
-                :icon="ArrowLeft"
-                @click="selected = null; detail = null"
-              >返回列表</el-button>
-              <div v-if="!selected" class="empty-tip" style="padding: 24px 0">点击左侧收藏查看问答记录</div>
-              <div v-else-if="detailLoading" class="empty-tip" style="padding: 24px 0">加载中…</div>
-              <template v-else-if="detail">
-                <div class="detail-q">Q&nbsp;{{ detail.question || selected.question || '（无问题）' }}</div>
-                <div class="detail-a">
-                  <template v-for="(seg, i) in parseAnswer(detail.answer)" :key="i">
-                    <sup v-if="seg.badge !== undefined" class="detail-cite-mark">{{ seg.badge }}</sup>
-                    <strong v-else-if="seg.strong">{{ seg.text }}</strong>
-                    <span v-else>{{ seg.text }}</span>
-                  </template>
-                  <template v-if="!detail.answer">（内容为空）</template>
-                </div>
-                <div class="detail-meta">
-                  <el-tag v-if="detail.answer_type" size="small" type="info">
-                    {{ ANSWER_TYPE_LABEL[detail.answer_type] || detail.answer_type }}
-                  </el-tag>
-                  <el-tag
-                    v-if="detail.confidence != null && detail.answer_type !== 'refused'"
-                    size="small"
-                    type="info"
-                  >可信度 {{ (Number(detail.confidence) * 100).toFixed(0) }}分</el-tag>
-                  <span v-if="detail.latency_ms != null" class="detail-muted">
-                    {{ (detail.latency_ms / 1000).toFixed(1) }}s
-                  </span>
-                  <span v-if="detail.model_name" class="detail-muted">{{ detail.model_name }}</span>
-                  <span v-if="detail.created_at" class="detail-muted">{{ detail.created_at }}</span>
-                </div>
-                <div v-if="detail.error" class="detail-error">⚠ {{ detail.error }}</div>
-                <div v-if="detail.citations?.length" class="detail-cites">
-                  <div class="detail-cites-head">参考依据（{{ detail.citations.length }}）</div>
-                  <div v-for="c in detail.citations" :key="c.cite_index" class="detail-cite">
-                    <div class="detail-cite-top">
-                      <span class="cite-idx">[{{ c.cite_index }}]</span>
-                      <span class="detail-cite-doc">{{ c.doc_title || ('知识点 KP-' + c.knowledge_point_id) }}</span>
-                      <span v-if="c.article_no" class="cite-article">{{ c.article_no }}</span>
-                    </div>
-                    <div class="detail-cite-text">{{ c.snippet }}</div>
-                    <div v-if="c.page_no != null" class="detail-cite-page">第 {{ c.page_no }} 页</div>
-                  </div>
-                </div>
-              </template>
-              <div v-else class="empty-tip" style="padding: 24px 0">问答记录加载失败</div>
-            </aside>
+            <div v-if="total > size" class="list-pagination">
+              <el-pagination
+                small
+                background
+                layout="prev, pager, next"
+                :total="total"
+                :page-size="size"
+                v-model:current-page="page"
+                @current-change="() => load(true)"
+              />
+            </div>
           </div>
 
-          <!-- 收藏分页（此前接口已分页，但列表页未渲染分页器） -->
-          <div v-if="total > size" class="pagination">
-            <el-pagination
-              background
-              layout="total, prev, pager, next"
-              :total="total"
-              :page-size="size"
-              v-model:current-page="page"
-              @current-change="load"
-            />
-          </div>
-        </template>
+          <!-- 右侧：选中收藏对应的问答详情 -->
+          <aside class="fav-detail">
+            <el-button
+              class="detail-back"
+              size="small"
+              text
+              :icon="ArrowLeft"
+              @click="selected = null; detail = null"
+            >返回列表</el-button>
+            <div v-if="!selected" class="empty-tip" style="padding: 36px 0">选择左侧收藏查看详情</div>
+            <div v-else-if="detailLoading" class="empty-tip" style="padding: 36px 0">加载中…</div>
+            <template v-else-if="detail">
+              <div class="detail-toolbar">
+                <div class="detail-toolbar-left">
+                  <el-button
+                    v-if="selected.session_no"
+                    size="small"
+                    type="primary"
+                    plain
+                    :icon="Link"
+                    @click="goOriginalSession"
+                  >回到原对话</el-button>
+                  <el-button
+                    size="small"
+                    plain
+                    :icon="ChatDotRound"
+                    @click="askFollowUp"
+                  >继续追问</el-button>
+                  <el-button size="small" plain :icon="CopyDocument" @click="copyQa">复制</el-button>
+                  <el-button size="small" plain :icon="Download" @click="exportQaMarkdown">导出 MD</el-button>
+                </div>
+                <el-button
+                  size="small"
+                  type="danger"
+                  plain
+                  :icon="Delete"
+                  @click="remove(selected)"
+                >取消收藏</el-button>
+              </div>
+
+              <!-- 个人合规笔记（接通 PUT /api/v1/favorites/{message_id}） -->
+              <div class="note-box">
+                <div class="note-box-head">
+                  <span class="note-box-title">个人合规笔记</span>
+                  <el-button
+                    v-if="!noteEditing"
+                    size="small"
+                    link
+                    type="primary"
+                    :icon="EditPen"
+                    @click="startEditNote"
+                  >{{ selected.note ? '编辑笔记' : '添加笔记' }}</el-button>
+                </div>
+                <template v-if="noteEditing">
+                  <el-input
+                    v-model="noteDraft"
+                    type="textarea"
+                    :rows="2"
+                    maxlength="500"
+                    show-word-limit
+                    placeholder="记录适用场景、复核结论或待汇报要点（清空后保存可删除笔记）"
+                  />
+                  <div class="note-box-actions">
+                    <el-button size="small" @click="cancelEditNote">取消</el-button>
+                    <el-button size="small" type="primary" :loading="noteSaving" @click="saveNote">
+                      保存笔记
+                    </el-button>
+                  </div>
+                </template>
+                <div v-else-if="selected.note" class="note-box-content">{{ selected.note }}</div>
+                <div v-else class="note-box-empty">暂无笔记，可记录适用条线、汇报要点或复核备注</div>
+              </div>
+
+              <div class="detail-q">
+                <el-tag type="primary" size="small" style="margin-right: 6px; vertical-align: 1px">Q</el-tag>
+                {{ detail.question || selected.question || '（无问题）' }}
+              </div>
+
+              <div class="detail-a">
+                <template v-for="(seg, i) in parseAnswer(detail.answer)" :key="i">
+                  <sup v-if="seg.badge !== undefined" class="detail-cite-mark">{{ seg.badge }}</sup>
+                  <strong v-else-if="seg.strong">{{ seg.text }}</strong>
+                  <span v-else>{{ seg.text }}</span>
+                </template>
+                <template v-if="!detail.answer">（内容为空）</template>
+              </div>
+
+              <div class="detail-meta">
+                <el-tag v-if="detail.answer_type" size="small" type="info">
+                  {{ ANSWER_TYPE_LABEL[detail.answer_type] || detail.answer_type }}
+                </el-tag>
+                <el-tag
+                  v-if="detail.confidence != null && detail.answer_type !== 'refused'"
+                  size="small"
+                  type="info"
+                >可信度 {{ (Number(detail.confidence) * 100).toFixed(0) }}分</el-tag>
+                <span v-if="detail.latency_ms != null" class="detail-muted">
+                  {{ (detail.latency_ms / 1000).toFixed(1) }}s
+                </span>
+                <span v-if="detail.model_name" class="detail-muted">{{ detail.model_name }}</span>
+                <span v-if="detail.created_at" class="detail-muted">回答于 {{ detail.created_at }}</span>
+              </div>
+
+              <div v-if="detail.error" class="detail-error">⚠ {{ detail.error }}</div>
+
+              <div v-if="detail.citations?.length" class="detail-cites">
+                <div class="detail-cites-head">参考依据（{{ detail.citations.length }}，点击可溯源查看原文）</div>
+                <div
+                  v-for="c in detail.citations"
+                  :key="c.cite_index"
+                  class="detail-cite"
+                  :class="{ clickable: canOpenCitation(c) }"
+                  @click="canOpenCitation(c) && openCitation(c)"
+                >
+                  <div class="detail-cite-top">
+                    <span class="cite-idx">[{{ c.cite_index }}]</span>
+                    <span class="detail-cite-doc">{{ c.doc_title || ('知识点 KP-' + c.knowledge_point_id) }}</span>
+                    <span v-if="c.article_no" class="cite-article">{{ c.article_no }}</span>
+                    <span v-if="canOpenCitation(c)" class="cite-jump">
+                      {{ c.document_id ? '查看文档 →' : '查看知识点 →' }}
+                    </span>
+                  </div>
+                  <div class="detail-cite-text">{{ c.snippet }}</div>
+                  <div class="detail-cite-foot">
+                    <span v-if="c.page_no != null" class="detail-cite-page">第 {{ c.page_no }} 页</span>
+                    <el-button
+                      v-if="c.document_id && c.knowledge_point_id"
+                      size="small"
+                      link
+                      type="primary"
+                      @click.stop="openKp(c.knowledge_point_id)"
+                    >关联知识点</el-button>
+                  </div>
+                </div>
+              </div>
+            </template>
+            <div v-else class="empty-tip" style="padding: 36px 0">问答记录加载失败</div>
+          </aside>
+        </div>
+      </template>
     </template>
 
     <!-- ==================== 资讯收藏 ==================== -->
-    <template v-else-if="tab === 'news'">
+    <template v-else>
+      <section class="panel filter-bar news-filter-bar">
+        <el-input
+          v-model="newsKeyword"
+          clearable
+          placeholder="搜索资讯标题、摘要或来源…"
+          class="filter-search"
+          @keyup.enter="searchNews"
+          @clear="searchNews"
+        >
+          <template #prefix><el-icon><Search /></el-icon></template>
+        </el-input>
+
+        <div class="pill-group">
+          <span class="pill-label">领域</span>
+          <button class="pill" :class="{ active: newsCategory === 'all' }" @click="setNewsCategory('all')">全部</button>
+          <button class="pill" :class="{ active: newsCategory === 'policy' }" @click="setNewsCategory('policy')">制度 / 监管</button>
+          <button class="pill" :class="{ active: newsCategory === 'market' }" @click="setNewsCategory('market')">市场资讯</button>
+        </div>
+
+        <div class="pill-group">
+          <span class="pill-label">地区</span>
+          <button class="pill" :class="{ active: newsRegion === 'all' }" @click="setNewsRegion('all')">全部</button>
+          <button class="pill" :class="{ active: newsRegion === 'domestic' }" @click="setNewsRegion('domestic')">国内</button>
+          <button class="pill" :class="{ active: newsRegion === 'overseas' }" @click="setNewsRegion('overseas')">海外</button>
+        </div>
+
+        <el-button v-if="isNewsFiltering" text @click="resetNewsFilter">重置</el-button>
+        <span class="filter-summary">
+          <template v-if="isNewsFiltering">匹配 {{ newsTotal }} / 共 {{ newsTotalAll }} 条</template>
+          <template v-else>共 {{ newsTotalAll }} 条收藏</template>
+        </span>
+      </section>
+
       <div v-if="newsLoading" class="empty-tip">加载中…</div>
-      <el-empty v-else-if="!newsList.length" description="暂无资讯收藏，去「金融资讯」点击「收藏」" />
+      <el-empty
+        v-else-if="!newsList.length"
+        :description="isNewsFiltering ? '没有匹配的资讯收藏，试试调整筛选条件' : '暂无资讯收藏，去「金融资讯」点击「收藏」即可保存到此处'"
+      >
+        <el-button v-if="isNewsFiltering" @click="resetNewsFilter">清空筛选</el-button>
+        <el-button v-else type="primary" @click="router.push({ name: 'news' })">前往金融资讯</el-button>
+      </el-empty>
       <template v-else>
-        <div class="news-fav-list">
+        <div class="news-fav-grid">
           <article v-for="n in newsList" :key="n.id" class="panel news-fav-card">
             <div class="news-fav-meta">
               <el-tag size="small" :type="n.region === 'overseas' ? 'warning' : 'success'">
@@ -352,25 +697,38 @@ onMounted(() => {
               <el-tag size="small" :type="n.category === 'policy' ? 'danger' : 'primary'">
                 {{ n.category_label || (n.category === 'policy' ? '制度 / 监管' : '市场资讯') }}
               </el-tag>
-              <span class="news-fav-source">{{ n.publisher || n.source_name }}</span>
-              <span class="news-fav-dot">·</span>
-              <span>{{ n.published_at }}</span>
               <el-tag v-if="n.is_official" size="small" type="warning" effect="plain">官方来源</el-tag>
+              <span class="news-fav-source">{{ n.publisher || n.source_name }}</span>
+              <span class="news-fav-time">{{ n.published_at }}</span>
             </div>
+
             <a class="news-fav-title" :href="n.url" target="_blank" rel="noopener noreferrer">
               {{ n.title }} ↗
             </a>
             <p v-if="n.summary" class="news-fav-summary">{{ n.summary }}</p>
+
             <div class="news-fav-foot">
-              <span>来自 {{ n.source_name }}</span>
-              <span v-if="n.favorited_at" class="news-fav-saved">收藏于 {{ n.favorited_at }}</span>
-              <a class="news-fav-origin" :href="n.url" target="_blank" rel="noopener noreferrer">查看原文</a>
-              <el-button size="small" type="danger" plain :icon="Delete" @click="removeNewsFavorite(n)">
-                取消收藏
-              </el-button>
+              <div class="news-fav-actions">
+                <el-button size="small" type="primary" plain :icon="MagicStick" @click="openNewsAnalysis(n)">
+                  AI 速读
+                </el-button>
+                <el-button size="small" plain :icon="ChatDotRound" @click="askWithNews(n)">
+                  带此资讯提问
+                </el-button>
+              </div>
+              <div class="news-fav-right">
+                <span v-if="n.favorited_at" class="news-fav-saved" :title="`收藏于 ${n.favorited_at}`">
+                  {{ n.favorited_at.slice(0, 10) }} 收藏
+                </span>
+                <a class="news-fav-origin" :href="n.url" target="_blank" rel="noopener noreferrer">原文</a>
+                <el-button size="small" link type="danger" :icon="Delete" @click="removeNewsFavorite(n)">
+                  取消
+                </el-button>
+              </div>
             </div>
           </article>
         </div>
+
         <div v-if="newsTotal > newsSize" class="pagination">
           <el-pagination
             background
@@ -384,225 +742,722 @@ onMounted(() => {
       </template>
     </template>
 
-    <!-- ==================== 学习清单 ==================== -->
-    <template v-else-if="tab === 'study'">
-      <div class="panel study-add">
-        <el-input v-model="studyForm.title" placeholder="要学习的内容，如：流动性覆盖率监管要求" style="flex: 2" @keyup.enter="addStudy" />
-        <el-input v-model="studyForm.note" placeholder="备注（可选）" style="flex: 1.4" @keyup.enter="addStudy" />
-        <el-button type="primary" :icon="Plus" @click="addStudy">添加</el-button>
-      </div>
-
-      <div class="study-meta">
-        <el-progress
-          :percentage="studyList.length ? Math.round((studyDone / studyList.length) * 100) : 0"
-          :stroke-width="8"
-          style="max-width: 320px"
-        />
-        <span class="doc-no">已完成 {{ studyDone }}/{{ studyList.length }}</span>
-        <el-button v-if="studyDone" link type="danger" size="small" @click="clearDone">清除已完成</el-button>
-      </div>
-
-      <el-empty v-if="!studyList.length" description="暂无学习项，添加一条开始吧" />
-      <div v-else class="study-list">
-        <div v-for="s in studyList" :key="s.id" class="panel study-item" :class="{ done: s.done }">
-          <el-checkbox :model-value="s.done" @change="toggleStudy(s)" />
-          <div class="study-body">
-            <div class="study-title">{{ s.title }}</div>
-            <div v-if="s.note" class="study-note">{{ s.note }}</div>
-            <div class="study-time">{{ s.createdAt }}</div>
-          </div>
-          <el-tag v-if="s.done" size="small" type="success" :icon="Check">已完成</el-tag>
-          <el-button link type="danger" size="small" :icon="Delete" @click="removeStudy(s)" />
+    <!-- 资讯 AI 速读 & 关联条文抽屉 -->
+    <el-drawer
+      v-model="analysisOpen"
+      title="AI 合规速读 & 关联条文"
+      size="520px"
+      destroy-on-close
+    >
+      <div v-if="analysisItem" class="drawer-head">
+        <a :href="analysisItem.url" target="_blank" rel="noopener noreferrer" class="drawer-title">
+          {{ analysisItem.title }} ↗
+        </a>
+        <div class="drawer-sub">
+          <span>{{ analysisItem.publisher || analysisItem.source_name }}</span>
+          <span v-if="analysisItem.published_at">· {{ analysisItem.published_at }}</span>
         </div>
       </div>
-    </template>
 
-    <!-- ==================== 推荐阅读 ==================== -->
-    <template v-else>
-      <div v-if="recLoading" class="empty-tip">加载中…</div>
-      <template v-else>
-        <h3 class="panel-title" style="margin-bottom: 10px">精选知识点</h3>
-        <el-empty v-if="!recKps.length" description="暂无推荐知识点" :image-size="60" />
-        <div v-else class="rec-grid">
-          <div v-for="kp in recKps" :key="kp.id" class="panel rec-card" @click="openKp(kp.id)">
-            <div class="rec-title">{{ kp.title }}</div>
-            <div class="rec-desc">{{ (kp.content || '').slice(0, 80) }}…</div>
-            <div class="rec-meta">
-              <el-tag size="small" type="success">{{ kp.category || '知识点' }}</el-tag>
-              <span v-if="kp.doc_no" class="doc-no">{{ kp.doc_no }}</span>
+      <div v-if="analysisLoading" class="empty-tip" style="padding: 40px 0">正在结合知识库生成速读…</div>
+      <div v-else-if="analysisError" class="drawer-fallback">
+        <p>{{ analysisError }}</p>
+        <el-button
+          v-if="analysisItem"
+          type="primary"
+          :icon="ChatDotRound"
+          @click="analysisOpen = false; askWithNews(analysisItem)"
+        >带此资讯提问</el-button>
+      </div>
+      <template v-else-if="analysisData">
+        <div v-if="analysisData.key_points?.length" class="drawer-section">
+          <div class="drawer-sec-title">核心要点</div>
+          <ul class="drawer-list">
+            <li v-for="(pt, idx) in analysisData.key_points" :key="idx">{{ pt }}</li>
+          </ul>
+        </div>
+
+        <div v-if="analysisData.compliance_impact" class="drawer-section">
+          <div class="drawer-sec-title">合规影响判断</div>
+          <p class="drawer-impact">{{ analysisData.compliance_impact }}</p>
+        </div>
+
+        <div v-if="analysisData.related_articles?.length" class="drawer-section">
+          <div class="drawer-sec-title">关联现行条文（{{ analysisData.related_articles.length }}）</div>
+          <div
+            v-for="(art, idx) in analysisData.related_articles"
+            :key="idx"
+            class="drawer-art"
+            @click="art.document_id ? openDoc(art.document_id) : (art.knowledge_point_id && openKp(art.knowledge_point_id))"
+          >
+            <div class="drawer-art-head">
+              <strong>{{ art.doc_title }}</strong>
+              <span v-if="art.article_no" class="cite-article">{{ art.article_no }}</span>
             </div>
+            <div class="drawer-art-snippet">{{ art.snippet }}</div>
           </div>
         </div>
 
-        <h3 class="panel-title" style="margin: 18px 0 10px">最新制度文档</h3>
-        <el-empty v-if="!recDocs.length" description="暂无文档" :image-size="60" />
-        <div v-else class="rec-grid">
-          <div v-for="d in recDocs" :key="d.id" class="panel rec-card" @click="openDoc(d.id)">
-            <div class="rec-title">{{ d.title }}</div>
-            <div class="rec-meta">
-              <el-tag size="small">{{ d.category || '文档' }}</el-tag>
-              <span class="doc-no">{{ d.created_at || '' }}</span>
-            </div>
+        <div v-if="analysisData.suggested_questions?.length" class="drawer-section">
+          <div class="drawer-sec-title">延伸追问</div>
+          <div class="drawer-questions">
+            <button
+              v-for="(sq, idx) in analysisData.suggested_questions"
+              :key="idx"
+              class="drawer-q-btn"
+              @click="askQuestion(sq)"
+            >{{ sq }}</button>
           </div>
         </div>
       </template>
-    </template>
+    </el-drawer>
   </div>
 </template>
 
 <style scoped>
-/* 左右两栏：左侧收藏列表固定宽度，右侧问答记录占满剩余空间 */
-.fav-layout { display:grid; grid-template-columns:minmax(240px, 320px) minmax(0, 1fr); gap:16px; width:100%; align-items:start; }
-.fav-list { display:flex; flex-direction:column; gap:10px; min-width:0; }
-.fav-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; cursor:pointer; transition:border-color .15s, box-shadow .15s; }
-.fav-card:hover { border-color:var(--primary); }
-.fav-card.active { border-color:var(--primary); box-shadow:0 0 0 2px var(--primary-soft); }
-.fav-head { display:flex; align-items:center; gap:8px; }
-.fav-q-tag { flex-shrink:0; }
-.fav-q { font-weight:500; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.fav-time { font-size:11px; color:var(--text-3); flex-shrink:0; }
-.fav-answer {
-  margin-top:8px; font-size:12.5px; line-height:1.65; color:var(--text-2);
-  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
-}
-.fav-note { font-size:12px; color:var(--text-2); margin-top:6px; }
-.fav-foot { margin-top:8px; }
-.pagination { display:flex; justify-content:flex-end; margin-top:14px; }
-
-/* 右侧问答记录 */
-.fav-detail { min-width:0; position:sticky; top:8px; max-height:calc(100vh - 120px); overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:18px 20px; }
-.detail-back { display: none; }
-
-@media (max-width: 1100px) {
-  .fav-layout { grid-template-columns: 1fr; }
-  .fav-layout:not(.has-selection) .fav-detail { display: none; }
-  .fav-layout.has-selection .fav-list { display: none; }
-  .fav-detail { position: static; max-height: none; }
-  .detail-back { display: inline-flex; margin-bottom: 8px; margin-left: -8px; }
-}
-.detail-q { font-size:13.5px; font-weight:600; color:var(--text-1); line-height:1.6; }
-.detail-a { margin-top:10px; font-size:13px; line-height:1.75; color:var(--text-2); white-space:pre-wrap; word-break:break-word; }
-.detail-a strong { font-weight:600; color:var(--text-1); }
-.detail-cite-mark { color:var(--primary); font-size:10px; margin:0 1px; vertical-align:super; line-height:0; }
-.detail-meta { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; color:var(--text-3); }
-.detail-muted { font-size:11px; color:var(--text-3); }
-.detail-error { margin-top:8px; font-size:12px; color:#e6a23c; }
-.detail-cites { margin-top:12px; border-top:1px dashed var(--border); padding-top:10px; }
-.detail-cites-head { font-size:12px; color:var(--text-3); margin-bottom:8px; }
-.detail-cite { border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-2); padding:8px 10px; margin-bottom:8px; }
-.detail-cite-top { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px; }
-.detail-cite-doc { font-size:12.5px; font-weight:600; color:var(--text-1); }
-.detail-cite-text { font-size:12px; line-height:1.6; color:var(--text-2); }
-.detail-cite-page { margin-top:4px; font-size:11px; color:var(--text-3); }
-
-.study-add {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  max-width: 900px;
-}
-
-.study-meta {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 12px 0;
-}
-
-.study-list {
+.fav-page {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-width: 900px;
+  gap: 14px;
 }
 
-.study-item {
+.header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 8px;
 }
 
-.study-item.done .study-title {
-  text-decoration: line-through;
-  color: var(--text-3);
-}
-
-.study-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.study-title {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text-1);
-}
-
-.study-note {
-  margin-top: 2px;
-  font-size: 12px;
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  margin-left: 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--surface-2);
   color: var(--text-2);
 }
 
-.study-time {
-  margin-top: 2px;
-  font-size: 11px;
+.tab.active .tab-count {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* 顶部筛选条 */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+}
+
+.filter-search {
+  width: 280px;
+  max-width: 100%;
+}
+
+.filter-summary {
+  margin-left: auto;
+  font-size: 12px;
   color: var(--text-3);
 }
 
-.rec-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
+.pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.rec-card {
+.pill-label {
+  font-size: 12px;
+  color: var(--text-3);
+  margin-right: 2px;
+}
+
+.pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* 问答收藏左右两栏 */
+.fav-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  align-items: start;
+}
+
+.fav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fav-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 13px 14px;
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.rec-card:hover {
+.fav-card:hover {
   border-color: var(--primary);
-  box-shadow: 0 2px 10px rgba(79, 124, 255, 0.12);
 }
 
-.rec-title {
+.fav-card.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+.fav-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.fav-q-tag {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.fav-q {
   font-size: 13.5px;
   font-weight: 600;
+  line-height: 1.45;
   color: var(--text-1);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.rec-desc {
+.fav-answer {
+  margin-top: 7px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fav-note-chip {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.fav-note-label {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fav-note-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fav-card-foot {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fav-time {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.list-pagination {
+  display: flex;
+  justify-content: center;
   margin-top: 6px;
+}
+
+/* 右侧问答详情 */
+.fav-detail {
+  min-width: 0;
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 18px 22px;
+}
+
+.detail-back {
+  display: none;
+}
+
+.detail-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 合规笔记块 */
+.note-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.note-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.note-box-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.note-box-content {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-1);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.note-box-empty {
   font-size: 12px;
   color: var(--text-3);
+}
+
+.note-box-actions {
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.detail-q {
+  margin-top: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-1);
   line-height: 1.6;
 }
 
-.rec-meta {
+.detail-a {
   margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.detail-a strong {
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.detail-cite-mark {
+  color: var(--primary);
+  font-size: 10px;
+  margin: 0 1px;
+  vertical-align: super;
+  line-height: 0;
+}
+
+.detail-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.detail-muted {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.detail-error {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #e6a23c;
+}
+
+.detail-cites {
+  margin-top: 16px;
+  border-top: 1px dashed var(--border);
+  padding-top: 12px;
+}
+
+.detail-cites-head {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  margin-bottom: 10px;
+}
+
+.detail-cite {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.detail-cite.clickable {
+  cursor: pointer;
+}
+
+.detail-cite.clickable:hover {
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+.detail-cite-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.detail-cite-doc {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.cite-jump {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--primary);
+}
+
+.detail-cite-text {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.detail-cite-foot {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detail-cite-page {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* 资讯收藏双列网格 */
+.news-fav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 12px;
+}
+
+.news-fav-card {
+  display: flex;
+  flex-direction: column;
+  padding: 15px 18px;
+}
+
+.news-fav-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.news-fav-source {
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.news-fav-time {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.news-fav-title {
+  display: inline-block;
+  margin-top: 9px;
+  color: var(--text-1);
+  font-size: 15.5px;
+  line-height: 1.5;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.news-fav-title:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.news-fav-summary {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.65;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-fav-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.news-fav-actions {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-/* 资讯收藏：与问答收藏的两栏详情式布局区分，按资讯卡片纵向排列 */
-.news-fav-list { display: flex; flex-direction: column; gap: 10px; }
-.news-fav-card { padding: 15px 18px; }
-.news-fav-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text-3); font-size: 12px; }
-.news-fav-source { color: var(--text-2); font-weight: 500; }
-.news-fav-dot { color: var(--text-3); }
-.news-fav-title { display: inline-block; margin-top: 8px; color: var(--text-1); font-size: 16px; line-height: 1.55; font-weight: 600; text-decoration: none; }
-.news-fav-title:hover { color: var(--primary); text-decoration: underline; }
-.news-fav-summary { margin: 6px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.7; }
-.news-fav-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; color: var(--text-3); font-size: 12px; }
-.news-fav-saved { color: var(--text-3); }
-.news-fav-origin { margin-left: auto; color: var(--primary); text-decoration: none; }
-.news-fav-origin:hover { text-decoration: underline; }
+.news-fav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.news-fav-saved {
+  font-size: 11.5px;
+}
+
+.news-fav-origin {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.news-fav-origin:hover {
+  text-decoration: underline;
+}
+
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+/* AI 速读抽屉 */
+.drawer-head {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.drawer-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-1);
+  text-decoration: none;
+}
+
+.drawer-title:hover {
+  color: var(--primary);
+}
+
+.drawer-sub {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-3);
+  display: flex;
+  gap: 6px;
+}
+
+.drawer-fallback {
+  padding: 20px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.drawer-fallback p {
+  margin: 0 0 12px;
+}
+
+.drawer-section {
+  margin-bottom: 16px;
+}
+
+.drawer-sec-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 8px;
+}
+
+.drawer-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text-1);
+}
+
+.drawer-impact {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text-2);
+  background: var(--surface-2);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+}
+
+.drawer-art {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.drawer-art:hover {
+  border-color: var(--primary);
+}
+
+.drawer-art-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  margin-bottom: 4px;
+}
+
+.drawer-art-snippet {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.drawer-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-q-btn {
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-1);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.drawer-q-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+@media (max-width: 1100px) {
+  .fav-layout {
+    grid-template-columns: 1fr;
+  }
+  .fav-layout:not(.has-selection) .fav-detail {
+    display: none;
+  }
+  .fav-layout.has-selection .fav-list {
+    display: none;
+  }
+  .fav-detail {
+    position: static;
+    max-height: none;
+  }
+  .detail-back {
+    display: inline-flex;
+    margin-bottom: 8px;
+    margin-left: -8px;
+  }
+  .news-fav-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

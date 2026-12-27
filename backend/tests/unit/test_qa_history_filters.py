@@ -133,3 +133,48 @@ def test_filters_combine_with_keyword_and_user_number(db):
     )
     assert result["total"] == 1
     assert _nos(result) == ["s-a1"]
+
+
+def test_list_returns_preview_and_keyword_matched_snippet(db):
+    admin = db.get(User, 1)
+    result = qa_service.list_sessions(db, admin, 1, 20, keyword="流动性")
+    by_no = {item["session_no"]: item for item in result["items"]}
+    assert "100%" in (by_no["s-a1"]["last_preview"] or "")
+    assert "流动性" in (by_no["s-a2"]["matched_snippet"] or "")
+
+
+def test_days_filter_limits_by_recent_days(db, monkeypatch):
+    from app.services import qa as qa_mod
+
+    monkeypatch.setattr(qa_mod, "now", lambda: datetime(2026, 12, 21, 15, 0))
+    admin = db.get(User, 1)
+    today_only = qa_service.list_sessions(db, admin, 1, 20, days=1)
+    assert _nos(today_only) == ["s-v1", "s-a1"]
+
+    last_7 = qa_service.list_sessions(db, admin, 1, 20, days=7)
+    assert _nos(last_7) == ["s-v1", "s-a1", "s-a2"]
+
+
+def test_rename_and_batch_delete_sessions(db):
+    reader = db.get(User, 2)
+    admin = db.get(User, 1)
+
+    renamed = qa_service.rename_session(db, reader, "s-v1", "新版资本管理办法复盘")
+    assert renamed["title"] == "新版资本管理办法复盘"
+    assert db.get(QASession, 3).title == "新版资本管理办法复盘"
+
+    # 非管理员不能重命名或批量删除他人会话
+    with pytest.raises(BizError) as exc:
+        qa_service.rename_session(db, reader, "s-a1", "越权改名")
+    assert exc.value.code == ErrorCode.FORBIDDEN
+
+    with pytest.raises(BizError) as exc2:
+        qa_service.batch_delete_sessions(db, reader, ["s-v1", "s-a1"])
+    assert exc2.value.code == ErrorCode.FORBIDDEN
+
+    # 批量删除本人会话成功
+    res = qa_service.batch_delete_sessions(db, reader, ["s-v1", "s-v2"])
+    assert res["deleted_count"] == 2
+    assert qa_service.list_sessions(db, reader, 1, 20)["total"] == 0
+    # 管理员自己的会话不受影响
+    assert qa_service.list_sessions(db, admin, 1, 20)["total"] == 2

@@ -36,6 +36,18 @@ def withdraw_feedback(
     return success(feedback_service.withdraw(db, user, message_id))
 
 
+@router.get("/qa/feedback/mine")
+def list_my_feedback(
+    status: Optional[str] = Query(None, max_length=20),
+    page: int = Query(1, ge=1),
+    size: int = Query(10, ge=1, le=50),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """查询当前用户提交过的问答评价反馈及其处理进度与管理员回复。"""
+    return success(feedback_service.list_mine(db, user, page, size, status=status))
+
+
 @router.get("/qa/feedback")
 def list_feedback(
     status: Optional[str] = None,

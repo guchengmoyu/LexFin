@@ -1,7 +1,7 @@
 """金融资讯收藏：与问答收藏分开存储，每用户每篇资讯最多一条。"""
 from __future__ import annotations
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.constants import ErrorCode
@@ -65,14 +65,36 @@ class NewsFavoriteService:
         db.refresh(fav)
         return self._to_dict(fav)
 
-    def list(self, db: Session, user: User, page: int, size: int) -> dict:
-        total = db.scalar(
-            select(func.count()).select_from(NewsFavorite).where(NewsFavorite.user_id == user.id)
-        )
+    def list(
+        self,
+        db: Session,
+        user: User,
+        page: int,
+        size: int,
+        *,
+        q: str = "",
+        category: str = "all",
+        region: str = "all",
+    ) -> dict:
+        stmt = select(NewsFavorite).where(NewsFavorite.user_id == user.id)
+        keyword = (q or "").strip()
+        if keyword:
+            like = f"%{keyword}%"
+            stmt = stmt.where(
+                or_(
+                    NewsFavorite.title.ilike(like),
+                    NewsFavorite.summary.ilike(like),
+                    NewsFavorite.source_name.ilike(like),
+                    NewsFavorite.publisher.ilike(like),
+                )
+            )
+        if category in {"policy", "market"}:
+            stmt = stmt.where(NewsFavorite.category == category)
+        if region in {"domestic", "overseas"}:
+            stmt = stmt.where(NewsFavorite.region == region)
+        total = db.scalar(select(func.count()).select_from(stmt.subquery()))
         rows = db.scalars(
-            select(NewsFavorite)
-            .where(NewsFavorite.user_id == user.id)
-            .order_by(NewsFavorite.created_at.desc(), NewsFavorite.id.desc())
+            stmt.order_by(NewsFavorite.created_at.desc(), NewsFavorite.id.desc())
             .offset((page - 1) * size)
             .limit(size)
         ).all()

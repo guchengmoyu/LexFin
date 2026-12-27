@@ -18,11 +18,18 @@ router = APIRouter(prefix="/favorites", tags=["09 Favorites"])
 def list_news_favorites(
     page: int = Query(1, ge=1),
     size: int = Query(10, ge=1, le=100),
+    q: str = Query("", max_length=100),
+    category: str = Query("all", max_length=20),
+    region: str = Query("all", max_length=20),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    """我的资讯收藏（与 /favorites 的问答收藏分开）。"""
-    return success(news_favorite_service.list(db, user, page, size))
+    """我的资讯收藏（与 /favorites 的问答收藏分开），支持关键词、领域与地区筛选。"""
+    return success(
+        news_favorite_service.list(
+            db, user, page, size, q=q, category=category, region=region
+        )
+    )
 
 
 @router.post("/news")
@@ -47,10 +54,14 @@ def remove_news_favorite(
 def list_favorites(
     page: int = Query(1, ge=1),
     size: int = Query(10, ge=1, le=100),
+    q: str = Query("", max_length=100),
+    only_noted: bool = Query(False),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return success(favorite_service.list(db, user, page, size))
+    return success(
+        favorite_service.list(db, user, page, size, q=q, only_noted=only_noted)
+    )
 
 
 @router.post("")

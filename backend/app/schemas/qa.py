@@ -79,3 +79,27 @@ class QaAskRequest(BaseModel):
         if v and len(v) > 5:
             raise ValueError("kb_ids 最多 5 个")
         return v
+
+
+class SessionRenameRequest(BaseModel):
+    title: str = Field(..., min_length=1, max_length=120)
+
+    @field_validator("title")
+    @classmethod
+    def _check_title(cls, v: str) -> str:
+        cleaned = (v or "").strip()
+        if not cleaned:
+            raise ValueError("会话标题不能为空")
+        return cleaned
+
+
+class SessionBatchDeleteRequest(BaseModel):
+    session_nos: List[str] = Field(..., min_length=1, max_length=100)
+
+    @field_validator("session_nos")
+    @classmethod
+    def _check_session_nos(cls, v: List[str]) -> List[str]:
+        cleaned = [s.strip() for s in v if isinstance(s, str) and s.strip()]
+        if not cleaned:
+            raise ValueError("请至少选择一个会话")
+        return list(dict.fromkeys(cleaned))

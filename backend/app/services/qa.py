@@ -852,13 +852,15 @@ class QaService:
         size: int,
         keyword: Optional[str] = None,
         date_str: Optional[str] = None,
+        days: Optional[int] = None,
         user_id: Optional[int] = None,
     ) -> dict:
         """分页查询历史会话。
 
         普通用户始终只能查自己的记录；管理员默认查看全体用户的记录，并可通过
         ``user_id`` 缩小到指定用户。``keyword`` 同时匹配会话标题和问答正文，
-        ``date_str`` 按界面显示的“最后活跃时间”精确到自然日筛选。
+        ``date_str`` 按界面显示的“最后活跃时间”精确到自然日筛选，``days`` 支持
+        近 N 天快捷筛选（1=今天，7=近7天，30=近30天）。
         """
         from app.core.response import paged
 
@@ -892,6 +894,10 @@ class QaService:
                 raise BizError(ErrorCode.PARAM_INVALID, "日期格式应为 YYYY-MM-DD")
             filters.append(QASession.last_active_at >= day_start)
             filters.append(QASession.last_active_at < day_start + timedelta(days=1))
+        elif days is not None and days >= 1:
+            today_start = now().replace(hour=0, minute=0, second=0, microsecond=0)
+            since = today_start - timedelta(days=days - 1)
+            filters.append(QASession.last_active_at >= since)
 
         total = db.scalar(select(func.count()).select_from(QASession).where(*filters)) or 0
         rows = db.scalars(
@@ -907,21 +913,97 @@ class QaService:
             names = dict(
                 db.execute(select(User.id, User.username).where(User.id.in_(owner_ids))).all()
             )
-        items = [
-            {
-                "session_no": s.session_no,
-                "title": s.title,
-                "kb_id": s.kb_id,
-                "user_id": s.user_id,
-                "username": names.get(s.user_id),
-                "message_count": s.message_count,
-                "last_active_at": s.last_active_at.strftime("%Y-%m-%d %H:%M:%S")
-                if s.last_active_at
-                else None,
-            }
-            for s in rows
-        ]
+        preview_map = self._session_previews(db, [s.id for s in rows], kw)
+        items = []
+        for s in rows:
+            meta = preview_map.get(s.id, {})
+            items.append(
+                {
+                    "session_no": s.session_no,
+                    "title": s.title,
+                    "kb_id": s.kb_id,
+                    "user_id": s.user_id,
+                    "username": names.get(s.user_id),
+                    "message_count": s.message_count,
+                    "last_preview": meta.get("last_preview"),
+                    "matched_snippet": meta.get("matched_snippet"),
+                    "last_answer_type": meta.get("last_answer_type"),
+                    "last_active_at": s.last_active_at.strftime("%Y-%m-%d %H:%M:%S")
+                    if s.last_active_at
+                    else None,
+                }
+            )
         return paged(total, page, size, items)
+
+    @staticmethod
+    def _clean_preview_text(text: Optional[str]) -> str:
+        if not text:
+            return ""
+        cleaned = re.sub(r"\[\d+\]", "", text)
+        cleaned = re.sub(r"[#*`>_~]+", "", cleaned)
+        return re.sub(r"\s+", " ", cleaned).strip()
+
+    @classmethod
+    def _extract_matched_snippet(cls, text: str, keyword: str, max_len: int = 120) -> Optional[str]:
+        cleaned = cls._clean_preview_text(text)
+        if not cleaned or not keyword:
+            return None
+        idx = cleaned.lower().find(keyword.lower())
+        if idx < 0:
+            return None
+        start = max(0, idx - 32)
+        end = min(len(cleaned), start + max_len)
+        snippet = cleaned[start:end]
+        if start > 0:
+            snippet = "…" + snippet
+        if end < len(cleaned):
+            snippet = snippet + "…"
+        return snippet
+
+    def _session_previews(
+        self, db: Session, session_ids: List[int], keyword: str = ""
+    ) -> Dict[int, Dict[str, Optional[str]]]:
+        """批量提取当前页会话的最新摘要、最新回答类型及关键词命中片段，避免 N+1。"""
+        if not session_ids:
+            return {}
+        msg_rows = db.execute(
+            select(
+                QAMessage.session_id,
+                QAMessage.role,
+                QAMessage.content,
+                QAMessage.answer_type,
+            )
+            .where(QAMessage.session_id.in_(session_ids))
+            .order_by(QAMessage.id.desc())
+        ).all()
+        result: Dict[int, Dict[str, Optional[str]]] = {}
+        fallback_preview: Dict[int, str] = {}
+        for sid, role, content, answer_type in msg_rows:
+            entry = result.setdefault(
+                sid,
+                {"last_preview": None, "matched_snippet": None, "last_answer_type": None},
+            )
+            if role == "assistant":
+                if entry["last_answer_type"] is None and answer_type:
+                    entry["last_answer_type"] = answer_type
+                if entry["last_preview"] is None:
+                    cleaned = self._clean_preview_text(content)
+                    if cleaned:
+                        entry["last_preview"] = (
+                            cleaned[:120] + "…" if len(cleaned) > 120 else cleaned
+                        )
+            elif sid not in fallback_preview:
+                cleaned = self._clean_preview_text(content)
+                if cleaned:
+                    fallback_preview[sid] = cleaned[:120] + "…" if len(cleaned) > 120 else cleaned
+            if keyword and entry["matched_snippet"] is None and content:
+                snippet = self._extract_matched_snippet(content, keyword)
+                if snippet:
+                    entry["matched_snippet"] = snippet
+        for sid, entry in result.items():
+            if entry["last_preview"] is None and sid in fallback_preview:
+                entry["last_preview"] = fallback_preview[sid]
+        return result
 
     def session_detail(self, db: Session, user: User, session_no: str) -> dict:
         session = self._get_session(db, user, session_no, allow_admin=True)
@@ -966,7 +1048,16 @@ class QaService:
                     )
                 )
                 item["feedback"] = (
-                    {"rating": fb.rating, "reason": fb.reason, "comment": fb.comment}
+                    {
+                        "rating": fb.rating,
+                        "reason": fb.reason,
+                        "comment": fb.comment,
+                        "status": fb.status,
+                        "handle_note": fb.handle_note,
+                        "handled_at": fb.handled_at.strftime("%Y-%m-%d %H:%M:%S")
+                        if fb.handled_at
+                        else None,
+                    }
                     if fb
                     else None
                 )
@@ -983,12 +1074,42 @@ class QaService:
             "messages": out_messages,
         }
 
+    def rename_session(self, db: Session, user: User, session_no: str, title: str) -> dict:
+        session = self._get_session(db, user, session_no, allow_admin=True)
+        cleaned = (title or "").strip()
+        if not cleaned:
+            raise BizError(ErrorCode.PARAM_INVALID, "会话标题不能为空")
+        session.title = cleaned[:120]
+        db.commit()
+        return {"session_no": session.session_no, "title": session.title}
+
     def delete_session(self, db: Session, user: User, session_no: str) -> dict:
         session = self._get_session(db, user, session_no, allow_admin=True)
         db.query(QAMessage).filter(QAMessage.session_id == session.id).delete()
         db.delete(session)
         db.commit()
         return {"session_no": session_no, "deleted": True}
+
+    def batch_delete_sessions(self, db: Session, user: User, session_nos: List[str]) -> dict:
+        nos = list(dict.fromkeys(s.strip() for s in session_nos if isinstance(s, str) and s.strip()))
+        if not nos:
+            return {"deleted_count": 0, "deleted_session_nos": []}
+        rows = db.scalars(select(QASession).where(QASession.session_no.in_(nos))).all()
+        if user.role != Role.admin.value:
+            for s in rows:
+                if s.user_id != user.id:
+                    raise BizError(ErrorCode.FORBIDDEN, "无权删除他人会话")
+        session_ids = [s.id for s in rows]
+        deleted_nos = [s.session_no for s in rows]
+        if session_ids:
+            db.query(QAMessage).filter(QAMessage.session_id.in_(session_ids)).delete(
+                synchronize_session=False
+            )
+            db.query(QASession).filter(QASession.id.in_(session_ids)).delete(
+                synchronize_session=False
+            )
+            db.commit()
+        return {"deleted_count": len(deleted_nos), "deleted_session_nos": deleted_nos}
 
     def message_detail(self, db: Session, user: User, message_id: int) -> dict:
         message = db.get(QAMessage, message_id)

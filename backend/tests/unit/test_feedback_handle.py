@@ -27,9 +27,19 @@ def _session():
 def _seed(db: Session, status: str = "open") -> None:
     db.add(
         QAMessage(
+            id=99,
+            session_id=1,
+            user_id=2,
+            role="user",
+            content="核心一级资本充足率最低是多少？",
+        )
+    )
+    db.add(
+        QAMessage(
             id=100,
             session_id=1,
             user_id=2,
+            parent_id=99,
             role="assistant",
             content="测试答案",
         )
@@ -59,11 +69,20 @@ def test_handle_records_operator_and_reopen_clears_it():
         assert handled["handled_at"]
         assert handled["handle_note"] == "已修正引用"
         assert handled["answer_digest"] == "测试答案"
+        assert handled["question"] == "核心一级资本充足率最低是多少？"
+        assert handled["answer_content"] == "测试答案"
 
         listed = svc.list(db, {"status": "handled"}, 1, 10)
         assert listed["total"] == 1
         assert listed["items"][0]["handled_by"] == 7
         assert listed["items"][0]["handle_note"] == "已修正引用"
+
+        mine = svc.list_mine(db, SimpleNamespace(id=2), 1, 10)
+        assert mine["total"] == 1
+        assert mine["items"][0]["status"] == "handled"
+        assert mine["items"][0]["handle_note"] == "已修正引用"
+        assert mine["status_counts"] == {"open": 0, "handled": 1, "ignored": 0}
+        assert svc.list_mine(db, SimpleNamespace(id=99), 1, 10)["total"] == 0
 
         reopened = svc.update_status(db, handler, 1, {"status": "open"})
         assert reopened["status"] == "open"

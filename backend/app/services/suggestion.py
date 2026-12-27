@@ -29,15 +29,43 @@ class SuggestionService:
         db.refresh(row)
         return self._to_dict(row)
 
-    def list_mine(self, db: Session, user: User, page: int, size: int) -> dict:
+    def list_mine(
+        self, db: Session, user: User, page: int, size: int, status: str | None = None
+    ) -> dict:
         base = select(UserSuggestion).where(UserSuggestion.user_id == user.id)
+        if status in {"open", "handled", "ignored"}:
+            base = base.where(UserSuggestion.status == status)
         total = db.scalar(select(func.count()).select_from(base.subquery())) or 0
         rows = db.scalars(
             base.order_by(UserSuggestion.created_at.desc(), UserSuggestion.id.desc())
             .offset((page - 1) * size)
             .limit(size)
         ).all()
-        return paged_result(total, page, size, [self._to_dict(r) for r in rows])
+        count_rows = db.execute(
+            select(UserSuggestion.status, func.count())
+            .where(UserSuggestion.user_id == user.id)
+            .group_by(UserSuggestion.status)
+        ).all()
+        status_counts = {"open": 0, "handled": 0, "ignored": 0}
+        for st, cnt in count_rows:
+            if st in status_counts:
+                status_counts[st] = int(cnt)
+        res = paged_result(total, page, size, [self._to_dict(r) for r in rows])
+        res["status_counts"] = status_counts
+        return res
+
+    def delete_mine(self, db: Session, user: User, suggestion_id: int) -> dict:
+        """允许本人撤回/删除仍处于待处理状态的意见。"""
+        row = db.get(UserSuggestion, suggestion_id)
+        if row is None:
+            raise BizError(ErrorCode.NOT_FOUND, "意见建议不存在")
+        if row.user_id != user.id:
+            raise BizError(ErrorCode.FORBIDDEN, "只能撤回本人提交的意见")
+        if row.status != "open":
+            raise BizError(ErrorCode.PARAM_INVALID, "已处理或已忽略的意见不可撤回")
+        db.delete(row)
+        db.commit()
+        return {"id": suggestion_id, "deleted": True}
 
     def list_admin(self, db: Session, filters: dict, page: int, size: int) -> dict:
         query = select(UserSuggestion)

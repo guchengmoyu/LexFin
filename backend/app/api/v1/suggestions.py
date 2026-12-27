@@ -29,10 +29,21 @@ def create_suggestion(
 def my_suggestions(
     page: int = Query(1, ge=1),
     size: int = Query(10, ge=1, le=50),
+    status: Optional[str] = Query(None, max_length=20),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return success(suggestion_service.list_mine(db, user, page, size))
+    return success(suggestion_service.list_mine(db, user, page, size, status=status))
+
+
+@router.delete("/{suggestion_id}")
+def delete_my_suggestion(
+    suggestion_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """撤回本人待处理的意见建议。"""
+    return success(suggestion_service.delete_mine(db, user, suggestion_id))
 
 
 @router.get("")
