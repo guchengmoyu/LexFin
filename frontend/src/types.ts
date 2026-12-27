@@ -406,6 +406,14 @@ export interface FeedbackItem {
 }
 
 // ---------------- 近期金融资讯 ----------------
+export interface NewsMatchedDoc {
+  document_id: number
+  title: string
+  kb_id: number
+  timeliness: string
+  category?: string
+}
+
 export interface NewsItem {
   id: string
   title: string
@@ -421,6 +429,12 @@ export interface NewsItem {
   category_label: string
   region: 'domestic' | 'overseas'
   region_label: string
+  sector?: 'banking' | 'securities' | 'insurance' | 'macro'
+  sector_label?: string
+  signal_type?: 'revision' | 'penalty' | 'policy' | 'market'
+  signal_label?: string
+  is_regulation_change?: boolean
+  matched_docs?: NewsMatchedDoc[]
   is_favorited?: boolean
   favorited_at?: string | null
 }
@@ -445,7 +459,61 @@ export interface NewsFeed {
   sources: NewsSourceStatus[]
   categories: Array<{ key: string; label: string; count: number }>
   regions: Array<{ key: string; label: string; count: number }>
+  sectors?: Array<{ key: string; label: string; count: number }>
+  signals?: Array<{ key: string; label: string; count: number }>
   notice: string
+}
+
+export interface NewsBriefingHighlight {
+  news_id: string
+  headline: string
+  tag: string
+  sector_label?: string
+  takeaway: string
+}
+
+export interface NewsBriefing {
+  summary: string
+  highlights: NewsBriefingHighlight[]
+  hot_keywords: Array<{ word: string; count: number }>
+  change_count: number
+  generated_at: string
+  source: 'llm' | 'rule' | 'empty'
+}
+
+export interface NewsRelatedArticle {
+  source_type: 'chunk' | 'knowledge_point'
+  source_id: number
+  document_id?: number | null
+  knowledge_point_id?: number | null
+  doc_title: string
+  doc_no?: string | null
+  article_no?: string | null
+  page_no?: number | null
+  timeliness: string
+  category?: string | null
+  snippet: string
+}
+
+export interface NewsAnalysis {
+  news_id: string
+  item: NewsItem
+  matched_docs: NewsMatchedDoc[]
+  related_articles: NewsRelatedArticle[]
+  key_points: string[]
+  compliance_impact: string
+  suggested_questions: string[]
+  source: 'llm' | 'rule'
+  generated_at: string
+}
+
+export interface NewsDraftKpResult {
+  knowledge_point_id: number
+  code?: string | null
+  title: string
+  kb_id: number
+  kb_name?: string
+  status?: string
 }
 
 // ---------------- 用户直接提交的意见与建议 ----------------

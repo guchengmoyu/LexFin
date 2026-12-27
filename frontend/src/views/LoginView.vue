@@ -80,27 +80,37 @@ async function submitRegister(): Promise<void> {
 
 <template>
   <div class="login-page">
+    <div class="login-grid-bg" aria-hidden="true" />
     <div class="login-card">
       <div class="login-brand">
-        <div class="brand-logo big">LF</div>
+        <div class="brand-logo big" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M5 4.5C5 3.67 5.67 3 6.5 3H19v15.5H6.5A1.5 1.5 0 0 0 5 20V4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H19v4H6.5A1.5 1.5 0 0 1 5 19.5v-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M9 8.5h6M9 12h4.2" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
         <h1>LexFin</h1>
-        <p>基于 RAG 的金融制度类知识问答系统</p>
+        <p>金融制度智能检索与溯源问答工作台</p>
       </div>
 
-      <div class="mode-tabs">
-        <el-button
-          :type="mode === 'login' ? 'primary' : 'default'"
+      <div class="mode-tabs" role="tablist">
+        <button
+          type="button"
+          class="mode-tab"
+          :class="{ active: mode === 'login' }"
           @click="mode = 'login'; error = ''"
         >
-          登录
-        </el-button>
-        <el-button
-          style="margin-left: 0"
-          :type="mode === 'register' ? 'primary' : 'default'"
+          账号登录
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          :class="{ active: mode === 'register' }"
           @click="mode = 'register'; error = ''"
         >
-          注册
-        </el-button>
+          注册新账号
+        </button>
       </div>
 
       <!-- 登录 -->
@@ -173,22 +183,42 @@ async function submitRegister(): Promise<void> {
 
 <style scoped>
 .login-page {
+  position: relative;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 24px;
+  overflow: hidden;
   background:
-    radial-gradient(1200px 500px at 70% -10%, #dbe7ff 0%, transparent 60%),
-    radial-gradient(900px 400px at 10% 110%, #e5f4ef 0%, transparent 55%),
-    var(--bg);
+    radial-gradient(900px 520px at 18% 12%, rgba(37, 99, 235, 0.28) 0%, transparent 62%),
+    radial-gradient(760px 480px at 84% 88%, rgba(14, 165, 233, 0.16) 0%, transparent 60%),
+    linear-gradient(155deg, #091224 0%, #0f1f3d 55%, #0c1830 100%);
+}
+
+.login-grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 35%, transparent 100%);
 }
 
 .login-card {
-  width: 420px;
-  background: var(--surface);
-  border-radius: 18px;
-  box-shadow: var(--shadow-lg);
-  padding: 36px 40px 32px;
+  position: relative;
+  z-index: 1;
+  width: 440px;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 20px;
+  box-shadow:
+    0 24px 64px rgba(2, 6, 23, 0.45),
+    0 4px 16px rgba(2, 6, 23, 0.22);
+  padding: 38px 40px 32px;
 }
 
 .login-brand {
@@ -197,32 +227,59 @@ async function submitRegister(): Promise<void> {
 }
 
 .brand-logo.big {
-  width: 52px;
-  height: 52px;
-  margin: 0 auto 12px;
-  font-size: 20px;
-  border-radius: 14px;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 14px;
+  border-radius: 15px;
+  box-shadow: 0 10px 24px rgba(29, 78, 216, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
 .login-brand h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   color: var(--text-1);
 }
 
 .login-brand p {
-  margin: 6px 0 0;
-  font-size: 13px;
-  color: var(--text-3);
+  margin: 7px 0 0;
+  font-size: 13.5px;
+  color: var(--text-2);
 }
 
 .mode-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: var(--surface-2);
-  border-radius: var(--radius);
+  gap: 4px;
+  background: #f1f5f9;
+  border-radius: 11px;
   padding: 4px;
   margin-bottom: 22px;
+}
+
+.mode-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out),
+    box-shadow 0.16s var(--ease-out);
+}
+
+.mode-tab:hover {
+  color: var(--text-1);
+}
+
+.mode-tab.active {
+  background: #ffffff;
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 
 .login-form {
@@ -238,7 +295,7 @@ async function submitRegister(): Promise<void> {
 }
 
 .hint {
-  margin: 0;
+  margin: 2px 0 0;
   text-align: center;
   color: var(--text-3);
   font-size: 12px;

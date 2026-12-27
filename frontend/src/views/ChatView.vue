@@ -875,8 +875,15 @@ async function toggleFavorite(msg: ChatItem) {
 onMounted(() => {
   loadSessions()
   kbStore.ensureLoaded()
+  const prefill = typeof route.query.q === 'string' ? route.query.q.trim() : ''
   if (route.params.sessionNo) {
     loadSessionNo(route.params.sessionNo as string)
+  } else if (prefill) {
+    // 承接从金融资讯页一键带入的问题：先清理 URL query 防止刷新重复提问，再直接发送
+    const restQuery = { ...route.query }
+    delete restQuery.q
+    router.replace({ name: 'chat', query: restQuery })
+    void send(prefill)
   } else {
     loadExamples(false)
   }
@@ -928,7 +935,13 @@ onMounted(() => {
       <div ref="messagesEl" class="messages">
         <!-- 空状态 -->
         <div v-if="!messages.length" class="welcome">
-          <div class="welcome-logo">LF</div>
+          <div class="welcome-logo" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H19v15.5H6.5A1.5 1.5 0 0 0 5 20V4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H19v4H6.5A1.5 1.5 0 0 1 5 19.5v-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M9 8.5h6M9 12h4.2" stroke="#bfdbfe" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </div>
           <h2>金融制度知识问答</h2>
           <p>基于混合检索与角标溯源，每条答案均可回溯至具体条文与页码</p>
           <div class="examples">
@@ -943,9 +956,16 @@ onMounted(() => {
                 @click="loadExamples(true)"
               >换一换</el-button>
             </div>
-            <el-button v-for="ex in examples" :key="ex" class="example-card" @click="send(ex)">
-              {{ ex }}
-            </el-button>
+            <button
+              v-for="ex in examples"
+              :key="ex"
+              type="button"
+              class="example-card"
+              @click="send(ex)"
+            >
+              <span class="example-text">{{ ex }}</span>
+              <span class="example-arrow" aria-hidden="true">→</span>
+            </button>
           </div>
         </div>
 
@@ -1109,64 +1129,66 @@ onMounted(() => {
         </span>
       </div>
       <div v-else class="composer">
-        <div class="composer-settings">
-          <div class="kb-picker">
-            <span class="picker-label">知识库</span>
-            <el-select
-              v-model="settings.kbIds"
-              class="kb-select"
-              multiple
-              clearable
-              :multiple-limit="5"
-              placeholder="选择知识库（最多 5 个）"
-            >
-              <el-option
-                v-for="kb in kbStore.list"
-                :key="kb.id"
-                :label="kb.name"
-                :value="kb.id"
-                :title="kb.description || kb.name"
-              />
-            </el-select>
-            <span v-if="!kbStore.list.length" class="picker-empty">未加载到知识库</span>
-          </div>
-          <div class="settings-right">
-            <label class="picker-label">
-              检索
-              <el-select v-model="settings.mode" class="mini-select">
-                <el-option label="混合" value="hybrid" />
-                <el-option label="向量" value="vector" />
-                <el-option label="关键词" value="keyword" />
+        <div class="composer-box">
+          <div class="composer-settings">
+            <div class="kb-picker">
+              <span class="picker-label">知识库</span>
+              <el-select
+                v-model="settings.kbIds"
+                class="kb-select"
+                multiple
+                clearable
+                :multiple-limit="5"
+                placeholder="全部知识库（可多选，最多 5 个）"
+              >
+                <el-option
+                  v-for="kb in kbStore.list"
+                  :key="kb.id"
+                  :label="kb.name"
+                  :value="kb.id"
+                  :title="kb.description || kb.name"
+                />
               </el-select>
-            </label>
-            <label class="picker-label">
-              引用数
-              <el-select v-model="settings.topK" class="mini-select">
-                <el-option v-for="n in [3, 5, 8, 10]" :key="n" :label="String(n)" :value="n" />
-              </el-select>
-            </label>
-            <el-checkbox v-model="settings.useHistory">多轮</el-checkbox>
+              <span v-if="!kbStore.list.length" class="picker-empty">未加载到知识库</span>
+            </div>
+            <div class="settings-right">
+              <label class="picker-label">
+                检索
+                <el-select v-model="settings.mode" class="mini-select">
+                  <el-option label="混合" value="hybrid" />
+                  <el-option label="向量" value="vector" />
+                  <el-option label="关键词" value="keyword" />
+                </el-select>
+              </label>
+              <label class="picker-label">
+                引用数
+                <el-select v-model="settings.topK" class="mini-select">
+                  <el-option v-for="n in [3, 5, 8, 10]" :key="n" :label="String(n)" :value="n" />
+                </el-select>
+              </label>
+              <el-checkbox v-model="settings.useHistory">多轮</el-checkbox>
+            </div>
           </div>
-        </div>
 
-        <div class="composer-input">
-          <el-input
-            v-model="question"
-            type="textarea"
-            class="composer-textarea"
-            :autosize="{ minRows: 2, maxRows: 5 }"
-            :maxlength="500"
-            show-word-limit
-            placeholder="输入金融制度相关问题，Enter / Ctrl+Enter 发送，Shift+Enter 换行（最多 500 字）"
-            :disabled="sending"
-            @keydown="onKeydown"
-          />
-          <el-button v-if="sending" class="stop-btn" :icon="VideoPause" @click="stopStream">
-            停止
-          </el-button>
-          <el-button v-else type="primary" class="send-btn" :icon="Promotion" :disabled="!question.trim()" @click="send()">
-            发送
-          </el-button>
+          <div class="composer-input">
+            <el-input
+              v-model="question"
+              type="textarea"
+              class="composer-textarea"
+              :autosize="{ minRows: 2, maxRows: 5 }"
+              :maxlength="500"
+              show-word-limit
+              placeholder="输入金融制度相关问题，Enter / Ctrl+Enter 发送，Shift+Enter 换行（最多 500 字）"
+              :disabled="sending"
+              @keydown="onKeydown"
+            />
+            <el-button v-if="sending" type="danger" plain class="stop-btn" :icon="VideoPause" @click="stopStream">
+              停止
+            </el-button>
+            <el-button v-else type="primary" class="send-btn" :icon="Promotion" :disabled="!question.trim()" @click="send()">
+              发送
+            </el-button>
+          </div>
         </div>
       </div>
     </section>
@@ -1408,19 +1430,22 @@ onMounted(() => {
 
 /* ---------------- 会话侧栏 ---------------- */
 .session-panel {
-  width: 250px;
+  width: 248px;
   flex-shrink: 0;
   border-right: 1px solid var(--border);
   background: var(--surface);
   display: flex;
   flex-direction: column;
-  padding: 14px 10px;
+  padding: 16px 12px 14px;
   min-height: 0;
 }
 
 .new-chat {
   width: 100%;
-  margin-bottom: 12px;
+  height: 38px;
+  border-radius: 10px;
+  font-weight: 600;
+  margin-bottom: 14px;
 }
 
 .session-list {
@@ -1433,10 +1458,11 @@ onMounted(() => {
 
 .session-item {
   position: relative;
-  padding: 9px 26px 9px 10px;
-  border-radius: var(--radius-sm);
+  padding: 10px 28px 10px 12px;
+  border-radius: 9px;
   cursor: pointer;
-  transition: background 0.15s;
+  border: 1px solid transparent;
+  transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out);
 }
 
 .session-item:hover {
@@ -1445,14 +1471,32 @@ onMounted(() => {
 
 .session-item.active {
   background: var(--primary-soft);
+  border-color: #d4e3fc;
+}
+
+.session-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--primary);
 }
 
 .session-title {
   font-size: 13px;
+  font-weight: 500;
   color: var(--text-1);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.session-item.active .session-title {
+  color: var(--primary);
+  font-weight: 600;
 }
 
 .session-meta {
@@ -1484,50 +1528,57 @@ onMounted(() => {
   flex-direction: column;
   min-height: 0;
   position: relative;
+  background:
+    radial-gradient(880px 320px at 50% 0%, rgba(219, 234, 254, 0.38) 0%, transparent 70%),
+    var(--bg);
 }
 
 .messages {
   flex: 1;
   overflow-y: auto;
-  padding: 28px 8% 12px;
+  padding: 28px 7% 16px;
   min-height: 0;
 }
 
 .welcome {
   text-align: center;
-  padding-top: 9vh;
+  padding-top: 8vh;
+  max-width: 580px;
+  margin: 0 auto;
 }
 
 .welcome-logo {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #2f6fed, #67a1ff);
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 65%, #1e3a8a 100%);
+  box-shadow: 0 12px 28px rgba(29, 78, 216, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   color: #fff;
-  font-weight: 700;
-  font-size: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 16px;
+  margin: 0 auto 18px;
 }
 
 .welcome h2 {
   margin: 0 0 8px;
-  font-size: 22px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text-1);
 }
 
 .welcome p {
-  margin: 0 0 28px;
-  color: var(--text-3);
-  font-size: 13px;
+  margin: 0 0 30px;
+  color: var(--text-2);
+  font-size: 13.5px;
 }
 
 .examples {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: 520px;
+  max-width: 540px;
   margin: 0 auto;
 }
 
@@ -1535,33 +1586,71 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 2px;
+  padding: 0 4px 2px;
 }
 
 .examples-tip {
-  font-size: 12px;
-  color: var(--text-3);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
 }
 
 .examples-refresh {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--primary);
 }
 
 .example-card {
   width: 100%;
-  justify-content: flex-start;
-  white-space: normal;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 16px;
   text-align: left;
-  height: auto;
+  font-family: inherit;
+  font-size: 13.5px;
   line-height: 1.5;
-  padding: 10px 14px;
+  color: var(--text-1);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: transform 0.18s var(--ease-out), border-color 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out), color 0.18s var(--ease-out);
+}
+
+.example-card:hover {
+  transform: translateY(-1px);
+  border-color: #93b4f6;
+  color: var(--primary);
+  box-shadow: 0 8px 20px rgba(29, 78, 216, 0.09);
+}
+
+.example-text {
+  flex: 1;
+}
+
+.example-arrow {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--text-3);
+  transition: transform 0.18s var(--ease-out), color 0.18s var(--ease-out);
+}
+
+.example-card:hover .example-arrow {
+  color: var(--primary);
+  transform: translateX(3px);
 }
 
 .row {
   display: flex;
   margin-bottom: 22px;
   gap: 12px;
+  max-width: 920px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .row.user {
@@ -1570,23 +1659,26 @@ onMounted(() => {
 
 .bubble.user-bubble {
   max-width: 72%;
-  background: var(--primary);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
   color: #fff;
   padding: 11px 16px;
-  border-radius: 14px 14px 4px 14px;
+  border-radius: 16px 16px 4px 16px;
   line-height: 1.65;
   white-space: pre-wrap;
   word-break: break-word;
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.22);
 }
 
 .assistant-avatar {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #2f6fed, #67a1ff);
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  box-shadow: 0 4px 10px rgba(29, 78, 216, 0.22);
   color: #fff;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
+  letter-spacing: 0.03em;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1597,15 +1689,20 @@ onMounted(() => {
 .assistant-body {
   flex: 1;
   min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px 16px 16px 16px;
+  padding: 16px 20px 14px;
+  box-shadow: var(--shadow);
 }
 
 .status-line {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: 13px;
-  padding: 6px 0;
+  padding: 2px 0;
 }
 
 .dot-stream {
@@ -1617,7 +1714,7 @@ onMounted(() => {
 
 .answer-text {
   font-size: 14.5px;
-  line-height: 1.8;
+  line-height: 1.85;
   color: var(--text-1);
   word-break: break-word;
 }
@@ -1865,9 +1962,24 @@ onMounted(() => {
 }
 
 .composer {
-  border-top: 1px solid var(--border);
+  padding: 10px 7% 18px;
+  background: transparent;
+}
+
+.composer-box {
+  max-width: 920px;
+  margin: 0 auto;
   background: var(--surface);
-  padding: 12px 8% 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+  padding: 10px 14px 12px;
+  transition: border-color 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+}
+
+.composer-box:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-ring), 0 10px 30px rgba(29, 78, 216, 0.08);
 }
 
 .composer-settings {
@@ -1876,7 +1988,9 @@ onMounted(() => {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  padding-bottom: 10px;
   margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
 }
 
 .kb-picker {
@@ -1888,7 +2002,7 @@ onMounted(() => {
 
 .picker-label {
   font-size: 12px;
-  color: var(--text-3);
+  color: var(--text-2);
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -1900,7 +2014,7 @@ onMounted(() => {
 }
 
 .kb-picker .el-select {
-  max-width: 320px;
+  max-width: 300px;
 }
 
 .settings-right {
@@ -1910,7 +2024,7 @@ onMounted(() => {
 }
 
 .mini-select {
-  width: 88px;
+  width: 84px;
 }
 
 .composer-input {
@@ -1923,10 +2037,21 @@ onMounted(() => {
   flex: 1;
 }
 
-.send-btn {
-  height: 58px;
-  min-width: 84px;
-  font-size: 15px;
+.composer-input :deep(.el-textarea__inner) {
+  box-shadow: none !important;
+  border: none !important;
+  background: transparent;
+  padding: 4px 2px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.send-btn,
+.stop-btn {
+  height: 44px;
+  min-width: 86px;
+  border-radius: 11px;
+  font-size: 14px;
 }
 
 /* ---------------- 建议词 ---------------- */
@@ -1934,13 +2059,16 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
   flex-wrap: wrap;
 }
 
 .sug-label {
   font-size: 12px;
-  color: var(--text-3);
+  font-weight: 500;
+  color: var(--text-2);
 }
 
 .suggestions-loading .sug-label {
@@ -1953,7 +2081,17 @@ onMounted(() => {
   height: auto;
   text-align: left;
   line-height: 1.45;
-  padding: 5px 12px;
+  padding: 6px 13px;
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-1);
+}
+
+.sug-chip:hover {
+  background: var(--primary-soft);
+  border-color: #b4cdfa;
+  color: var(--primary);
+  transform: translateY(-1px);
 }
 
 /* ---------------- 反馈与收藏 ---------------- */
@@ -2004,7 +2142,7 @@ onMounted(() => {
   width: 380px;
   flex-shrink: 0;
   border-left: 1px solid var(--border);
-  background: var(--surface-2);
+  background: #f8fafd;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -2014,29 +2152,30 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 14px 10px;
-  font-size: 13px;
+  padding: 15px 16px 13px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--text-1);
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
 .evidence-list {
   flex: 1;
   overflow-y: auto;
-  padding: 12px;
+  padding: 14px;
   scroll-behavior: smooth;
 }
 
 .evidence-hint {
-  margin: 0 2px 10px;
+  margin: 0 2px 12px;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .evidence-empty {
-  padding: 36px 20px;
+  padding: 40px 20px;
   text-align: center;
   color: var(--text-3);
 }
@@ -2055,16 +2194,19 @@ onMounted(() => {
 }
 
 .evidence-card {
-  transition: border-color 0.15s, box-shadow 0.15s;
+  position: relative;
+  transition: border-color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out),
+    transform 0.16s var(--ease-out);
 }
 
 .evidence-card:hover {
-  border-color: var(--primary);
+  border-color: #93b4f6;
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.08);
 }
 
 .evidence-card.hl {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary-soft);
+  box-shadow: 0 0 0 2px var(--primary-soft), 0 6px 16px rgba(29, 78, 216, 0.1);
 }
 
 .evidence-tags {

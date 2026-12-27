@@ -1,7 +1,26 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, type Component } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import {
+  ChatDotRound,
+  ChatLineSquare,
+  Clock,
+  Collection,
+  Connection,
+  DArrowLeft,
+  DArrowRight,
+  DataAnalysis,
+  Document,
+  Key,
+  Message,
+  Reading,
+  Search,
+  Setting,
+  Star,
+  SwitchButton,
+  TrendCharts,
+} from '@element-plus/icons-vue'
 import { authApi } from './api'
 import { useAuthStore } from './stores/auth'
 import { useKbStore } from './stores/kb'
@@ -16,30 +35,27 @@ const isLogin = computed(() => route.name === 'login')
 interface NavItem {
   name: string
   label: string
-  icon: string
+  icon: Component
   base: string
   group: 'main' | 'admin'
   roles?: string[]
 }
 
-/** 侧边菜单（docs/07 §3）：按角色条件渲染。
- *  文档管理、知识库、知识点属于管理入口，仅编辑者与管理员可见；普通用户（viewer）
- *  只保留智能问答、检索条文、我的收藏、问答历史、数据概览、意见反馈。
- */
+/** 侧边菜单（docs/07 §3）：按角色条件渲染，使用统一线框矢量图标。 */
 const NAVS: NavItem[] = [
-  { name: 'chat', label: '智能问答', icon: '💬', base: '/chat', group: 'main' },
-  { name: 'search', label: '检索条文', icon: '🔍', base: '/search', group: 'main' },
-  { name: 'news', label: '金融资讯', icon: '📰', base: '/news', group: 'main' },
-  { name: 'documents', label: '文档管理', icon: '📄', base: '/documents', group: 'main', roles: ['editor', 'admin'] },
-  { name: 'knowledge-base', label: '知识库', icon: '📚', base: '/knowledge-base', group: 'main', roles: ['editor', 'admin'] },
-  { name: 'knowledge-points', label: '知识点', icon: '🧩', base: '/knowledge-points', group: 'main', roles: ['editor', 'admin'] },
-  { name: 'favorites', label: '我的收藏', icon: '⭐', base: '/favorites', group: 'main' },
-  { name: 'history', label: '问答历史', icon: '🕘', base: '/history', group: 'main' },
-  { name: 'dashboard', label: '数据概览', icon: '📊', base: '/dashboard', group: 'main' },
-  { name: 'my-feedback', label: '意见反馈', icon: '📮', base: '/my-feedback', group: 'main' },
-  { name: 'evaluation', label: '测评', icon: '📈', base: '/evaluation', group: 'admin', roles: ['editor', 'admin'] },
-  { name: 'feedback', label: '反馈处理', icon: '🗣', base: '/feedback', group: 'admin', roles: ['editor', 'admin'] },
-  { name: 'admin', label: '管理员界面', icon: '🛠', base: '/admin', group: 'admin', roles: ['admin'] },
+  { name: 'chat', label: '智能问答', icon: ChatDotRound, base: '/chat', group: 'main' },
+  { name: 'search', label: '检索条文', icon: Search, base: '/search', group: 'main' },
+  { name: 'news', label: '金融资讯', icon: Reading, base: '/news', group: 'main' },
+  { name: 'documents', label: '文档管理', icon: Document, base: '/documents', group: 'main', roles: ['editor', 'admin'] },
+  { name: 'knowledge-base', label: '知识库', icon: Collection, base: '/knowledge-base', group: 'main', roles: ['editor', 'admin'] },
+  { name: 'knowledge-points', label: '知识点', icon: Connection, base: '/knowledge-points', group: 'main', roles: ['editor', 'admin'] },
+  { name: 'favorites', label: '我的收藏', icon: Star, base: '/favorites', group: 'main' },
+  { name: 'history', label: '问答历史', icon: Clock, base: '/history', group: 'main' },
+  { name: 'dashboard', label: '数据概览', icon: DataAnalysis, base: '/dashboard', group: 'main' },
+  { name: 'my-feedback', label: '意见反馈', icon: Message, base: '/my-feedback', group: 'main' },
+  { name: 'evaluation', label: '测评', icon: TrendCharts, base: '/evaluation', group: 'admin', roles: ['editor', 'admin'] },
+  { name: 'feedback', label: '反馈处理', icon: ChatLineSquare, base: '/feedback', group: 'admin', roles: ['editor', 'admin'] },
+  { name: 'admin', label: '管理员界面', icon: Setting, base: '/admin', group: 'admin', roles: ['admin'] },
 ]
 
 const navs = computed<NavItem[]>(() => NAVS.filter((n) => !n.roles || auth.hasRole(...n.roles)))
@@ -101,7 +117,13 @@ if (auth.isLoggedIn) kbStore.ensureLoaded()
   <div v-else class="app-shell" :class="{ 'nav-collapsed': collapsed }">
     <aside class="app-nav">
       <div class="brand">
-        <div class="brand-logo">LF</div>
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M5 4.5C5 3.67 5.67 3 6.5 3H19v15.5H6.5A1.5 1.5 0 0 0 5 20V4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H19v4H6.5A1.5 1.5 0 0 1 5 19.5v-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M9 8.5h6M9 12h4.2" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
         <div v-if="!collapsed" class="brand-text">
           <div class="brand-name">LexFin</div>
           <div class="brand-sub">金融制度知识问答</div>
@@ -114,7 +136,7 @@ if (auth.isLoggedIn) kbStore.ensureLoaded()
             v-if="n.group === 'admin' && (i === 0 || navs[i - 1].group !== 'admin') && !collapsed"
             class="nav-group"
           >
-            管理
+            管理与评测
           </div>
           <router-link
             :to="{ name: n.name }"
@@ -122,7 +144,7 @@ if (auth.isLoggedIn) kbStore.ensureLoaded()
             :class="{ active: isActive(n) }"
             :title="collapsed ? n.label : ''"
           >
-            <span class="nav-icon">{{ n.icon }}</span>
+            <el-icon class="nav-icon"><component :is="n.icon" /></el-icon>
             <span v-if="!collapsed" class="nav-text">{{ n.label }}</span>
           </router-link>
         </template>
@@ -130,7 +152,7 @@ if (auth.isLoggedIn) kbStore.ensureLoaded()
 
       <div class="nav-footer">
         <button class="collapse-btn" :title="collapsed ? '展开菜单' : '收起菜单'" @click="toggleNav">
-          {{ collapsed ? '»' : '«' }}
+          <el-icon><DArrowRight v-if="collapsed" /><DArrowLeft v-else /></el-icon>
         </button>
         <div class="user-card">
           <div class="avatar">{{ auth.displayName.slice(0, 1).toUpperCase() }}</div>
@@ -139,8 +161,16 @@ if (auth.isLoggedIn) kbStore.ensureLoaded()
             <div class="user-role">{{ auth.isAdmin ? '管理员' : auth.canManage ? '编辑者' : '查看者' }}</div>
           </div>
         </div>
-        <button v-if="!collapsed" class="btn-ghost logout-btn" @click="openPwd">修改密码</button>
-        <button v-if="!collapsed" class="btn-ghost logout-btn" @click="handleLogout">退出登录</button>
+        <div v-if="!collapsed" class="nav-footer-actions">
+          <button class="btn-ghost logout-btn" @click="openPwd">
+            <el-icon><Key /></el-icon>
+            <span>改密码</span>
+          </button>
+          <button class="btn-ghost logout-btn danger" @click="handleLogout">
+            <el-icon><SwitchButton /></el-icon>
+            <span>退出</span>
+          </button>
+        </div>
       </div>
     </aside>
 

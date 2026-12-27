@@ -17,6 +17,9 @@ import type {
   KpSource,
   QaAskPayload,
   EditorInviteCodeInfo,
+  NewsAnalysis,
+  NewsBriefing,
+  NewsDraftKpResult,
   NewsFeed,
   NewsItem,
   UserSuggestion,
@@ -201,9 +204,26 @@ export const feedbackApi = {
 
 // ---------------------------------------------------------------- 近期金融资讯
 export const newsApi = {
-  feed: (params: { category?: string; q?: string; region?: string; date?: string } = {}) =>
-    request<NewsFeed>(buildQuery(`${PREFIX}/news`, params)),
+  feed: (params: {
+    category?: string
+    q?: string
+    region?: string
+    sector?: string
+    signal?: string
+    date?: string
+  } = {}) => request<NewsFeed>(buildQuery(`${PREFIX}/news`, params)),
   refresh: () => request<NewsFeed>(`${PREFIX}/news/refresh`, { method: 'POST' }),
+  briefing: (force = false) =>
+    request<NewsBriefing>(`${PREFIX}/news/briefing${force ? '?force=true' : ''}`),
+  analyze: (newsId: string, force = false) =>
+    request<NewsAnalysis>(
+      `${PREFIX}/news/${encodeURIComponent(newsId)}/analyze${force ? '?force=true' : ''}`,
+      { method: 'POST' },
+    ),
+  draftKp: (newsId: string) =>
+    request<NewsDraftKpResult>(`${PREFIX}/news/${encodeURIComponent(newsId)}/draft-kp`, {
+      method: 'POST',
+    }),
 }
 
 export const newsFavoriteApi = {
