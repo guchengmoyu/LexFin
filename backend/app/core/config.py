@@ -127,6 +127,8 @@ class Settings(BaseSettings):
     rerank_model: str = "BAAI/bge-reranker-base"
     rerank_min_score: float = 0.35
     rerank_top_n: int = 5
+    # 重排前先多取候选：融合排序的 Top-5 容易漏召回，而正确条文通常仍在 Top-20 中。
+    rerank_candidate_top_k: int = 20
 
     # ---------------------------------------------------------------- 6. 检索
     vector_top_k: int = 20
@@ -208,7 +210,15 @@ class Settings(BaseSettings):
 
     # P0 一致性：答案级缓存（SQLite）。同键（问题+库+参数+Prompt 版本+模型+索引指纹）
     # 直接回放答案与引用，不再调用 LLM/检索，重复提问首字≈0；只缓存自包含问题。
+    # 热点频次准入（借鉴 W-TinyLFU）：同一问题历史累计提问 ≥ answer_cache_min_hits
+    # 且答案通过质量门禁（非拒答/非报错/可信度达标）才晋升进入 L1/L2 缓存，
+    # 避免一次性长尾提问污染缓存池。
     answer_cache_enabled: bool = True
+    answer_cache_min_hits: int = 3
+    answer_cache_window_days: int = 30
+    answer_cache_min_confidence: float = 0.60
+    answer_cache_freq_merge_threshold: float = 0.88
+    answer_cache_invalidate_on_dislike: bool = True
     answer_cache_ttl_hours: int = 720
     answer_cache_max_entries: int = 500
     # 相似问题语义缓存（2026-12）：精确键命中不了的「同义改写」问题，用问题向量做相似度

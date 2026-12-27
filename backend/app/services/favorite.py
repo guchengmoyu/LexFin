@@ -147,12 +147,48 @@ class FeedbackService:
             db.add(feedback)
         db.commit()
         db.refresh(feedback)
+        # 负反馈联动失效：点踩/纠错时自动清理对应问题的热点缓存，防止坏答案继续复用
+        if feedback.rating == -1:
+            self._invalidate_cache_for_message(db, message)
         return {
             "message_id": feedback.message_id,
             "rating": feedback.rating,
             "status": feedback.status,
             "created_at": feedback.created_at.strftime("%Y-%m-%d %H:%M:%S"),
         }
+
+    @staticmethod
+    def _invalidate_cache_for_message(db: Session, message: QAMessage) -> None:
+        from loguru import logger
+
+        from app.core.config import settings
+        from app.rag import cache as answer_cache
+        from app.rag import semantic_cache
+
+        if not getattr(settings, "answer_cache_invalidate_on_dislike", True):
+            return
+        targets: list[str] = []
+        if message.parent_id:
+            parent = db.get(QAMessage, message.parent_id)
+            if parent is not None and parent.content:
+                targets.append(parent.content)
+        detail = message.latency_detail if isinstance(message.latency_detail, dict) else {}
+        matched = detail.get("cache_matched")
+        if isinstance(matched, str) and matched.strip():
+            targets.append(matched)
+        for q in dict.fromkeys(targets):
+            try:
+                res = answer_cache.invalidate_question(q)
+                sem_n = semantic_cache.invalidate_question(q)
+                if res.get("answers_deleted") or sem_n:
+                    logger.info(
+                        "负反馈触发缓存失效：q={} exact={} semantic={}",
+                        answer_cache.normalize_question(q),
+                        res.get("answers_deleted"),
+                        sem_n,
+                    )
+            except Exception as exc:  # pragma: no cover - 缓存清理失败不阻断反馈
+                logger.debug("负反馈清理缓存失败: {}", exc)
 
     def withdraw(self, db: Session, user: User, message_id: int) -> dict:
         """撤回当前用户对某条答案的点赞/点踩；重复撤回保持幂等。"""

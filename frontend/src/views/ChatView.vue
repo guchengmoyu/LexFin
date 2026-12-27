@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Promotion, Star, StarFilled, VideoPause } from '@element-plus/icons-vue'
+import { Promotion, Refresh, Star, StarFilled, VideoPause } from '@element-plus/icons-vue'
 import { qaApi, documentApi, feedbackApi, favoriteApi, kpApi } from '../api'
 import { streamAsk } from '../api/sse'
 import { useAuthStore } from '../stores/auth'
@@ -35,6 +35,7 @@ interface ChatItem {
   done: QaDoneEvent | null
   error: string | null
   streaming: boolean
+  suggestionsLoading?: boolean
   retrieved?: boolean
   favorited?: boolean
   feedbackRating?: number | null
@@ -358,11 +359,68 @@ function openSourceFor(c: Citation) {
   if (msg) openSource(msg, c)
 }
 
-const EXAMPLES: string[] = [
+const FALLBACK_EXAMPLES: string[] = [
   '商业银行资本管理办法中核心一级资本充足率的最低要求是多少？',
-  '流动性覆盖率的监管标准是什么？',
-  '理财产品的销售新规有哪些要点？',
+  '商业银行流动性覆盖率（LCR）的最低监管标准是什么？',
+  '商业银行理财产品销售有哪些禁止性规定？',
+  '银行开展互联网贷款业务对合作机构管理有哪些核心要求？',
+  '金融机构反洗钱客户尽职调查在什么情形下需要重新识别？',
+  '商业银行金融资产风险分类为不良资产的判定标准是什么？',
+  '证券公司投资者适当性管理中普通投资者享有哪些特别保护？',
+  '证券法对内幕信息知情人和内幕交易行为如何认定？',
+  '上市公司重大事件临时信息披露的时间和内容要求是什么？',
+  '私募投资基金募集过程中对合格投资者的认定标准是什么？',
+  '保险公司偿付能力监管规则对核心偿付能力充足率的最低标准是多少？',
+  '保险销售行为管理办法对保险产品适当性评估提出了哪些要求？',
+  '互联网保险业务监管办法对第三方网络平台有哪些展业限制？',
+  '保险理赔核定与赔付的法定时限是如何规定的？',
 ]
+
+function pickLocalExamples(count = 3, exclude: string[] = []): string[] {
+  const blocked = new Set(exclude)
+  const candidates = FALLBACK_EXAMPLES.filter((q) => !blocked.has(q))
+  const pool = candidates.length >= count ? [...candidates] : [...FALLBACK_EXAMPLES]
+  for (let i = pool.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, count)
+}
+
+const examples = ref<string[]>(pickLocalExamples(3))
+const examplesLoading = ref(false)
+let examplesSeq = 0
+
+async function loadExamples(avoidCurrent = false) {
+  const seq = ++examplesSeq
+  examplesLoading.value = true
+  const exclude = avoidCurrent ? examples.value : []
+  try {
+    const data = await qaApi.examples({
+      count: 3,
+      kbIds: settings.kbIds.length ? settings.kbIds : undefined,
+      exclude,
+    })
+    if (seq !== examplesSeq) return
+    if (Array.isArray(data?.items) && data.items.length) {
+      examples.value = data.items
+    } else {
+      examples.value = pickLocalExamples(3, exclude)
+    }
+  } catch {
+    if (seq === examplesSeq) examples.value = pickLocalExamples(3, exclude)
+  } finally {
+    if (seq === examplesSeq) examplesLoading.value = false
+  }
+}
+
+// 空欢迎页切换知识库时同步刷新对应知识库的随机示例
+watch(
+  () => settings.kbIds.join(','),
+  () => {
+    if (!messages.value.length) loadExamples(false)
+  },
+)
 
 const TIMELINESS_MAP: Record<string, { label: string; type: 'success' | 'warning' | 'info' | 'danger' }> = {
   effective: { label: '现行有效', type: 'success' },
@@ -385,11 +443,18 @@ function scrollBottom() {
   })
 }
 
-/** 计时口径 tooltip：区分「完整回答」「首字耗时」「生成耗时」「缓存命中」 */
+/** 计时口径 tooltip：区分「完整回答」「首字耗时」「生成耗时」「热点/语义缓存命中」 */
 function latencyTitle(done: any): string {
   const d = done?.latency_detail || {}
   const parts: string[] = []
-  if (d.cache === 'hit') parts.push('命中答案缓存（同键直接回放，未调用模型）')
+  if (d.cache === 'hit') {
+    parts.push('命中热点精确缓存（同键直接回放，未调用模型）')
+  } else if (d.cache === 'semantic') {
+    const scoreText = d.cache_score != null ? `，相似度 ${(Number(d.cache_score) * 100).toFixed(1)}%` : ''
+    parts.push(`命中热点语义缓存（相似热点问题直接回放${scoreText}）`)
+  } else if (d.cache_admitted) {
+    parts.push(`累计提问 ${d.cache_ask_count || ''}/${d.cache_min_hits || ''} 次，已晋升热点缓存`)
+  }
   if (d.expansion === 'timeout') parts.push('快速检索：检索式扩展没等到，本次只用原问题证据（可能少 1~3 条）')
   parts.push(`完整回答 ${((done?.latency_ms || 0) / 1000).toFixed(1)}s`)
   // 详细拆分；llm_ttft 是首字累计值（含前置耗时），各阶段自身耗时见 stages
@@ -499,6 +564,7 @@ function newChat() {
   messages.value = []
   selectedCite.value = null
   resetSourceView()
+  loadExamples(true)
   if (route.name === 'chat-session') router.replace({ name: 'chat' })
 }
 
@@ -624,6 +690,23 @@ function newPlaceholder(): ChatItem {
   return msg
 }
 
+/** 回答完成后异步向后端请求基于上下文的「猜你想问」，不拖慢主回答完成态 */
+async function fetchFollowups(msg: ChatItem) {
+  if (readonlyHistory.value || typeof msg.id !== 'number') return
+  msg.suggestionsLoading = true
+  try {
+    const data = await qaApi.suggestions(msg.id, 3)
+    if (Array.isArray(data?.suggestions) && data.suggestions.length && msg.done) {
+      msg.done = { ...msg.done, suggestions: data.suggestions }
+      if (messages.value.includes(msg)) scrollBottom()
+    }
+  } catch {
+    /* 异步预测失败时回退保留 done 事件中已有的随机兜底建议 */
+  } finally {
+    msg.suggestionsLoading = false
+  }
+}
+
 async function send(text?: string) {
   if (readonlyHistory.value) {
     ElMessage.info('正在查看他人历史，仅可回看，不能继续提问')
@@ -678,6 +761,8 @@ async function send(text?: string) {
         stopTicker()
         syncSessionRoute()
         loadSessions()
+        // 异步生成贴合本轮问答上下文且去重的「猜你想问」
+        void fetchFollowups(assistant)
       },
       onError(e: any) {
         assistant.error = e?.message || '生成失败'
@@ -790,7 +875,11 @@ async function toggleFavorite(msg: ChatItem) {
 onMounted(() => {
   loadSessions()
   kbStore.ensureLoaded()
-  if (route.params.sessionNo) loadSessionNo(route.params.sessionNo as string)
+  if (route.params.sessionNo) {
+    loadSessionNo(route.params.sessionNo as string)
+  } else {
+    loadExamples(false)
+  }
 })
 </script>
 
@@ -843,7 +932,18 @@ onMounted(() => {
           <h2>金融制度知识问答</h2>
           <p>基于混合检索与角标溯源，每条答案均可回溯至具体条文与页码</p>
           <div class="examples">
-            <el-button v-for="ex in EXAMPLES" :key="ex" class="example-card" @click="send(ex)">
+            <div class="examples-head">
+              <span class="examples-tip">你可以试试这样问</span>
+              <el-button
+                link
+                size="small"
+                :icon="Refresh"
+                :loading="examplesLoading"
+                class="examples-refresh"
+                @click="loadExamples(true)"
+              >换一换</el-button>
+            </div>
+            <el-button v-for="ex in examples" :key="ex" class="example-card" @click="send(ex)">
               {{ ex }}
             </el-button>
           </div>
@@ -906,7 +1006,8 @@ onMounted(() => {
                   class="metric-item"
                   :title="latencyTitle(msg.done)"
                 >
-                  <template v-if="msg.done.latency_detail.cache === 'hit'">缓存 · {{ ((msg.done.latency_ms ?? 0) / 1000).toFixed(1) }}s · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
+                  <template v-if="msg.done.latency_detail.cache === 'hit'">热点缓存 · {{ ((msg.done.latency_ms ?? 0) / 1000).toFixed(1) }}s · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
+                  <template v-else-if="msg.done.latency_detail.cache === 'semantic'">语义缓存 · {{ ((msg.done.latency_ms ?? 0) / 1000).toFixed(1) }}s · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
                   <template v-else>首字 {{ ((msg.done.latency_detail.llm_ttft || 0) / 1000).toFixed(1) }}s · 生成 {{ ((msg.done.latency_detail.gen_ms || 0) / 1000).toFixed(1) }}s · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
                 </span>
                 <button
@@ -949,9 +1050,12 @@ onMounted(() => {
                 </div>
               </div>
 
-              <!-- 拒答建议检索词 -->
-              <div v-if="msg.done?.suggestions?.length && !readonlyHistory" class="suggestions">
-                <span class="sug-label">建议尝试：</span>
+              <!-- 猜你想问 / 拒答建议 -->
+              <div v-if="msg.suggestionsLoading && !readonlyHistory" class="suggestions suggestions-loading">
+                <span class="sug-label">正在猜你想问…</span>
+              </div>
+              <div v-else-if="msg.done?.suggestions?.length && !readonlyHistory" class="suggestions">
+                <span class="sug-label">{{ msg.done.answer_type === 'refused' ? '建议尝试：' : '猜你想问：' }}</span>
                 <el-button
                   v-for="s in msg.done.suggestions"
                   :key="s"
@@ -1427,9 +1531,31 @@ onMounted(() => {
   margin: 0 auto;
 }
 
+.examples-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.examples-tip {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.examples-refresh {
+  font-size: 12px;
+  color: var(--primary);
+}
+
 .example-card {
   width: 100%;
   justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+  height: auto;
+  line-height: 1.5;
+  padding: 10px 14px;
 }
 
 .row {
@@ -1815,6 +1941,19 @@ onMounted(() => {
 .sug-label {
   font-size: 12px;
   color: var(--text-3);
+}
+
+.suggestions-loading .sug-label {
+  opacity: 0.75;
+}
+
+.sug-chip {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  text-align: left;
+  line-height: 1.45;
+  padding: 5px 12px;
 }
 
 /* ---------------- 反馈与收藏 ---------------- */

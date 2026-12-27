@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import asyncio
 import json
+import random
 import re
 import time
+import unicodedata
 from datetime import datetime, timedelta
-from typing import Any, AsyncIterator, Dict, List, Optional, Sequence, Tuple
+from typing import Any, AsyncIterator, Dict, List, Optional, Sequence, Set, Tuple
 
 from loguru import logger
-from sqlalchemy import exists, func, or_, select
+from sqlalchemy import case, exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -22,7 +24,8 @@ from app.core.constants import AnswerType, ErrorCode, Role
 from app.core.exceptions import BizError
 from app.models.favorite import Favorite
 from app.models.feedback import QAFeedback
-from app.models.knowledge_point import KnowledgePoint
+from app.models.knowledge_base import KnowledgeBase
+from app.models.knowledge_point import KnowledgePoint, KnowledgePointRelation
 from app.models.qa import QACitation, QAMessage, QASession
 from app.models.user import User
 from app.rag import cache as answer_cache
@@ -39,11 +42,18 @@ from app.rag.prompt import (
     effective_prompt_version,
 )
 from app.rag.query_expansion import expand_queries, should_expand
-from app.rag.query_rewriter import analyze, need_rewrite, rewrite, role_clue, comparison_terms
+from app.rag.query_rewriter import (
+    PRONOUNS,
+    analyze,
+    comparison_terms,
+    need_rewrite,
+    rewrite,
+    role_clue,
+)
 from app.rag.smalltalk import detect_smalltalk
 from app.rag.retriever.hybrid_retriever import hybrid_retriever
 from app.rag.retriever.reranker import rerank
-from app.rag.subcategories import route_question
+from app.rag.subcategories import RouteDecision, route_question
 from app.rag.types import Citation, RetrievedItem
 from app.services.stats import stats_service
 from app.utils.time import gen_no, now
@@ -65,6 +75,143 @@ _CITATION_KEYS = (
     "score",
     "source_url",
 )
+
+#: 欢迎页初始随机示例的内置兜底题库（覆盖银行/证券/保险三大条线）
+DEFAULT_EXAMPLE_POOL: Dict[str, List[str]] = {
+    "banking": [
+        "商业银行资本管理办法中核心一级资本充足率的最低要求是多少？",
+        "商业银行流动性覆盖率（LCR）的最低监管标准是什么？",
+        "商业银行理财产品销售有哪些禁止性规定？",
+        "银行开展互联网贷款业务对合作机构管理有哪些核心要求？",
+        "商业银行大额风险暴露管理办法对单一非同业客户集中度有何限制？",
+        "商业银行关联交易管理办法中重大关联交易的认定标准是什么？",
+        "金融机构反洗钱客户尽职调查在什么情形下需要重新识别？",
+        "商业银行金融资产风险分类为不良资产的判定标准是什么？",
+    ],
+    "securities": [
+        "证券公司投资者适当性管理中普通投资者享有哪些特别保护？",
+        "证券法对内幕信息知情人和内幕交易行为如何认定？",
+        "上市公司重大事件临时信息披露的时间和内容要求是什么？",
+        "证券投资基金和股票在风险特征与监管要求上有哪些区别？",
+        "证券公司融资融券业务对客户准入和担保比例有哪些规定？",
+        "私募投资基金募集过程中对合格投资者的认定标准是什么？",
+        "公开发行公司债券需要满足哪些法定条件？",
+        "证券经营机构从业人员违规买卖股票将面临哪些法律责任？",
+    ],
+    "insurance": [
+        "保险公司偿付能力监管规则对核心偿付能力充足率的最低标准是多少？",
+        "保险销售行为管理办法对保险产品适当性评估提出了哪些要求？",
+        "互联网保险业务监管办法对第三方网络平台有哪些展业限制？",
+        "保险法中投保人如实告知义务以及保险人解除合同的期限是多少？",
+        "人身保险新型产品信息披露中对利益演示有哪些规范要求？",
+        "保险资金运用在投资范围和大类资产比例上有哪些监管约束？",
+        "保险公司关联交易的资金运用比例上限如何规定？",
+        "保险理赔核定与赔付的法定时限是如何规定的？",
+    ],
+}
+
+#: 判定标题本身是否已具备问句特征
+_QUESTION_HINT_RE = re.compile(
+    r"[?？]$|(?:如何|怎么|怎样|哪些|多少|什么|是否|能否|可否|为何|为什么|有何|区别|差异|标准|要求|条件|期限|比例|上限|下限|规定|罚则|责任)"
+)
+#: 不适合直接展示在欢迎页的法条残句/指代特征（需依赖上下文或为整段罚则原文）
+_BAD_EXAMPLE_REF_RE = re.compile(
+    r"(?:前条|前款|本条|本款|本法|本办法|本规定|本规则|本指引|上述|下列|以下|包括但不限于|所称|自\d{4}年.*施行|第[一二三四五六七八九十\d]+[款项]|\d+\.|（[一二三四五六七八九十\d]+）)"
+)
+_RAW_STATUTE_CLAUSE_RE = re.compile(
+    r"(?:[，,；;：:]|应当|不得|依法|违反|责令改正|罚款|没收违法所得)"
+)
+_FOLLOWUP_TIMEOUT_S = 4.0
+
+
+def _is_good_example_title(title: str) -> bool:
+    """过滤法条原文长句、带「前条/本法」指代及编号碎片的知识点标题，确保首页示例自然可读。"""
+    clean = re.sub(r"\s+", " ", (title or "").strip()).strip("。；;：:，, ")
+    if len(clean) < 5 or len(clean) > 32:
+        return False
+    if _BAD_EXAMPLE_REF_RE.search(clean):
+        return False
+    # 非原生问句时，剔除像「商业银行应当……，不得……」或「……计算公式为」这类法条原文/半截引导语
+    if not clean.endswith(("？", "?")) and (
+        _RAW_STATUTE_CLAUSE_RE.search(clean)
+        or clean.endswith(("为", "是", "是指", "包括", "如下", "即", "指", "的"))
+    ):
+        return False
+    return True
+
+
+def _norm_q(text: str) -> str:
+    """问题去重归一化：NFKC + 去空白与标点 + 小写。"""
+    s = unicodedata.normalize("NFKC", (text or "").strip()).lower()
+    return re.sub(r"[\s?？!！。，,、；;：:\"'“”‘’（）()【】\[\]《》<>·—\-]+", "", s)
+
+
+def _to_question_text(title: str) -> str:
+    """把知识点标题整理为自然可读的问句。"""
+    clean = re.sub(r"\s+", " ", (title or "").strip()).strip("。；;：:，, ")
+    if not clean:
+        return ""
+    if clean.endswith(("？", "?")):
+        return clean[:-1] + "？"
+    # 过长标题先裁到可读长度
+    if len(clean) > 36:
+        clean = clean[:36].rstrip("，,、；;：:的")
+    if _QUESTION_HINT_RE.search(clean):
+        if clean.endswith(("要求", "标准", "条件", "规定", "期限", "比例", "范围", "原则", "义务", "责任")):
+            return f"{clean}具体是什么？"
+        return f"{clean}？"
+    return f"关于“{clean}”，制度有哪些具体规定？"
+
+
+def _parse_llm_questions(raw: str) -> List[str]:
+    """解析 LLM 返回的追问列表（优先 JSON 数组，兼容编号行）。"""
+    text = (raw or "").strip()
+    if not text:
+        return []
+    # 剥离可能包裹的 Markdown 代码块
+    fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", text, re.I)
+    if fence:
+        text = fence.group(1).strip()
+
+    # 1) 优先尝试 JSON 数组
+    arr_match = re.search(r"\[[\s\S]*\]", text)
+    if arr_match:
+        try:
+            parsed = json.loads(arr_match.group(0))
+            if isinstance(parsed, list):
+                return [str(x).strip() for x in parsed if isinstance(x, str) and x.strip()]
+        except Exception:
+            pass
+
+    # 2) 兜底按行拆解（兼容 "1. xxx" / "- xxx" / "• xxx"）
+    out: List[str] = []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        s = re.sub(r"^(?:[\d一二三四五六七八九十]+[\.、\)）]|[-*•·])\s*", "", s).strip()
+        s = s.strip("\"'“”")
+        if s:
+            out.append(s)
+    return out
+
+
+def _clean_followup_candidate(text: str) -> Optional[str]:
+    """清洗并校验单条 LLM 追问，过滤过短/过长/含角标/元话术的噪声。"""
+    s = re.sub(r"\s+", " ", (text or "").strip()).strip("\"'“” ")
+    s = re.sub(r"\[\d{1,2}\]", "", s).strip()
+    if not s:
+        return None
+    if len(s) < 6 or len(s) > 48:
+        return None
+    # 过滤模型偶发输出的解释性前缀或拒答套话
+    if any(bad in s for bad in ("暂未检索到", "作为AI", "猜你想问", "以下是", "根据参考条文")):
+        return None
+    if not s.endswith(("？", "?")):
+        s = s.rstrip("。！!；;，, ") + "？"
+    else:
+        s = s[:-1] + "？"
+    return s
 
 
 def _consume_expansion_task(task: asyncio.Future) -> None:
@@ -254,88 +401,89 @@ class QaService:
                 yield event
             return
 
-        # ① 查询理解 + ② 多轮改写（P1）
+        # ① 查询理解 + ② 两阶段热点缓存查询 + 多轮改写（P1）
+        #   阶段一（改写前）：无历史、或不含指代词的问题先尝试查热点缓存；
+        #     - 若是无历史自包含问题：完整查 L1 精确 + L2 语义缓存；
+        #     - 若有历史且不含指代词的短问（如多轮中直接问「大额风险暴露怎么计算？」）：
+        #       先快速试查 L1 精确热点（<1ms），命中则连多轮改写都省掉，直接回放；
+        #   阶段二（改写后）：触发多轮改写后，用自包含的 effective_query 再查 L1 + L2，
+        #     彻底解决短问在多轮会话中永远跳过缓存的问题。
         query_info = analyze(question)
         history = self._history(db, session.id, user.id, payload.get("use_history", True))
-        # P0 一致性：自包含问题先查答案缓存（同键直接回放，不再调 LLM/检索）。
-        # 只对 need_rewrite 为 False 的问题生效：带指代/省略的多轮问题答案依赖上文，
-        # 不能脱离上下文复用。
-        # 2026-12：精确键未命中时，再查「相似问题语义缓存」——换个说法问同一件事，
-        # 向量相似度达标即可回放，不再走检索+生成（开关：answer_cache_semantic_enabled）。
+        needs_rw = need_rewrite(question, bool(history))
+        has_pronoun = any(p in question for p in PRONOUNS)
+
         cache_scope: Optional[str] = None
         cache_key: Optional[str] = None
-        if settings.answer_cache_enabled and not need_rewrite(question, bool(history)):
-            cache_scope, cache_key = self._answer_cache_scope_key(db, question, payload)
-        semantic_hit = None
+        cache_target_q: str = question
         semantic_vector = None
-        if cache_key:
-            cached = answer_cache.get_answer(cache_key)
-            if cached is not None:
-                logger.info("答案缓存命中：{}", answer_cache.normalize_question(question))
-                async for event in self._replay_cached(
-                    db, user, session, user_msg, question, payload, cached, latency, t0,
-                    cache_kind="hit",
-                ):
-                    yield event
-                return
-            if cache_scope and semantic_cache.enabled():
-                t_cache = time.perf_counter()
-                normalized = answer_cache.normalize_question(question)
-                verify = bool(settings.answer_cache_semantic_verify)
-                try:
-                    if semantic_cache.has_entries(cache_scope):
-                        # 编码结果会进 embedder 的 LRU，后面的预编码直接命中，不重复算
-                        semantic_vector = encode_queries([normalized])[0]
-                        # 第一档：相似度达到配置阈值（默认 0.80）→ 高置信，直接回放
-                        semantic_hit = semantic_cache.lookup(
-                            cache_scope, normalized, semantic_vector
-                        )
-                        # 第二档（verify 开启时）：阈值下探到 0.72 粗筛候选，再让 LLM
-                        # 判定「是否同一件事」，通过才回放。兼顾召回与准确，代价是一次
-                        # 约 0.3~0.8s 的轻量调用（GPTCache 两步法）。
-                        if semantic_hit is None and verify:
-                            candidate = semantic_cache.lookup(
-                                cache_scope,
-                                normalized,
-                                semantic_vector,
-                                threshold=float(settings.answer_cache_semantic_verify_threshold),
-                            )
-                            if candidate is not None:
-                                t_verify = time.perf_counter()
-                                if await self._semantic_equivalent(
-                                    question, candidate.matched_question
-                                ):
-                                    semantic_hit = candidate
-                                latency["cache_verify_ms"] = int(
-                                    (time.perf_counter() - t_verify) * 1000
-                                )
-                except Exception as exc:  # pragma: no cover - 语义缓存是优化项
-                    logger.debug("语义缓存查询异常，按未命中处理: {}", exc)
-                latency["cache_lookup_ms"] = int((time.perf_counter() - t_cache) * 1000)
-            if semantic_hit is not None:
-                logger.info(
-                    "语义缓存命中：{} ≈ {}（score={:.4f}, backend={}）",
-                    question, semantic_hit.matched_question, semantic_hit.score, semantic_hit.backend,
+
+        if settings.answer_cache_enabled:
+            if not needs_rw:
+                cache_scope, cache_key = self._answer_cache_scope_key(db, question, payload)
+                hit_kind, hit_payload, hit_score, hit_matched, semantic_vector = (
+                    await self._lookup_answer_cache(
+                        cache_scope, cache_key, question, latency, check_semantic=True
+                    )
                 )
-                async for event in self._replay_cached(
-                    db, user, session, user_msg, question, payload, semantic_hit.payload,
-                    latency, t0,
-                    cache_kind="semantic",
-                    score=semantic_hit.score,
-                    matched_question=semantic_hit.matched_question,
-                ):
-                    yield event
-                return
+                if hit_kind and hit_payload is not None:
+                    self._touch_hot_frequency(db, cache_scope, question, semantic_vector)
+                    async for event in self._replay_cached(
+                        db, user, session, user_msg, question, payload, hit_payload, latency, t0,
+                        cache_kind=hit_kind, score=hit_score, matched_question=hit_matched,
+                    ):
+                        yield event
+                    return
+            elif not has_pronoun:
+                # 多轮短问但不含指代词：先做 <1ms 的 L1 精确热点快查，命中直接回放
+                pre_scope, pre_key = self._answer_cache_scope_key(db, question, payload)
+                hit_kind, hit_payload, hit_score, hit_matched, _ = (
+                    await self._lookup_answer_cache(
+                        pre_scope, pre_key, question, latency, check_semantic=False
+                    )
+                )
+                if hit_kind and hit_payload is not None:
+                    self._touch_hot_frequency(db, pre_scope, question, None)
+                    async for event in self._replay_cached(
+                        db, user, session, user_msg, question, payload, hit_payload, latency, t0,
+                        cache_kind=hit_kind, score=hit_score, matched_question=hit_matched,
+                    ):
+                        yield event
+                    return
+
         mode = payload.get("mode") or "hybrid"
         # prepare = 会话准备 + 用户消息落库 + 查询理解 + 历史/缓存键查询；
         # 改写单独计时，避免把「改写慢」误判成「本地开销大」
         latency["prepare"] = int((time.perf_counter() - t0) * 1000)
         t_rewrite = time.perf_counter()
-        if need_rewrite(question, bool(history)):
+        if needs_rw:
             llm = llm_factory.get_llm()
             rewritten = await rewrite(question, history, llm)
             query_info.rewritten = rewritten
         latency["rewrite"] = int((time.perf_counter() - t_rewrite) * 1000)
+
+        # 阶段二：多轮改写完成后，若得到自包含问题（改写成功或本身无指代词），再查一次 L1 + L2
+        if settings.answer_cache_enabled and needs_rw:
+            effective_q = query_info.effective_query
+            is_self_contained = (query_info.rewritten is not None) or (
+                not any(p in effective_q for p in PRONOUNS)
+            )
+            if is_self_contained:
+                cache_target_q = effective_q
+                cache_scope, cache_key = self._answer_cache_scope_key(db, effective_q, payload)
+                hit_kind, hit_payload, hit_score, hit_matched, semantic_vector = (
+                    await self._lookup_answer_cache(
+                        cache_scope, cache_key, effective_q, latency, check_semantic=True
+                    )
+                )
+                if hit_kind and hit_payload is not None:
+                    self._touch_hot_frequency(db, cache_scope, effective_q, semantic_vector)
+                    async for event in self._replay_cached(
+                        db, user, session, user_msg, question, payload, hit_payload, latency, t0,
+                        cache_kind=hit_kind, score=hit_score, matched_question=hit_matched,
+                    ):
+                        yield event
+                    return
         # 首 token 优化 ④（预编码）：把「要检索的那条问题」的向量编码提前到扩展竞速之前，
         # 与竞速等待重叠。encode_queries 自带 LRU 缓存，检索阶段编码同一条问题直接命中，
         # 于是 bge 编码（实测 bge-large-zh CPU 单条约 700ms）不再串在竞速之后。
@@ -376,8 +524,22 @@ class QaService:
         # ③ 检索（向量 + 关键词 + RRF + 去重；扩展式走加权多路融合。
         # 单查询时两通道串行：bge 编码已吃满 CPU，并行反而抢核，见 hybrid_retriever.retrieve）
         t_retrieve = time.perf_counter()
-        route = route_question(question, payload.get("kb_ids"))
-        base_top_k = payload.get("top_k") or settings.final_top_n
+        requested_top_k = payload.get("top_k") or settings.final_top_n
+        # 精排阶段要拿整个候选池重新打分：自动细分类硬过滤若把正确制度挡在候选池外，
+        # 重排再强也无法召回（例如“买理财产品”可能实际问的是证券适当性义务）。
+        # 开启 rerank 时只保留用户显式选择的 kb_ids；不自动做 subcategory 路由。
+        # 明确传入的 kb_ids/categories/timeliness 过滤仍然生效。
+        if settings.rerank_enabled:
+            route = RouteDecision(kb_ids=list(payload.get("kb_ids")) if payload.get("kb_ids") else None)
+        else:
+            route = route_question(question, payload.get("kb_ids"))
+        # 精排需要比最终引用更宽的候选池：融合分数只负责召回，CrossEncoder 再负责截到 Top-K。
+        # passthrough 或显式请求更大的 top_k 时保持原有行为，不缩窄调用方给出的上限。
+        candidate_top_k = (
+            max(requested_top_k, settings.rerank_candidate_top_k)
+            if settings.rerank_enabled
+            else requested_top_k
+        )
         try:
             items = await hybrid_retriever.retrieve_multi(
                 db,
@@ -386,11 +548,11 @@ class QaService:
                 kb_ids=route.kb_ids,
                 categories=payload.get("categories"),
                 timeliness=payload.get("timeliness"),
-                top_k=base_top_k,
+                top_k=candidate_top_k,
                 subcategories=route.subcategories,
             )
             # 路由命中但证据不足（误路由/跨库问法）→ 回退全库重检一次
-            if route.enabled and len(items) < min(settings.subcategory_min_results, base_top_k):
+            if route.enabled and len(items) < min(settings.subcategory_min_results, requested_top_k):
                 logger.info("细分类路由证据不足，回退全库：{}", route.matched_terms)
                 items = await hybrid_retriever.retrieve_multi(
                     db,
@@ -399,7 +561,7 @@ class QaService:
                     kb_ids=payload.get("kb_ids"),
                     categories=payload.get("categories"),
                     timeliness=payload.get("timeliness"),
-                    top_k=base_top_k,
+                    top_k=candidate_top_k,
                 )
         except BizError as exc:
             yield ("error", {"code": exc.code, "message": exc.message})
@@ -408,7 +570,7 @@ class QaService:
 
         # ④ 重排（一期为按分截断）
         t_rerank = time.perf_counter()
-        items = rerank(query_info.effective_query, items, payload.get("top_k") or settings.final_top_n)
+        items = rerank(query_info.effective_query, items, requested_top_k)
         if comparison_terms(question):
             direct = [i for i in items if i.comparison_rank]
             if len({i.document_id for i in direct}) >= 2:
@@ -568,13 +730,16 @@ class QaService:
                 completion_tokens = int((token_usage or {}).get("completion_tokens") or 0)
                 if completion_tokens and gen_ms > 0:
                     latency["otps"] = round(completion_tokens * 1000 / gen_ms, 1)
-            self._finalize(
-                db, assistant_msg_id, final_answer, answer_type, payload,
-                latency, citations_used, confidence, token_usage, model_name, t0,
+            suggestions = self._suggestions(
+                db,
+                items,
+                session_id=session.id,
+                current_question=question,
             )
-            suggestions = self._suggestions(db, items)
-            # P0 一致性：写入答案缓存，供后续同键提问直接回放；
-            # 同时写语义缓存（带问题向量），供「换个说法」的提问命中。
+            latency["suggestions"] = suggestions
+
+            # L0 频次准入控制（借鉴 W-TinyLFU）：累计历史提问次数，
+            # 达到阈值且通过质量门禁（非拒答/可信度达标）才晋升写入 L1/L2 热点缓存。
             cached_payload = {
                 "answer": final_answer,
                 "answer_type": answer_type,
@@ -586,24 +751,48 @@ class QaService:
                 "token_usage": token_usage,
                 "prompt_version": effective_prompt_version(),
             }
-            if cache_key:
-                answer_cache.put_answer(cache_key, question, cached_payload)
-            # 语义缓存默认不收拒答：拒答是「库里没有」的结论，换一种说法问同一件事
-            # 仍应重新检索一遍（也许新说法能召回），而不是把「答不了」扩散出去。
-            if (
-                semantic_vector is not None
-                and cache_scope
-                and (
-                    answer_type != AnswerType.refused.value
-                    or settings.answer_cache_semantic_cache_refusals
+            if cache_key and cache_scope:
+                freq_info = answer_cache.record_question_ask(
+                    cache_scope, cache_target_q, db=db, vector=semantic_vector
                 )
-            ):
-                semantic_cache.put(
-                    cache_scope,
-                    answer_cache.normalize_question(question),
-                    semantic_vector,
-                    cached_payload,
+                admitted, admit_reason = answer_cache.should_admit(
+                    ask_count=freq_info["ask_count"],
+                    answer_type=answer_type,
+                    confidence=confidence,
                 )
+                latency["cache_ask_count"] = freq_info["ask_count"]
+                latency["cache_min_hits"] = freq_info["threshold"]
+                latency["cache_admitted"] = admitted
+                if admitted:
+                    answer_cache.put_answer(cache_key, cache_target_q, cached_payload)
+                    if semantic_vector is not None:
+                        semantic_cache.put(
+                            cache_scope,
+                            answer_cache.normalize_question(cache_target_q),
+                            semantic_vector,
+                            cached_payload,
+                        )
+                    answer_cache.mark_promoted(cache_scope, freq_info["question"])
+                    logger.info(
+                        "热点缓存晋升：{}（累计 {} 次 ≥ {}，confidence={}）",
+                        answer_cache.normalize_question(cache_target_q),
+                        freq_info["ask_count"],
+                        freq_info["threshold"],
+                        confidence,
+                    )
+                else:
+                    logger.debug(
+                        "暂不写入缓存（{}）：{}（累计 {}/{}）",
+                        admit_reason,
+                        answer_cache.normalize_question(cache_target_q),
+                        freq_info["ask_count"],
+                        freq_info["threshold"],
+                    )
+
+            self._finalize(
+                db, assistant_msg_id, final_answer, answer_type, payload,
+                latency, citations_used, confidence, token_usage, model_name, t0,
+            )
             yield (
                 "done",
                 {
@@ -621,7 +810,7 @@ class QaService:
             )
             return
 
-        # 拒答路径：不调用 LLM，直接落库 + 返回
+        # 拒答路径：不调用 LLM，直接落库 + 返回（遵循 L0 质量门禁，拒答不写入热点缓存）
         assistant_msg_id = self._save_assistant_placeholder(db, session, user, user_msg, payload)
         yield (
             "meta",
@@ -639,33 +828,6 @@ class QaService:
             db, assistant_msg_id, answer_text, answer_type, payload,
             latency, [], confidence, {}, "", t0,
         )
-        # 拒答话术是确定性模板，同样写入精确缓存（回放时也会带「缓存命中」标记）；
-        # 语义缓存默认不收拒答（answer_cache_semantic_cache_refusals=false），
-        # 避免一条「答不了」被相似问题复用。
-        if cache_key:
-            refused_payload = {
-                "answer": answer_text,
-                "answer_type": answer_type,
-                "confidence": confidence,
-                "citations": [c.to_dict() for c in citations],
-                "used_citations": [],
-                "suggestions": [],
-                "model_name": "",
-                "token_usage": {},
-                "prompt_version": effective_prompt_version(),
-            }
-            answer_cache.put_answer(cache_key, question, refused_payload)
-            if (
-                semantic_vector is not None
-                and cache_scope
-                and settings.answer_cache_semantic_cache_refusals
-            ):
-                semantic_cache.put(
-                    cache_scope,
-                    answer_cache.normalize_question(question),
-                    semantic_vector,
-                    refused_payload,
-                )
         yield (
             "done",
             {
@@ -1052,6 +1214,116 @@ class QaService:
         )
         return scope, key
 
+    async def _lookup_answer_cache(
+        self,
+        cache_scope: Optional[str],
+        cache_key: Optional[str],
+        target_question: str,
+        latency: dict,
+        *,
+        check_semantic: bool = True,
+    ) -> Tuple[Optional[str], Optional[dict], Optional[float], str, Any]:
+        """统一执行 L1 精确热点 + L2 语义热点（GPTCache 两步法）查询。"""
+        semantic_vector = None
+        if not cache_key:
+            return None, None, None, "", None
+
+        cached = answer_cache.get_answer(cache_key)
+        if cached is not None:
+            logger.info("热点精确缓存命中：{}", answer_cache.normalize_question(target_question))
+            return "hit", cached, None, "", None
+
+        if not check_semantic or not cache_scope or not semantic_cache.enabled():
+            return None, None, None, "", None
+
+        t_cache = time.perf_counter()
+        normalized = answer_cache.normalize_question(target_question)
+        verify = bool(settings.answer_cache_semantic_verify)
+        semantic_hit = None
+        try:
+            if semantic_cache.has_entries(cache_scope):
+                semantic_vector = encode_queries([normalized])[0]
+                # 第一档：余弦相似度 ≥ threshold（默认 0.80）→ 高置信直接回放
+                semantic_hit = semantic_cache.lookup(cache_scope, normalized, semantic_vector)
+                # 第二档（verify 开启时）：0.72~0.80 粗筛后由 LLM 轻量复核语义等价性
+                if semantic_hit is None and verify:
+                    candidate = semantic_cache.lookup(
+                        cache_scope,
+                        normalized,
+                        semantic_vector,
+                        threshold=float(settings.answer_cache_semantic_verify_threshold),
+                    )
+                    if candidate is not None:
+                        t_verify = time.perf_counter()
+                        if await self._semantic_equivalent(
+                            target_question, candidate.matched_question
+                        ):
+                            semantic_hit = candidate
+                        latency["cache_verify_ms"] = int((time.perf_counter() - t_verify) * 1000)
+        except Exception as exc:  # pragma: no cover - 语义缓存异常按未命中处理
+            logger.debug("语义缓存查询异常，按未命中处理: {}", exc)
+        latency["cache_lookup_ms"] = int((time.perf_counter() - t_cache) * 1000)
+
+        if semantic_hit is not None:
+            logger.info(
+                "热点语义缓存命中：{} ≈ {}（score={:.4f}, backend={}）",
+                target_question,
+                semantic_hit.matched_question,
+                semantic_hit.score,
+                semantic_hit.backend,
+            )
+            return (
+                "semantic",
+                semantic_hit.payload,
+                semantic_hit.score,
+                semantic_hit.matched_question,
+                semantic_vector,
+            )
+        return None, None, None, "", semantic_vector
+
+    @staticmethod
+    def _touch_hot_frequency(
+        db: Session, cache_scope: Optional[str], question: str, vector: Any
+    ) -> None:
+        """缓存命中时顺带刷新热点提问频次（失败不影响回放）。"""
+        if not cache_scope:
+            return
+        try:
+            answer_cache.record_question_ask(cache_scope, question, db=db, vector=vector)
+        except Exception as exc:  # pragma: no cover
+            logger.debug("更新热点缓存频次失败: {}", exc)
+
+    @staticmethod
+    def cache_stats(top_n: int = 10) -> dict:
+        """汇总 L0 频次准入 + L1 精确热点 + L2 语义热点统计（管理员接口用）。"""
+        return {
+            "exact_and_frequency": answer_cache.hot_stats(top_n=top_n),
+            "semantic": semantic_cache.stats(),
+        }
+
+    @staticmethod
+    def invalidate_cache(
+        *, question: Optional[str] = None, include_frequency: bool = False
+    ) -> dict:
+        """管理员按问题失效或全量清空 L1/L2 热点缓存。"""
+        if question and question.strip():
+            exact_res = answer_cache.invalidate_question(question)
+            sem_deleted = semantic_cache.invalidate_question(question)
+            return {
+                "mode": "question",
+                "question": answer_cache.normalize_question(question),
+                **exact_res,
+                "semantic_deleted": sem_deleted,
+            }
+        exact_res = answer_cache.clear_answers(include_frequency=include_frequency)
+        sem_deleted = semantic_cache.clear()
+        return {
+            "mode": "all",
+            "include_frequency": include_frequency,
+            **exact_res,
+            "semantic_deleted": sem_deleted,
+        }
+
     async def _semantic_equivalent(self, asked: str, cached: str) -> bool:
         """LLM 复核：两个问题是否在问同一件事（GPTCache 两步法的第二步）。
 
@@ -1129,6 +1401,22 @@ class QaService:
             latency["answer_chars"] = len(answer)
         used_indexes = set(cached.get("used_citations") or [])
         used_citations = [c for c in citations if c.cite_index in used_indexes]
+        # 缓存回放不照搬旧缓存的静态建议：按当前会话去重并重新生成快速候选
+        excluded_norm = self._session_excluded_norms(db, session.id, extra=[question])
+        cached_sugs = [
+            s for s in (cached.get("suggestions") or [])
+            if isinstance(s, str) and _norm_q(s) and _norm_q(s) not in excluded_norm
+        ]
+        if len(cached_sugs) < 3:
+            extra_sugs = self._kb_random_suggestions(
+                db,
+                citations=citations,
+                excluded_norm=excluded_norm | {_norm_q(s) for s in cached_sugs},
+                kb_ids=payload.get("kb_ids"),
+                limit=3 - len(cached_sugs),
+            )
+            cached_sugs = (cached_sugs + extra_sugs)[:3]
+        latency["suggestions"] = cached_sugs
         self._finalize(
             db,
             assistant_msg_id,
@@ -1152,7 +1440,7 @@ class QaService:
                 "latency_detail": dict(latency),
                 "token_usage": cached.get("token_usage") or {},
                 "used_citations": sorted(used_indexes),
-                "suggestions": cached.get("suggestions") or [],
+                "suggestions": cached_sugs,
                 "model_name": str(cached.get("model_name") or ""),
                 "cached": True,
             },
@@ -1321,24 +1609,513 @@ class QaService:
             for c in rows
         ]
 
-    @staticmethod
-    def _suggestions(db: Session, items: Sequence[RetrievedItem]) -> List[str]:
-        """推荐追问：取同主题知识点标题，最多 3 条（docs/06 §5.8）。"""
-        categories = list({i.category for i in items if i.category})
-        if not categories:
+    # ================================================================ 示例与追问
+    def random_examples(
+        self,
+        db: Session,
+        *,
+        kb_ids: Optional[Sequence[int]] = None,
+        count: int = 3,
+        exclude: Optional[Sequence[str]] = None,
+    ) -> List[str]:
+        """欢迎页随机示例问题：优先按分类均衡抽取已发布知识点，不足用精选池随机补足。"""
+        target = max(1, min(int(count or 3), 8))
+        excluded_norm: Set[str] = {_norm_q(x) for x in (exclude or []) if x and _norm_q(x)}
+        kb_id_list = [int(k) for k in (kb_ids or []) if k]
+
+        # 1) 从知识库抽样候选池（优先原生问句与短主题标题，剔除法条残句原文）
+        stmt = select(KnowledgePoint.title, KnowledgePoint.category).where(
+            KnowledgePoint.status == "published"
+        )
+        if kb_id_list:
+            stmt = stmt.where(KnowledgePoint.kb_id.in_(kb_id_list))
+        rows = db.execute(
+            stmt.order_by(
+                case(
+                    (
+                        or_(
+                            KnowledgePoint.title.like("%？"),
+                            KnowledgePoint.title.like("%?"),
+                        ),
+                        0,
+                    ),
+                    else_=1,
+                ),
+                case((KnowledgePoint.verify_status == "passed", 0), else_=1),
+                KnowledgePoint.id.asc(),
+            ).limit(500)
+        ).all()
+
+        buckets: Dict[str, List[str]] = {}
+        for title, cat in rows:
+            if not _is_good_example_title(title):
+                continue
+            q = _to_question_text(title)
+            if not q:
+                continue
+            buckets.setdefault(cat or "other", []).append(q)
+
+        # 合并对应分类的内置高频精选问题池，避免小库/单分类下示例单调
+        preferred_cats: List[str] = []
+        if kb_id_list:
+            preferred_cats = [
+                c for c in db.scalars(
+                    select(KnowledgeBase.category).where(KnowledgeBase.id.in_(kb_id_list))
+                ).all()
+                if c
+            ]
+        pool_keys = [c for c in preferred_cats if c in DEFAULT_EXAMPLE_POOL] or list(
+            DEFAULT_EXAMPLE_POOL.keys()
+        )
+        for pk in pool_keys:
+            buckets.setdefault(pk, []).extend(DEFAULT_EXAMPLE_POOL[pk])
+
+        for cat_items in buckets.values():
+            random.shuffle(cat_items)
+
+        picked: List[str] = []
+        seen: Set[str] = set()
+
+        def _try_add(candidate: str, *, allow_excluded: bool = False) -> bool:
+            norm = _norm_q(candidate)
+            if not norm or norm in seen:
+                return False
+            if not allow_excluded and norm in excluded_norm:
+                return False
+            seen.add(norm)
+            picked.append(candidate)
+            return True
+
+        # 跨分类轮询抽样，让首页 3 题尽量覆盖不同条线
+        cat_keys = list(buckets.keys())
+        random.shuffle(cat_keys)
+        while len(picked) < target and cat_keys:
+            next_keys: List[str] = []
+            for ck in cat_keys:
+                pool = buckets[ck]
+                added = False
+                while pool and not added:
+                    added = _try_add(pool.pop())
+                if pool:
+                    next_keys.append(ck)
+                if len(picked) >= target:
+                    break
+            cat_keys = next_keys
+
+        # 若 exclude 耗尽了全部候选，放宽 exclude 再补满，确保不返回空
+        if len(picked) < target:
+            all_defaults = [q for qs in DEFAULT_EXAMPLE_POOL.values() for q in qs]
+            random.shuffle(all_defaults)
+            for q in all_defaults:
+                _try_add(q, allow_excluded=True)
+                if len(picked) >= target:
+                    break
+
+        return picked[:target]
+
+    async def generate_followup_suggestions(
+        self,
+        db: Session,
+        user: User,
+        message_id: int,
+        *,
+        limit: int = 3,
+    ) -> dict:
+        """为指定助手消息生成「猜你想问」（LLM 上下文预测 + 会话去重 + 知识库随机兜底）。
+
+        设计为回答完成后的独立异步接口：不增加主回答首字与完成耗时，生成后写回
+        message.latency_detail["suggestions"]，重开历史会话也能保留。
+        """
+        target = max(1, min(int(limit or 3), 5))
+        message = db.get(QAMessage, message_id)
+        if message is None or message.role != "assistant":
+            raise BizError(ErrorCode.NOT_FOUND, "消息不存在")
+        if message.user_id != user.id:
+            raise BizError(ErrorCode.FORBIDDEN, "无操作权限")
+
+        # 找到本轮对应的用户问题
+        question = ""
+        if message.parent_id:
+            parent = db.get(QAMessage, message.parent_id)
+            if parent is not None:
+                question = parent.content or ""
+        if not question:
+            prev_user = db.scalar(
+                select(QAMessage)
+                .where(
+                    QAMessage.session_id == message.session_id,
+                    QAMessage.role == "user",
+                    QAMessage.id < message.id,
+                )
+                .order_by(QAMessage.id.desc())
+                .limit(1)
+            )
+            if prev_user is not None:
+                question = prev_user.content or ""
+
+        # 收集当前会话所有已问过、已推荐过的问题（排除自身旧 suggestions，避免二次刷新自锁）
+        excluded_texts, excluded_norm = self._session_excluded(
+            db, message.session_id, exclude_msg_id=message.id, extra=[question]
+        )
+
+        # 寒暄类直接从知识库/示例池给随机引导问题，无需调 LLM
+        if message.answer_type == AnswerType.smalltalk.value:
+            suggestions = self.random_examples(
+                db,
+                kb_ids=[message.kb_id] if message.kb_id else None,
+                count=target,
+                exclude=excluded_texts,
+            )
+            self._persist_message_suggestions(db, message, suggestions)
+            return {"message_id": message_id, "suggestions": suggestions, "source": "examples"}
+
+        # 查询该条回答的引用证据，供 LLM 与知识库兜底使用
+        cite_rows = db.scalars(
+            select(QACitation)
+            .where(QACitation.message_id == message.id)
+            .order_by(QACitation.cite_index)
+        ).all()
+
+        llm_sugs: List[str] = []
+        if question and (message.content or "").strip():
+            llm_sugs = await self._predict_followups_with_llm(
+                question=question,
+                answer=message.content or "",
+                answer_type=message.answer_type or AnswerType.answered.value,
+                citations=cite_rows,
+                excluded_texts=excluded_texts,
+                excluded_norm=excluded_norm,
+                limit=target,
+            )
+
+        final: List[str] = []
+        seen_norm: Set[str] = set(excluded_norm)
+        for s in llm_sugs:
+            norm = _norm_q(s)
+            if norm and norm not in seen_norm:
+                seen_norm.add(norm)
+                final.append(s)
+            if len(final) >= target:
+                break
+
+        source = "llm" if len(final) >= target else ("hybrid" if final else "kb")
+        if len(final) < target:
+            kb_fill = self._kb_random_suggestions(
+                db,
+                citations=cite_rows,
+                excluded_norm=seen_norm,
+                kb_ids=[message.kb_id] if message.kb_id else None,
+                limit=target - len(final),
+            )
+            for s in kb_fill:
+                norm = _norm_q(s)
+                if norm and norm not in seen_norm:
+                    seen_norm.add(norm)
+                    final.append(s)
+                if len(final) >= target:
+                    break
+
+        if len(final) < target:
+            ex_fill = self.random_examples(
+                db,
+                kb_ids=[message.kb_id] if message.kb_id else None,
+                count=target - len(final),
+                exclude=list(excluded_texts) + final,
+            )
+            for s in ex_fill:
+                norm = _norm_q(s)
+                if norm and norm not in seen_norm:
+                    seen_norm.add(norm)
+                    final.append(s)
+                if len(final) >= target:
+                    break
+
+        final = final[:target]
+        self._persist_message_suggestions(db, message, final)
+        return {"message_id": message_id, "suggestions": final, "source": source}
+
+    async def _predict_followups_with_llm(
+        self,
+        *,
+        question: str,
+        answer: str,
+        answer_type: str,
+        citations: Sequence[Any],
+        excluded_texts: Sequence[str],
+        excluded_norm: Set[str],
+        limit: int = 3,
+    ) -> List[str]:
+        """调用 LLM 结合本轮问答与引用条文猜测用户接下来最想问的 3 个问题。"""
+        llm = llm_factory.get_llm()
+        ainvoke = getattr(llm, "ainvoke", None)
+        if ainvoke is None:
             return []
-        rows = db.scalars(
-            select(KnowledgePoint.title)
-            .where(
+        # 默认确定性 FakeLLM 不会产出追问列表，直接跳过走知识库随机兜底
+        if isinstance(llm, llm_factory.FakeLLM):
+            return []
+
+        cite_lines: List[str] = []
+        for c in list(citations)[:4]:
+            title = getattr(c, "doc_title", None) or ""
+            art = getattr(c, "article_no", None) or ""
+            if title or art:
+                cite_lines.append(f"- 《{title}》{art}")
+        cite_block = "\n".join(cite_lines) if cite_lines else "（无具体条文引用）"
+
+        avoid_lines = [t[:60] for t in excluded_texts[-12:] if t]
+        avoid_block = "\n".join(f"- {t}" for t in avoid_lines) if avoid_lines else "（无）"
+
+        if answer_type == AnswerType.refused.value:
+            task_hint = (
+                "本次未能直接检索到对应条文。请结合用户意图，推荐 3 个更聚焦金融监管制度"
+                "（可补充业务主体、具体指标或相关法规名称）的替代提问。"
+            )
+        else:
+            task_hint = (
+                "请站在金融合规/业务人员的视角，猜测用户看完上述回答后，接下来最可能紧接着追问的 "
+                f"{limit} 个具体问题。可以从以下角度自然延展（不要局限于单一角度）："
+                "适用范围或例外情形、计算口径或量化标准、违规处罚/法律责任、流程时限或配套关联规定。"
+            )
+
+        prompt = (
+            "你是金融制度知识问答系统的追问推荐助手。\n"
+            f"【用户刚问】\n{question[:300]}\n\n"
+            f"【系统刚给出的回答】\n{answer[:500]}\n\n"
+            f"【涉及条文】\n{cite_block}\n\n"
+            f"【本会话已问或已推荐过的问题（严禁重复或同义复述）】\n{avoid_block}\n\n"
+            f"【任务要求】\n{task_hint}\n"
+            f"1. 恰好输出 {limit} 个问题，每个问题 10~32 字，简明自然、以中文问号结尾；\n"
+            "2. 必须与上面已问/已推荐问题明显不同，不要简单换个语序复述原问题；\n"
+            "3. 不要包含 [1] 等角标编号；\n"
+            '4. 只输出 JSON 字符串数组，例如：["问题一？", "问题二？", "问题三？"]，不要输出任何额外文字。'
+        )
+        try:
+            raw = await asyncio.wait_for(
+                ainvoke(prompt, temperature=0.7, max_tokens=220),
+                timeout=_FOLLOWUP_TIMEOUT_S,
+            )
+            content = str(getattr(raw, "content", raw) or "")
+        except Exception as exc:  # pragma: no cover - 网络/超时平滑降级
+            logger.debug("LLM 追问预测失败，降级知识库随机推荐: {}", exc)
+            return []
+
+        candidates = _parse_llm_questions(content)
+        out: List[str] = []
+        seen: Set[str] = set(excluded_norm)
+        for cand in candidates:
+            cleaned = _clean_followup_candidate(cand)
+            if not cleaned:
+                continue
+            norm = _norm_q(cleaned)
+            if not norm or norm in seen:
+                continue
+            seen.add(norm)
+            out.append(cleaned)
+            if len(out) >= limit:
+                break
+        return out
+
+    @staticmethod
+    def _persist_message_suggestions(db: Session, message: QAMessage, suggestions: List[str]) -> None:
+        """将追问建议落盘到 message.latency_detail（赋新 dict 以触发 SQLAlchemy 变更检测）。"""
+        detail = dict(message.latency_detail) if isinstance(message.latency_detail, dict) else {}
+        detail["suggestions"] = list(suggestions)
+        message.latency_detail = detail
+        db.commit()
+
+    @staticmethod
+    def _session_excluded(
+        db: Session,
+        session_id: int,
+        *,
+        exclude_msg_id: Optional[int] = None,
+        extra: Optional[Sequence[str]] = None,
+    ) -> Tuple[List[str], Set[str]]:
+        """提取当前会话所有用户已问问题 + 历史助手消息已推荐过的建议。"""
+        rows = db.execute(
+            select(QAMessage.id, QAMessage.role, QAMessage.content, QAMessage.latency_detail)
+            .where(QAMessage.session_id == session_id)
+            .order_by(QAMessage.id)
+        ).all()
+        texts: List[str] = []
+        norms: Set[str] = set()
+
+        def _add(val: Optional[str]) -> None:
+            if not val:
+                return
+            norm = _norm_q(val)
+            if norm and norm not in norms:
+                norms.add(norm)
+                texts.append(val.strip())
+
+        for mid, role, content, detail in rows:
+            if role == "user":
+                _add(content)
+            elif role == "assistant" and mid != exclude_msg_id and isinstance(detail, dict):
+                for s in detail.get("suggestions") or []:
+                    if isinstance(s, str):
+                        _add(s)
+        for item in extra or []:
+            _add(item)
+        return texts, norms
+
+    @classmethod
+    def _session_excluded_norms(
+        cls,
+        db: Session,
+        session_id: int,
+        *,
+        exclude_msg_id: Optional[int] = None,
+        extra: Optional[Sequence[str]] = None,
+    ) -> Set[str]:
+        _, norms = cls._session_excluded(
+            db, session_id, exclude_msg_id=exclude_msg_id, extra=extra
+        )
+        return norms
+
+    @staticmethod
+    def _kb_random_suggestions(
+        db: Session,
+        *,
+        items: Optional[Sequence[RetrievedItem]] = None,
+        citations: Optional[Sequence[Any]] = None,
+        excluded_norm: Optional[Set[str]] = None,
+        kb_ids: Optional[Sequence[int]] = None,
+        limit: int = 3,
+    ) -> List[str]:
+        """知识库动态随机兜底：按「关联知识点 → 同文档 → 同分类」分层随机抽样并严格去重。"""
+        if limit <= 0:
+            return []
+        seen: Set[str] = set(excluded_norm or set())
+        kp_ids: Set[int] = set()
+        doc_ids: Set[int] = set()
+        categories: Set[str] = set()
+
+        for it in items or []:
+            if it.source_type == "knowledge_point" and it.source_id:
+                kp_ids.add(int(it.source_id))
+            if it.document_id:
+                doc_ids.add(int(it.document_id))
+            if it.category:
+                categories.add(it.category)
+            if it.title:
+                seen.add(_norm_q(it.title))
+                seen.add(_norm_q(_to_question_text(it.title)))
+
+        for c in citations or []:
+            kpid = getattr(c, "knowledge_point_id", None)
+            did = getattr(c, "document_id", None)
+            if kpid:
+                kp_ids.add(int(kpid))
+            if did:
+                doc_ids.add(int(did))
+
+        # 若仅有 doc_id/kp_id 但未收集到 category，反查一次
+        if not categories and kp_ids:
+            categories.update(
+                c for c in db.scalars(
+                    select(KnowledgePoint.category).where(KnowledgePoint.id.in_(kp_ids))
+                ).all()
+                if c
+            )
+        if not categories and doc_ids:
+            categories.update(
+                c for c in db.scalars(
+                    select(KnowledgePoint.category).where(
+                        KnowledgePoint.primary_document_id.in_(doc_ids)
+                    )
+                ).all()
+                if c
+            )
+        if not categories and kb_ids:
+            categories.update(
+                c for c in db.scalars(
+                    select(KnowledgeBase.category).where(KnowledgeBase.id.in_(kb_ids))
+                ).all()
+                if c
+            )
+
+        out: List[str] = []
+
+        def _pick_from_titles(titles: Sequence[str]) -> None:
+            pool = list(titles)
+            random.shuffle(pool)
+            for t in pool:
+                if len(out) >= limit:
+                    return
+                q = _to_question_text(t)
+                if not q:
+                    continue
+                n_raw = _norm_q(t)
+                n_q = _norm_q(q)
+                if (n_raw and n_raw in seen) or (n_q and n_q in seen):
+                    continue
+                if n_raw:
+                    seen.add(n_raw)
+                if n_q:
+                    seen.add(n_q)
+                out.append(q)
+
+        # 第 1 层：显式关联知识点（same_topic / supersede）
+        if kp_ids and len(out) < limit:
+            rel_ids = db.scalars(
+                select(KnowledgePointRelation.target_kp_id)
+                .where(KnowledgePointRelation.source_kp_id.in_(kp_ids))
+                .limit(30)
+            ).all()
+            if rel_ids:
+                rel_titles = db.scalars(
+                    select(KnowledgePoint.title).where(
+                        KnowledgePoint.id.in_(rel_ids),
+                        KnowledgePoint.status == "published",
+                    )
+                ).all()
+                _pick_from_titles(rel_titles)
+
+        # 第 2 层：同一法规文档下的其他知识点（最贴近当前上下文）
+        if doc_ids and len(out) < limit:
+            doc_stmt = select(KnowledgePoint.title).where(
+                KnowledgePoint.primary_document_id.in_(doc_ids),
+                KnowledgePoint.status == "published",
+            )
+            if kp_ids:
+                doc_stmt = doc_stmt.where(KnowledgePoint.id.notin_(kp_ids))
+            _pick_from_titles(db.scalars(doc_stmt.limit(60)).all())
+
+        # 第 3 层：同分类已发布知识点（大候选池随机抽样，告别 ORDER BY id LIMIT 8）
+        if categories and len(out) < limit:
+            cat_stmt = select(KnowledgePoint.title).where(
                 KnowledgePoint.category.in_(categories),
                 KnowledgePoint.status == "published",
             )
-            .order_by(KnowledgePoint.id)
-            .limit(8)
-        ).all()
-        used_titles = {i.title for i in items if i.title}
-        suggestions = [t for t in rows if t not in used_titles][:3]
-        return suggestions
+            if kp_ids:
+                cat_stmt = cat_stmt.where(KnowledgePoint.id.notin_(kp_ids))
+            _pick_from_titles(db.scalars(cat_stmt.limit(150)).all())
+
+        return out[:limit]
+
+    @classmethod
+    def _suggestions(
+        cls,
+        db: Session,
+        items: Sequence[RetrievedItem],
+        *,
+        session_id: Optional[int] = None,
+        current_question: Optional[str] = None,
+    ) -> List[str]:
+        """快速兜底追问（毫秒级，用于非流式 /qa/ask 与 SSE done 保底，带会话去重与随机化）。"""
+        excluded_norm: Set[str] = set()
+        if session_id is not None:
+            excluded_norm = cls._session_excluded_norms(
+                db, session_id, extra=[current_question] if current_question else None
+            )
+        elif current_question:
+            norm = _norm_q(current_question)
+            if norm:
+                excluded_norm.add(norm)
+        return cls._kb_random_suggestions(
+            db, items=items, excluded_norm=excluded_norm, limit=3
+        )
 
 
 qa_service = QaService()

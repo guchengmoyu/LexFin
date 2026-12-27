@@ -108,6 +108,21 @@ export const taskApi = {
 // ---------------------------------------------------------------- 问答与会话
 export const qaApi = {
   ask: (payload: QaAskPayload) => request(`${PREFIX}/qa/ask`, { method: 'POST', body: payload }),
+  examples: (params?: { count?: number; kbIds?: number[]; exclude?: string[] }) => {
+    const qs = new URLSearchParams()
+    if (params?.count) qs.set('count', String(params.count))
+    if (params?.kbIds?.length) qs.set('kb_ids', params.kbIds.join(','))
+    for (const ex of params?.exclude || []) {
+      if (ex) qs.append('exclude', ex)
+    }
+    const query = qs.toString()
+    return request<{ items: string[] }>(`${PREFIX}/qa/examples${query ? `?${query}` : ''}`)
+  },
+  suggestions: (messageId: number | string, count = 3) =>
+    request<{ message_id: number; suggestions: string[]; source?: string }>(
+      `${PREFIX}/qa/messages/${messageId}/suggestions?count=${count}`,
+      { method: 'POST' },
+    ),
   sessions: (page = 1, size = 50, filters?: Record<string, any>) =>
     request(buildQuery(`${PREFIX}/qa/sessions`, { page, size, ...(filters || {}) })),
   sessionDetail: (sessionNo: string) => request(`${PREFIX}/qa/sessions/${sessionNo}`),

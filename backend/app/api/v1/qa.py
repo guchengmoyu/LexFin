@@ -7,13 +7,14 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
-from app.core.deps import get_current_user, get_db, limit_qa
+from app.core.constants import Role
+from app.core.deps import get_current_user, get_db, limit_qa, require_role
 from app.core.response import success
 from app.db.session import get_session_factory
 from app.models.user import User
@@ -144,6 +145,63 @@ def delete_session(
     user: User = Depends(get_current_user),
 ):
     return success(qa_service.delete_session(db, user, session_no))
+
+
+@router.get("/qa/examples")
+def qa_examples(
+    count: int = Query(3, ge=1, le=8, description="返回示例问题条数"),
+    kb_ids: Optional[str] = Query(None, description="逗号分隔的知识库 ID"),
+    exclude: Optional[List[str]] = Query(None, description="需要避开的上一批示例问题"),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """欢迎页随机示例问题（优先从已发布知识点跨分类均衡随机抽样）。"""
+    parsed_kb_ids: List[int] = []
+    if kb_ids:
+        for part in kb_ids.split(","):
+            part = part.strip()
+            if part.isdigit():
+                parsed_kb_ids.append(int(part))
+    items = qa_service.random_examples(
+        db,
+        kb_ids=parsed_kb_ids or None,
+        count=count,
+        exclude=exclude,
+    )
+    return success({"items": items})
+
+
+@router.post("/qa/messages/{message_id}/suggestions")
+async def message_suggestions(
+    message_id: int,
+    count: int = Query(3, ge=1, le=5, description="返回追问条数"),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """基于本轮问答上下文与会话历史去重，异步生成「猜你想问」。"""
+    data = await qa_service.generate_followup_suggestions(db, user, message_id, limit=count)
+    return success(data)
+
+
+@router.get("/qa/cache/stats")
+def qa_cache_stats(
+    top_n: int = Query(10, ge=1, le=50, description="返回 Top 高频问题条数"),
+    user: User = Depends(require_role(Role.admin)),
+):
+    """查看热点频次准入 + L1 精确 + L2 语义缓存统计（仅管理员）。"""
+    return success(qa_service.cache_stats(top_n=top_n))
+
+
+@router.delete("/qa/cache")
+def qa_cache_clear(
+    question: Optional[str] = Query(None, max_length=500, description="指定失效某条问题；不传则清空全部缓存"),
+    include_frequency: bool = Query(False, description="全量清空时是否同步重置提问频次计数"),
+    user: User = Depends(require_role(Role.admin)),
+):
+    """按问题失效或全量清空问答热点缓存（仅管理员）。"""
+    return success(
+        qa_service.invalidate_cache(question=question, include_frequency=include_frequency)
+    )
 
 
 @router.get("/qa/messages/{message_id}")

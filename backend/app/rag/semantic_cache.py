@@ -240,6 +240,14 @@ class _BaseBackend:
                 conn.execute("SELECT COUNT(*) FROM semantic_cache WHERE scope = ?", (scope,)).fetchone()[0]
             )
 
+    def delete_by_question(self, question: str) -> int:
+        conn = _connect()
+        with _LOCK:
+            cur = conn.execute("DELETE FROM semantic_cache WHERE question = ?", (question,))
+            conn.commit()
+            _ROW_INDEX.clear()
+        return int(cur.rowcount or 0)
+
     def clear(self) -> int:
         conn = _connect()
         with _LOCK:
@@ -287,6 +295,11 @@ class _SQLiteBackend(_BaseBackend):
     def put(self, scope: str, question: str, vector: np.ndarray, payload: Dict[str, Any]) -> None:
         conn = _connect()
         with _LOCK:
+            # 同 scope + question 覆盖旧条目，避免重复写入
+            conn.execute(
+                "DELETE FROM semantic_cache WHERE scope = ? AND question = ?",
+                (scope, question[:500]),
+            )
             conn.execute(
                 """INSERT INTO semantic_cache (scope, question, payload, vector, dim, created_at)
                    VALUES (?, ?, ?, ?, ?, ?)""",
@@ -302,10 +315,11 @@ class _SQLiteBackend(_BaseBackend):
             total = conn.execute("SELECT COUNT(*) FROM semantic_cache").fetchone()[0]
             limit = _limit()
             if total > limit:
+                # LFU-LRU 复合淘汰：优先淘汰低频且最久未命中的冷条目
                 conn.execute(
                     """DELETE FROM semantic_cache WHERE id IN (
                          SELECT id FROM semantic_cache
-                         ORDER BY COALESCE(last_hit_at, created_at) ASC LIMIT ?)""",
+                         ORDER BY hits ASC, COALESCE(last_hit_at, created_at) ASC LIMIT ?)""",
                     (total - limit,),
                 )
             conn.commit()
@@ -376,6 +390,14 @@ class _FaissBackend(_SQLiteBackend):
     def put(self, scope: str, question: str, vector: np.ndarray, payload: Dict[str, Any]) -> None:
         super().put(scope, question, vector, payload)
         self._build(scope)
+
+    def delete_by_question(self, question: str) -> int:
+        conn = _connect()
+        with _LOCK:
+            cur = conn.execute("DELETE FROM semantic_cache WHERE question = ?", (question,))
+            conn.commit()
+            _ROW_INDEX.clear()
+        return int(cur.rowcount or 0)
 
     def clear(self) -> int:
         n = super().clear()
@@ -482,6 +504,14 @@ class _MilvusBackend(_BaseBackend):
                 }
             ],
         )
+
+    def delete_by_question(self, question: str) -> int:
+        conn = _connect()
+        with _LOCK:
+            cur = conn.execute("DELETE FROM semantic_cache WHERE question = ?", (question,))
+            conn.commit()
+            _ROW_INDEX.clear()
+        return int(cur.rowcount or 0)
 
     def clear(self) -> int:
         n = self.count()
@@ -810,6 +840,27 @@ def count(scope: Optional[str] = None) -> int:
     try:
         return backend.count(scope)
     except Exception:  # pragma: no cover
+        return 0
+
+
+def invalidate_question(question: str) -> int:
+    """按规范化问题删除语义缓存条目（供负反馈联动/管理员清理）。"""
+    from app.rag import cache as exact_cache
+
+    backend = _backend()
+    if backend is None:
+        return 0
+    norm_q = exact_cache.normalize_question(question)
+    if not norm_q:
+        return 0
+    try:
+        deleted = backend.delete_by_question(norm_q)
+        if hasattr(backend, "_index") and isinstance(getattr(backend, "_index"), dict):
+            backend._index.clear()
+        return int(deleted)
+    except Exception as exc:  # pragma: no cover
+        _STATS["errors"] += 1
+        logger.debug("语义缓存按问题失效失败: {}", exc)
         return 0
 
 
