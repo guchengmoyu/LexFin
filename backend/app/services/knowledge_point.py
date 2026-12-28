@@ -133,6 +133,9 @@ class KnowledgePointService:
         kp.code = self._next_code(db, kp.category, kp.id)
         db.commit()
         self._index_kp(kp)
+        from app.rag import cache as answer_cache
+
+        answer_cache.invalidate_on_kb_change(f"kp_create:{kp.id}")
         return self.to_dict(kp)
 
     def update(self, db: Session, kp_id: int, payload: dict) -> dict:
@@ -148,6 +151,9 @@ class KnowledgePointService:
         kp.updated_at = now()
         db.commit()
         self._index_kp(kp)
+        from app.rag import cache as answer_cache
+
+        answer_cache.invalidate_on_kb_change(f"kp_update:{kp.id}")
         return self.to_dict(kp)
 
     def delete(self, db: Session, kp_id: int) -> dict:
@@ -165,6 +171,9 @@ class KnowledgePointService:
         db.delete(kp)
         db.commit()
         indexer.delete_kp(kp_id)
+        from app.rag import cache as answer_cache
+
+        answer_cache.invalidate_on_kb_change(f"kp_delete:{kp_id}")
         return {"id": kp_id, "deleted": True}
 
     def verify(self, db: Session, kp_id: int, reviewer: User, payload: dict) -> dict:

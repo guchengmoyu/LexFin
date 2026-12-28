@@ -310,16 +310,25 @@ class HybridRetriever:
         fetch_k = int((top_k or settings.final_top_n) * settings.subcategory_overfetch) if allowed_docs else None
 
         if mode == "hybrid":
-            # 串行而不是并行：向量通道的瓶颈是 bge 编码（吃满 CPU，实测单查询 ~500ms），
-            # 与 BM25 并行时两者抢核，hybrid 单查询实测 962ms，而串行 625+108≈760ms。
-            # （reports/首token问题诊断与方案清单 · C）
-            vector_items = await asyncio.to_thread(
-                search_vector, query, kb_ids, categories, timeliness, source_types, fetch_k,
-                sorted(allowed_docs) if allowed_docs else None,
-            )
-            keyword_items = await asyncio.to_thread(
-                _keyword_channel, db, query_info, kb_ids
-            )
+            if getattr(settings, "keyword_backend", "mysql") == "bm25":
+                # 预编码阶段已把原问题向量写入 LRU，向量通道主要是 Milvus HNSW 网络 I/O，
+                # 与 Milvus BM25 通道并行执行可隐藏网络往返延迟且不触碰 SQLAlchemy Session。
+                vector_items, keyword_items = await asyncio.gather(
+                    asyncio.to_thread(
+                        search_vector, query, kb_ids, categories, timeliness, source_types, fetch_k,
+                        sorted(allowed_docs) if allowed_docs else None,
+                    ),
+                    asyncio.to_thread(_keyword_channel, db, query_info, kb_ids),
+                )
+            else:
+                # mysql FULLTEXT 共用 Session 且抢本地资源，保持串行
+                vector_items = await asyncio.to_thread(
+                    search_vector, query, kb_ids, categories, timeliness, source_types, fetch_k,
+                    sorted(allowed_docs) if allowed_docs else None,
+                )
+                keyword_items = await asyncio.to_thread(
+                    _keyword_channel, db, query_info, kb_ids
+                )
         elif mode == "vector":
             vector_items = await asyncio.to_thread(
                 search_vector, query, kb_ids, categories, timeliness, source_types, fetch_k,
@@ -427,13 +436,14 @@ class HybridRetriever:
                 else max(0.3, settings.query_expansion_weight - 0.15 * (i - 1))
             )
 
-        # 向量通道：一次 batch 编码 + 一次 nq=N 检索（首 token 优化）。
-        # 原先 N 条检索式各自 to_thread 调 search_vector，4 条并行编码在 4 线程下
-        # 互相抢核，实测 1286ms；改成 batch 后约 624ms。
-        vec_lists: List[List[RetrievedItem]] = [[] for _ in infos]
-        if mode in ("hybrid", "vector"):
+        # 向量通道（一次 batch 编码 + 一次 nq=N 检索）与 BM25 通道（Milvus 网络 I/O）：
+        # BM25 后端不占 SQLAlchemy Session，与向量通道并发执行可省去 150~300ms 网络等待。
+        async def _run_vec() -> List[List[RetrievedItem]]:
+            out = [[] for _ in infos]
+            if mode not in ("hybrid", "vector"):
+                return out
             try:
-                vec_lists = await asyncio.to_thread(
+                return await asyncio.to_thread(
                     search_vectors,
                     [info.effective_query for info in infos],
                     kb_ids, categories, timeliness, source_types, fetch_k,
@@ -452,13 +462,23 @@ class HybridRetriever:
                     if isinstance(res, Exception):
                         logger.warning("检索式扩展通道向量检索失败（已跳过）: {}", res)
                         continue
-                    vec_lists[idx] = list(res)
-        kw_lists: List[List[RetrievedItem]] = [[] for _ in infos]
-        if mode in ("hybrid", "keyword"):
+                    out[idx] = list(res)
+                return out
+
+        async def _run_kw() -> List[List[RetrievedItem]]:
+            if mode not in ("hybrid", "keyword"):
+                return [[] for _ in infos]
             try:
-                kw_lists = await self._keyword_channels(db, infos, kb_ids)
+                return await self._keyword_channels(db, infos, kb_ids)
             except Exception as exc:  # pragma: no cover - 依赖 DB
                 logger.warning("检索式扩展通道关键词检索失败（已跳过）: {}", exc)
+                return [[] for _ in infos]
+
+        if mode == "hybrid" and getattr(settings, "keyword_backend", "mysql") == "bm25":
+            vec_lists, kw_lists = await asyncio.gather(_run_vec(), _run_kw())
+        else:
+            vec_lists = await _run_vec()
+            kw_lists = await _run_kw()
 
         # 元数据回填（published 校验 + 文档信息）：所有通道一次性批量查，避免 N+1
         all_items = [i for lst in vec_lists for i in lst] + [i for lst in kw_lists for i in lst]

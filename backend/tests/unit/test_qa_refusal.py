@@ -36,6 +36,28 @@ def test_pre_refuse_falls_back_when_score_norm_missing(make_item):
     assert QaService._pre_refuse(items, "库里没有的主题") is not None
 
 
+def test_pre_refuse_uses_max_score_norm_after_rerank(make_item):
+    """重排把语义精准但 RRF 分较低的条文提到首位时，不得因仅看 items[0] 误拒答。"""
+    items = [
+        make_item(source_id=1, score=0.003, score_norm=0.003),
+        make_item(source_id=2, score=0.015, score_norm=0.015),
+    ]
+    assert QaService._pre_refuse(items, "买理财亏了银行要赔吗") is None
+
+
+def test_pre_refuse_bypasses_diluted_multi_route_when_vector_sim_strong(make_item):
+    """多路扩展稀释 score_norm 时，强向量相似度命中放行交给下游裁决；弱相似度仍拒答。"""
+    strong_semantic = [
+        make_item(source_id=1, score=0.012, score_norm=0.004, vector_similarity=0.63)
+    ]
+    assert QaService._pre_refuse(strong_semantic, "买理财亏了银行要赔吗") is None
+
+    weak_semantic = [
+        make_item(source_id=2, score=0.012, score_norm=0.004, vector_similarity=0.42)
+    ]
+    assert QaService._pre_refuse(weak_semantic, "如何制作红烧肉") is not None
+
+
 @pytest.mark.parametrize(
     "answer_type,confidence,expected",
     [

@@ -888,8 +888,9 @@ onBeforeUnmount(() => {
 /* ---------------- 右侧 AI 今日监管速览 ---------------- */
 .briefing-panel {
   padding: 15px 16px;
-  background: linear-gradient(155deg, #ffffff 0%, #f3f7ff 100%);
-  border-color: #d6e4fd;
+  background: var(--surface);
+  border-color: var(--border-strong);
+  border-top-color: var(--primary);
 }
 
 .briefing-head {
@@ -925,10 +926,10 @@ onBeforeUnmount(() => {
   font-size: 11.5px;
   font-weight: 600;
   padding: 2px 9px;
-  border-radius: 999px;
-  background: #fff1f2;
-  color: #be123c;
-  border: 1px solid #fecdd3;
+  border-radius: 4px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid rgba(224, 122, 122, 0.35);
 }
 
 .briefing-filter-link {
@@ -1018,12 +1019,12 @@ onBeforeUnmount(() => {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #10b981;
+  background: var(--success);
   flex-shrink: 0;
 }
 
 .source-dot.failed {
-  background: #ef4444;
+  background: var(--danger);
 }
 
 .source-row-name {
@@ -1033,12 +1034,12 @@ onBeforeUnmount(() => {
 
 .source-row-val {
   font-size: 12px;
-  color: #059669;
+  color: var(--success);
   font-weight: 500;
 }
 
 .source-row-val.failed {
-  color: #dc2626;
+  color: var(--danger);
 }
 
 .highlight-card {
@@ -1046,19 +1047,18 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 5px;
   text-align: left;
-  background: #ffffff;
+  background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding: 10px 12px;
   cursor: pointer;
   font-family: inherit;
-  transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
+  transition: border-color 0.16s, background-color 0.16s;
 }
 
 .highlight-card:hover {
-  border-color: #93b4f6;
-  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.08);
-  transform: translateY(-1px);
+  background: var(--surface-2);
+  border-color: var(--primary);
 }
 
 .hl-top {
@@ -1115,9 +1115,9 @@ onBeforeUnmount(() => {
 
 .hot-chip {
   border: 1px solid var(--border);
-  background: #ffffff;
+  background: var(--surface-2);
   color: var(--text-2);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 3px 10px;
   font-size: 12px;
   cursor: pointer;
@@ -1132,7 +1132,8 @@ onBeforeUnmount(() => {
 .hot-chip.active {
   background: var(--primary);
   border-color: var(--primary);
-  color: #fff;
+  color: var(--primary-ink);
+  font-weight: 600;
 }
 
 .hot-cnt {
@@ -1159,7 +1160,7 @@ onBeforeUnmount(() => {
 
 .news-filter-row + .news-filter-row {
   padding-top: 10px;
-  border-top: 1px dashed #e8edf5;
+  border-top: 1px dashed var(--border);
 }
 
 .filter-label,
@@ -1177,9 +1178,9 @@ onBeforeUnmount(() => {
 
 .news-tab {
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--surface-2);
   color: var(--text-2);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 5px 12px;
   font-size: 12.5px;
   cursor: pointer;
@@ -1192,15 +1193,16 @@ onBeforeUnmount(() => {
 }
 
 .news-tab.warn {
-  border-color: #fecdd3;
-  color: #be123c;
-  background: #fff5f6;
+  border-color: rgba(224, 122, 122, 0.35);
+  color: var(--danger);
+  background: var(--danger-soft);
 }
 
 .news-tab.active {
   background: var(--primary);
   border-color: var(--primary);
-  color: #fff;
+  color: var(--primary-ink);
+  font-weight: 600;
 }
 
 .news-tab-count {
@@ -1259,23 +1261,23 @@ onBeforeUnmount(() => {
 .news-pager {
   margin-top: 12px;
   padding: 12px 16px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 
 .news-card {
   padding: 16px 18px;
-  transition: box-shadow 0.16s, border-color 0.16s;
+  transition: background-color 0.16s, border-color 0.16s;
 }
 
 .news-card.is-change {
-  border-left: 3px solid #e11d48;
+  border-left: 3px solid var(--danger);
 }
 
 .news-card:hover {
-  border-color: #b9d2ff;
-  box-shadow: 0 4px 16px rgba(30, 91, 220, 0.08);
+  background: var(--surface-2);
+  border-color: var(--border-strong);
 }
 
 .news-meta {
@@ -1292,60 +1294,60 @@ onBeforeUnmount(() => {
 .news-badge,
 .news-region {
   display: inline-block;
-  border-radius: 5px;
+  border-radius: 4px;
   padding: 2px 8px;
   font-size: 11.5px;
   font-weight: 600;
 }
 
 .news-sector.banking {
-  background: #e0f2fe;
-  color: #0369a1;
+  background: rgba(216, 174, 98, 0.14);
+  color: var(--primary);
 }
 
 .news-sector.securities {
-  background: #ede9fe;
-  color: #6d28d9;
+  background: rgba(147, 184, 167, 0.16);
+  color: #a9d1be;
 }
 
 .news-sector.insurance {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .news-sector.macro {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--surface-2);
+  color: var(--text-2);
 }
 
 .news-signal.revision {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .news-signal.penalty {
-  background: #ffe4e6;
-  color: #be123c;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .news-region.domestic {
-  background: #eaf7ef;
-  color: #1f7a43;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .news-region.overseas {
-  background: #f1efff;
-  color: #6546bd;
+  background: rgba(163, 176, 168, 0.14);
+  color: var(--text-2);
 }
 
 .news-badge.policy {
-  background: #fff0e8;
-  color: #c25211;
+  background: var(--highlight-bg);
+  color: var(--primary);
 }
 
 .news-badge.market {
-  background: #eef4ff;
-  color: #2b5fc7;
+  background: var(--surface-2);
+  color: var(--text-2);
 }
 
 .news-source {
@@ -1358,8 +1360,8 @@ onBeforeUnmount(() => {
 }
 
 .official-chip {
-  border: 1px solid #ffd7a3;
-  color: #b86b00;
+  border: 1px solid rgba(216, 174, 98, 0.45);
+  color: var(--primary);
   border-radius: 4px;
   padding: 1px 6px;
   font-size: 11px;
@@ -1393,35 +1395,35 @@ onBeforeUnmount(() => {
 
 .matched-docs-bar {
   margin-top: 10px;
-  padding: 7px 10px;
-  border-radius: 8px;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--highlight-bg);
+  border: 1px solid rgba(216, 174, 98, 0.35);
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
   font-size: 12px;
-  color: #92400e;
+  color: var(--text-1);
 }
 
 .matched-icon {
-  color: #d97706;
+  color: var(--primary);
 }
 
 .matched-doc-link {
-  border: none;
-  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(216, 174, 98, 0.32);
+  background: var(--surface);
   color: var(--primary);
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
 }
 
 .matched-doc-link:hover {
-  background: #ffffff;
+  background: var(--surface-2);
   text-decoration: underline;
 }
 
@@ -1465,8 +1467,9 @@ onBeforeUnmount(() => {
 
 .news-notice {
   padding: 10px 14px;
-  border-radius: 8px;
-  background: #f5f8ff;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
   color: var(--text-2);
 }
 
@@ -1479,15 +1482,15 @@ onBeforeUnmount(() => {
 }
 
 .source-chip {
-  background: #f0f9f1;
-  color: #21813a;
+  background: var(--success-soft);
+  color: var(--success);
   border-radius: 4px;
   padding: 1px 7px;
 }
 
 .source-chip.failed {
-  background: #fff3f0;
-  color: #b44a37;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 /* ---------------- 右侧合规速读抽屉 ---------------- */
@@ -1562,9 +1565,10 @@ onBeforeUnmount(() => {
 
 .impact-box {
   padding: 12px 14px;
-  border-radius: 10px;
-  background: #f5f8ff;
-  border: 1px solid #d6e4fd;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-left: 2px solid var(--primary);
   font-size: 13.5px;
   line-height: 1.75;
   color: var(--text-1);
@@ -1581,17 +1585,18 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   padding: 9px 12px;
-  border-radius: 8px;
-  border: 1px solid #fde68a;
-  background: #fffbeb;
-  color: #92400e;
+  border-radius: var(--radius);
+  border: 1px solid rgba(216, 174, 98, 0.35);
+  background: var(--highlight-bg);
+  color: var(--text-1);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 }
 
 .drawer-doc-item:hover {
-  background: #fef3c7;
+  background: var(--surface-3);
+  border-color: var(--primary);
 }
 
 .drawer-doc-go {

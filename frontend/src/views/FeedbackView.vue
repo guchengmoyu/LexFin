@@ -610,9 +610,9 @@ onMounted(refreshAll)
   height: 18px;
   padding: 0 5px;
   margin-left: 6px;
-  border-radius: 999px;
-  background: #f59e0b;
-  color: #fff;
+  border-radius: 4px;
+  background: var(--primary);
+  color: var(--primary-ink);
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
@@ -733,8 +733,9 @@ onMounted(refreshAll)
 .drawer-note {
   padding: 9px 12px;
   border-radius: 6px;
-  background: #fff7ed;
-  color: #9a3412;
+  background: var(--highlight-bg);
+  border-left: 2px solid var(--primary);
+  color: var(--text-1);
   font-size: 13px;
   line-height: 1.65;
 }
@@ -742,8 +743,9 @@ onMounted(refreshAll)
 .drawer-reply {
   padding: 9px 12px;
   border-radius: 6px;
-  background: #eef8f1;
-  color: #1f5f35;
+  background: var(--success-soft);
+  border-left: 2px solid var(--success);
+  color: var(--success);
   font-size: 13px;
   line-height: 1.65;
 }

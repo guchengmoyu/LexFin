@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { authApi, systemApi, statsApi } from '../api'
+import { authApi, qaApi, systemApi, statsApi } from '../api'
 import type { EditorInviteCodeInfo } from '../types'
 
 /**
@@ -14,6 +14,9 @@ const health = ref<any>(null)
 const healthError = ref('')
 const overview = ref<any>(null)
 const config = ref<any>(null)
+const cacheStats = ref<any>(null)
+const cacheLoading = ref(false)
+const cacheBusy = ref(false)
 const invite = ref<EditorInviteCodeInfo | null>(null)
 const inviteError = ref('')
 const inviteLoading = ref(false)
@@ -122,6 +125,51 @@ async function generateInviteCode(): Promise<void> {
   }
 }
 
+async function loadCacheStats(): Promise<void> {
+  cacheLoading.value = true
+  try {
+    cacheStats.value = await qaApi.cacheStats(10)
+  } catch {
+    /* 忽略单项失败 */
+  } finally {
+    cacheLoading.value = false
+  }
+}
+
+async function invalidateCacheQuestion(question: string): Promise<void> {
+  if (cacheBusy.value) return
+  cacheBusy.value = true
+  try {
+    await qaApi.clearCache({ question })
+    ElMessage.success('已失效该问题的热点缓存')
+    await loadCacheStats()
+  } catch (e: any) {
+    ElMessage.error(e?.message || '清理缓存失败')
+  } finally {
+    cacheBusy.value = false
+  }
+}
+
+async function clearAllCache(includeFrequency = false): Promise<void> {
+  const tip = includeFrequency
+    ? '将同时清空 L1/L2 答案缓存并重置所有历史提问频次计数，确认继续？'
+    : '将清空 L1 精确缓存与 L2 语义缓存（保留高频问题频次统计），确认继续？'
+  const ok = await ElMessageBox.confirm(tip, '清理热点缓存', { type: 'warning' })
+    .then(() => true)
+    .catch(() => false)
+  if (!ok) return
+  cacheBusy.value = true
+  try {
+    await qaApi.clearCache({ include_frequency: includeFrequency })
+    ElMessage.success(includeFrequency ? '已清空全部缓存与频次计数' : '已清空答案缓存')
+    await loadCacheStats()
+  } catch (e: any) {
+    ElMessage.error(e?.message || '清理失败')
+  } finally {
+    cacheBusy.value = false
+  }
+}
+
 onBeforeUnmount(stopInviteClock)
 
 onMounted(async () => {
@@ -140,7 +188,7 @@ onMounted(async () => {
   } catch {
     /* 忽略单项失败 */
   }
-  await loadInviteCode()
+  await Promise.allSettled([loadInviteCode(), loadCacheStats()])
 })
 </script>
 
@@ -252,6 +300,81 @@ onMounted(async () => {
       </div>
     </div>
 
+    <!-- 问答热点缓存监控 -->
+    <div class="panel" style="margin-top: 16px">
+      <div class="cache-head">
+        <h3 class="panel-title" style="margin: 0">
+          <span>问答热点缓存监控</span>
+          <el-tag
+            v-if="cacheStats?.exact_and_frequency"
+            size="small"
+            :type="cacheStats.exact_and_frequency.enabled ? 'success' : 'info'"
+          >{{ cacheStats.exact_and_frequency.enabled ? '已启用' : '已关闭' }}</el-tag>
+        </h3>
+        <div class="cache-actions">
+          <el-button size="small" :loading="cacheLoading" @click="loadCacheStats">刷新</el-button>
+          <el-button size="small" type="warning" plain :loading="cacheBusy" @click="clearAllCache(false)">
+            清空答案缓存
+          </el-button>
+          <el-button size="small" type="danger" plain :loading="cacheBusy" @click="clearAllCache(true)">
+            含频次全清
+          </el-button>
+        </div>
+      </div>
+
+      <div v-if="!cacheStats" class="empty-state">加载中…</div>
+      <template v-else>
+        <div class="cache-policy">
+          准入门槛：{{ cacheStats.exact_and_frequency?.window_days || 30 }} 天内提问 ≥ {{ cacheStats.exact_and_frequency?.min_hits ?? 3 }} 次，且可信度 ≥ {{ Math.round((cacheStats.exact_and_frequency?.min_confidence ?? 0.6) * 100) }}% 自动晋升；负反馈点踩{{ cacheStats.exact_and_frequency?.invalidate_on_dislike ? '自动失效' : '不失效' }}。
+        </div>
+        <div class="metric-grid" style="margin-top: 10px">
+          <div class="metric-card">
+            <div class="metric-num">{{ cacheStats.exact_and_frequency?.tracked_questions ?? 0 }}</div>
+            <div class="metric-label">L0 频次跟踪问题</div>
+          </div>
+          <div class="metric-card highlight">
+            <div class="metric-num">{{ cacheStats.exact_and_frequency?.promoted_hot_questions ?? 0 }}</div>
+            <div class="metric-label">已晋升热点问题</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-num">{{ cacheStats.exact_and_frequency?.exact_entries ?? 0 }}</div>
+            <div class="metric-label">L1 精确缓存（命中 {{ cacheStats.exact_and_frequency?.exact_hits ?? 0 }} 次）</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-num">{{ cacheStats.semantic?.entries ?? cacheStats.semantic?.count ?? 0 }}</div>
+            <div class="metric-label">L2 语义缓存（{{ cacheStats.semantic?.backend || '未启用' }}）</div>
+          </div>
+        </div>
+
+        <div v-if="(cacheStats.exact_and_frequency?.top_questions || []).length" class="cache-top-wrap">
+          <div class="cache-top-title">高频热问 Top 10</div>
+          <el-table :data="cacheStats.exact_and_frequency.top_questions" size="small" stripe>
+            <el-table-column prop="question" label="规范化问题" min-width="260" show-overflow-tooltip />
+            <el-table-column prop="ask_count" label="累计提问" width="90" align="center" />
+            <el-table-column label="晋升状态" width="100" align="center">
+              <template #default="{ row }">
+                <el-tag size="small" :type="row.promoted ? 'success' : 'info'">
+                  {{ row.promoted ? '已入缓存' : '观察中' }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="last_asked_at" label="最近提问" width="160" />
+            <el-table-column label="操作" width="100" align="right">
+              <template #default="{ row }">
+                <el-button
+                  size="small"
+                  link
+                  type="danger"
+                  :disabled="cacheBusy"
+                  @click="invalidateCacheQuestion(row.question)"
+                >失效缓存</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </template>
+    </div>
+
     <!-- 运行配置 -->
     <div class="panel" style="margin-top: 16px">
       <h3 class="panel-title">运行配置</h3>
@@ -312,11 +435,11 @@ onMounted(async () => {
 }
 
 .dep-card.ok {
-  border-left: 3px solid #21a366;
+  border-left: 3px solid var(--success);
 }
 
 .dep-card.err {
-  border-left: 3px solid #e5484d;
+  border-left: 3px solid var(--danger);
 }
 
 .dep-name {
@@ -352,8 +475,8 @@ onMounted(async () => {
   gap: 18px;
   padding: 16px 18px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: #f8faff;
+  border-radius: var(--radius);
+  background: var(--surface-2);
 }
 
 .invite-label {
@@ -366,8 +489,8 @@ onMounted(async () => {
   display: inline-block;
   padding: 6px 14px;
   border: 1px dashed var(--primary);
-  border-radius: 8px;
-  background: #fff;
+  border-radius: var(--radius);
+  background: var(--bg);
   color: var(--primary);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 26px;
@@ -385,7 +508,7 @@ onMounted(async () => {
 }
 
 .invite-countdown {
-  color: #d97706;
+  color: var(--primary);
   font-weight: 600;
 }
 
@@ -402,8 +525,8 @@ onMounted(async () => {
   justify-content: space-between;
   gap: 16px;
   padding: 14px 16px;
-  border-radius: var(--radius-sm);
-  background: #f7f8fa;
+  border-radius: var(--radius);
+  background: var(--surface-2);
   color: var(--text-2);
   font-size: 13px;
 }
@@ -441,6 +564,38 @@ onMounted(async () => {
   margin-top: 2px;
   font-size: 12px;
   color: var(--text-3);
+}
+
+.cache-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cache-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cache-policy {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.6;
+}
+
+.cache-top-wrap {
+  margin-top: 14px;
+}
+
+.cache-top-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 8px;
 }
 
 @media (max-width: 720px) {

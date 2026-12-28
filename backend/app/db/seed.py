@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.constants import BUILTIN_KBS, Role
 from app.core.security import hash_password
+from app.models.article_favorite import ArticleFavorite
 from app.models.knowledge_base import KnowledgeBase
 from app.models.system_config import SystemConfig
 from app.models.user import User
@@ -39,6 +40,7 @@ SYSTEM_CONFIG_DEFAULTS = [
 
 def seed_all(db: Session) -> None:
     """幂等执行：可重复调用。"""
+    ArticleFavorite.__table__.create(bind=db.get_bind(), checkfirst=True)
     _seed_admin(db)
     _seed_kbs(db)
     _seed_system_config(db)

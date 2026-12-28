@@ -286,11 +286,23 @@ class LLMClient:
 
     # ---------------------------------------------------------------- 预热
     async def prewarm(self) -> None:
-        """启动预热（A6）：一次 1-token 请求，提前消化 DNS/TLS/鉴权与模型侧排队。
+        """启动预热（A6）：并行对主备渠道发一次 1-token 请求，提前消化 DNS/TLS/鉴权。
 
-        预热失败不应影响服务启动，异常交给调用方记录。
+        任一渠道预热失败只告警，不影响服务启动。
         """
-        await self.ainvoke("ping", temperature=0.0, max_tokens=1)
+        messages = [{"role": "user", "content": "ping"}]
+
+        async def _warm(llm, name: str) -> None:
+            try:
+                await llm.ainvoke(messages, temperature=0.0, max_tokens=1)
+                logger.debug("LLM 渠道 {} 预热成功", name)
+            except Exception as exc:
+                logger.warning("LLM 渠道 {} 预热失败（不影响启动）: {}", name, exc)
+
+        tasks = [_warm(self._primary, "primary")]
+        if self._fallback is not None:
+            tasks.append(_warm(self._fallback, "fallback"))
+        await asyncio.gather(*tasks)
 
     async def keep_alive(self, duration: str = "24h") -> float:
         """Ollama 模型常驻续期。

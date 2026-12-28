@@ -911,7 +911,8 @@ onMounted(() => {
 .pill.active {
   background: var(--primary);
   border-color: var(--primary);
-  color: #fff;
+  color: var(--primary-ink);
+  font-weight: 600;
 }
 
 .direct-count {
@@ -1085,8 +1086,9 @@ onMounted(() => {
   margin-top: 8px;
   padding: 7px 10px;
   border-radius: 6px;
-  background: #eef8f1;
-  color: #1f5f35;
+  background: var(--success-soft);
+  border-left: 2px solid var(--success);
+  color: var(--success);
   font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -1202,8 +1204,9 @@ onMounted(() => {
   margin-top: 6px;
   padding: 5px 8px;
   border-radius: 5px;
-  background: #eef8f1;
-  color: #1f5f35;
+  background: var(--success-soft);
+  border-left: 2px solid var(--success);
+  color: var(--success);
   line-height: 1.55;
 }
 

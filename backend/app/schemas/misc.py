@@ -15,6 +15,38 @@ class FavoriteUpdate(BaseModel):
     note: Optional[str] = Field(None, max_length=500)
 
 
+class ArticleFavoriteCreate(BaseModel):
+    """收藏法规条文（chunk）或知识点（knowledge_point）。"""
+
+    source_type: str = Field(..., max_length=30)
+    source_id: int = Field(..., ge=1)
+    document_id: Optional[int] = Field(None, ge=1)
+    doc_title: str = Field(..., min_length=1, max_length=300)
+    doc_no: Optional[str] = Field(None, max_length=120)
+    article_no: Optional[str] = Field(None, max_length=80)
+    page_no: Optional[int] = Field(None, ge=1)
+    category: Optional[str] = Field(None, max_length=50)
+    timeliness: Optional[str] = Field(None, max_length=30)
+    snippet: str = Field("", max_length=1000)
+    note: Optional[str] = Field(None, max_length=500)
+
+    @field_validator("source_type")
+    @classmethod
+    def _check_source_type(cls, v: str) -> str:
+        if v not in {"chunk", "knowledge_point"}:
+            raise ValueError("source_type 仅支持 chunk 或 knowledge_point")
+        return v
+
+    @field_validator("doc_title", "snippet", mode="before")
+    @classmethod
+    def _strip_article_text(cls, v):
+        return v.strip() if isinstance(v, str) else v
+
+
+class ArticleFavoriteUpdate(BaseModel):
+    note: Optional[str] = Field(None, max_length=500)
+
+
 class NewsFavoriteCreate(BaseModel):
     """收藏一条金融资讯：保存发布时快照，避免资讯源后续轮换后记录失效。"""
 

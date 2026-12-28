@@ -165,19 +165,24 @@ def encode_query(text: str) -> List[float]:
     return encode_queries([text])[0]
 
 
+def _query_cache_key(text: str) -> str:
+    """归一化查询缓存键：忽略首尾空白与末尾问号/句号等标点，避免语义缓存与检索阶段重复编码同一问题。"""
+    norm = " ".join((text or "").strip().split()).rstrip("？?。！!；;")
+    return hashlib.md5((norm or text).encode("utf-8")).hexdigest()
+
+
 def encode_queries(texts: List[str]) -> List[List[float]]:
     """多条查询一次性向量化 + LRU 缓存（首 token 优化：检索式 batch 编码）。
 
-    检索时「原查询 + 3 条扩展式」原本各调一次 encode，4 个线程互相抢核，
-    实测单条 405ms、4 条并行 1286ms；合并成一次 batch 只要 624ms。
-    这里先查缓存，只把未命中的拼成一个 batch 送进模型，再回填缓存。
+    检索时「原查询 + 扩展式」原本各调一次 encode，多线程互相抢核；
+    合并成一次 batch 显著提速。先查归一化缓存，只把未命中的拼成 batch 送进模型，再回填缓存。
     """
     instruction = (settings.embedding_query_instruction or "").strip()
     results: List[Optional[List[float]]] = [None] * len(texts)
     pending: List[tuple] = []  # (缓存 key, 待编码文本)
     pending_index: Dict[str, List[int]] = {}  # key → 需要回填的结果下标
     for idx, text in enumerate(texts):
-        key = hashlib.md5(text.encode("utf-8")).hexdigest()
+        key = _query_cache_key(text)
         cached = _query_cache.get(key)
         if cached is not None:
             _query_cache.move_to_end(key)

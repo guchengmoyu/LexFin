@@ -1191,8 +1191,8 @@ onBeforeUnmount(() => {
   height: clamp(400px, 62vh, 640px);
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #f3f5f8;
+  border-radius: var(--radius);
+  background: var(--sidebar-bg);
 }
 
 .scan-original-frame {
@@ -1200,7 +1200,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   border: 0;
-  background: #f3f5f8;
+  background: var(--sidebar-bg);
 }
 
 .scan-original-image {
@@ -1242,8 +1242,8 @@ onBeforeUnmount(() => {
 
 .scan-breakdown span {
   padding: 2px 8px;
-  border-radius: 999px;
-  background: #f4f6fb;
+  border-radius: 4px;
+  background: var(--surface-2);
   color: var(--text-2);
   font-size: 12px;
 }
@@ -1274,38 +1274,38 @@ onBeforeUnmount(() => {
 }
 
 .scan-page-tab:hover {
-  border-color: #4f7cff;
+  border-color: var(--primary);
 }
 
 .scan-page-tab.active {
-  border-color: #4f7cff;
-  background: rgba(79, 124, 255, 0.08);
-  color: #2f5be3;
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
   font-weight: 600;
 }
 
 .scan-page-tag {
   padding: 0 4px;
   border-radius: 4px;
-  background: #e7f6ee;
-  color: #18794e;
+  background: var(--success-soft);
+  color: var(--success);
   font-size: 11px;
   font-weight: 500;
 }
 
 .scan-page-tag.ocr {
-  background: #fff4e5;
-  color: #b45309;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .scan-page-tag.mixed {
-  background: #eef2ff;
-  color: #3451b2;
+  background: var(--info-soft);
+  color: var(--info);
 }
 
 .scan-page-tag.blank {
-  background: #f0f2f5;
-  color: #6b7280;
+  background: var(--surface-3);
+  color: var(--text-3);
 }
 
 .scan-active {

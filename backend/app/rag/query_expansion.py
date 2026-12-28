@@ -86,6 +86,25 @@ def should_expand(question: str) -> bool:
     return 2 <= len(q) <= settings.query_expansion_max_chars
 
 
+def get_cached_expansions(question: str) -> Optional[List[str]]:
+    """0ms 同步快查扩展缓存（L1 进程内 + L2 SQLite 持久化）；未命中返回 None。"""
+    q = (question or "").strip()
+    if not q or not should_expand(q):
+        return None
+    cached = _CACHE.get(q)
+    if cached is not None:
+        _CACHE.move_to_end(q)
+        return list(cached)
+    if settings.query_expansion_cache_ttl_hours > 0:
+        persisted = cache.expansion_get(q)
+        if persisted:
+            _CACHE[q] = list(persisted)
+            if len(_CACHE) > _CACHE_MAX:
+                _CACHE.popitem(last=False)
+            return list(persisted)
+    return None
+
+
 async def expand_queries(question: str, llm=None) -> List[str]:
     """把口语问题扩展为制度原文式检索式；失败返回 []（降级，不抛异常）。"""
     q = (question or "").strip()
@@ -93,19 +112,10 @@ async def expand_queries(question: str, llm=None) -> List[str]:
         return []
     if llm is None:
         return []
-    cached = _CACHE.get(q)
+    cached = get_cached_expansions(q)
     if cached is not None:
-        _CACHE.move_to_end(q)
-        return list(cached)
-    # L2：SQLite 持久化缓存（P0 一致性）——重启/淘汰后仍复用同一组检索式
-    if settings.query_expansion_cache_ttl_hours > 0:
-        persisted = cache.expansion_get(q)
-        if persisted:
-            _CACHE[q] = list(persisted)
-            if len(_CACHE) > _CACHE_MAX:
-                _CACHE.popitem(last=False)
-            logger.debug("检索式扩展命中持久化缓存: {} → {}", q, persisted)
-            return list(persisted)
+        logger.debug("检索式扩展命中缓存: {} → {}", q, cached)
+        return cached
 
     prompt = EXPANSION_PROMPT.format(question=q)
     timeout = settings.query_expansion_timeout_ms / 1000.0

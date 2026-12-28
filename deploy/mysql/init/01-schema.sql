@@ -521,6 +521,29 @@ ON DUPLICATE KEY UPDATE `description` = VALUES(`description`);
 -- WHERE target_type = 'answer'
 -- GROUP BY batch_no;
 
+-- -----------------------------------------------------------------------------
+-- 18. article_favorite · 法规条文 / 知识点收藏
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `article_favorite` (
+    `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id`     BIGINT UNSIGNED NOT NULL,
+    `source_type` VARCHAR(30)     NOT NULL COMMENT 'chunk | knowledge_point',
+    `source_id`   BIGINT UNSIGNED NOT NULL,
+    `document_id` BIGINT UNSIGNED DEFAULT NULL,
+    `doc_title`   VARCHAR(300)    NOT NULL,
+    `doc_no`      VARCHAR(120)    DEFAULT NULL,
+    `article_no`  VARCHAR(80)     DEFAULT NULL,
+    `page_no`     INT             DEFAULT NULL,
+    `category`    VARCHAR(50)     DEFAULT NULL,
+    `timeliness`  VARCHAR(30)     DEFAULT NULL,
+    `snippet`     VARCHAR(1000)   DEFAULT NULL,
+    `note`        VARCHAR(500)    DEFAULT NULL,
+    `created_at`  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_article_fav_user_src` (`user_id`, `source_type`, `source_id`),
+    KEY `idx_article_fav_user_time` (`user_id`, `created_at`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '法规条文/知识点收藏表';
+
 -- 知识库资源概览
 CREATE OR REPLACE VIEW `v_kb_overview` AS
 SELECT kb.id,

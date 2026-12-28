@@ -392,6 +392,31 @@ export interface FavoriteItem {
   [key: string]: any
 }
 
+export interface ArticleFavoriteItem {
+  id: number
+  key: string
+  source_type: 'chunk' | 'knowledge_point'
+  source_id: number
+  document_id?: number | null
+  doc_title: string
+  doc_no?: string | null
+  article_no?: string | null
+  page_no?: number | null
+  category?: string | null
+  timeliness?: string | null
+  snippet: string
+  note?: string | null
+  created_at?: string | null
+}
+
+export interface NavBadges {
+  my_handled_total: number
+  my_latest_reply_at?: string | null
+  pending_qa_feedback: number
+  pending_suggestions: number
+  pending_feedback_total: number
+}
+
 export type FeedbackReason = 'inaccurate' | 'incomplete' | 'outdated' | 'wrong_citation' | 'other'
 export type FeedbackStatus = 'open' | 'handled' | 'ignored'
 

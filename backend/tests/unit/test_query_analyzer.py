@@ -109,6 +109,19 @@ def test_need_rewrite_without_history():
 
 
 @pytest.mark.unit
+def test_need_rewrite_skips_self_contained_short_questions():
+    """多轮中自带完整主体的短问无需调 LLM 改写，避免白耗 0.5~1s。"""
+    assert not need_rewrite("商业银行核心一级资本充足率最低是多少？", has_history=True)
+    assert not need_rewrite("买理财亏了银行要赔吗", has_history=True)
+    assert not need_rewrite("大额风险暴露怎么计算？", has_history=True)
+    # 真正依赖上文的省略追问或承接词仍应触发
+    assert need_rewrite("罚则是什么？", has_history=True)
+    assert need_rewrite("还有哪些例外？", has_history=True)
+    assert need_rewrite("怎么罚？", has_history=True)
+    assert need_rewrite("期限呢？", has_history=True)
+
+
+@pytest.mark.unit
 def test_analyze_integration():
     info = analyze("  第二十五条：LCR不得低于100%  ")
     assert info.cleaned == "第二十五条:LCR不得低于100%", "NFKC 将全角冒号归一为半角"

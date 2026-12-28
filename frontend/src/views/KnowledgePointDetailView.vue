@@ -464,8 +464,8 @@ onMounted(async () => {
 }
 
 .cite-article.is-primary {
-  background: #e7f7ee;
-  color: #15803d;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .related-title {

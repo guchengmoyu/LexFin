@@ -193,6 +193,30 @@ async def _warmup_models() -> None:
     except Exception as exc:
         logger.error("Embedding 预热失败（不影响可用性，首问会变慢）: {}", exc)
 
+    if settings.rerank_enabled:
+        rr_started = time.perf_counter()
+        try:
+            from app.rag.retriever.reranker import get_reranker
+
+            reranker = await asyncio.to_thread(get_reranker)
+            awarmup_fn = getattr(reranker, "awarmup", None)
+            warmup_fn = getattr(reranker, "warmup", None)
+            if awarmup_fn is not None:
+                await awarmup_fn()
+            elif warmup_fn is not None:
+                await asyncio.to_thread(warmup_fn)
+            logger.info(
+                "Reranker 预热完成 {:.0f}ms（provider={} class={} quantize={} max_length={} conditional={}）",
+                (time.perf_counter() - rr_started) * 1000,
+                settings.rerank_provider,
+                type(reranker).__name__,
+                settings.rerank_quantize,
+                settings.rerank_max_length,
+                settings.rerank_conditional_enabled,
+            )
+        except Exception as exc:
+            logger.warning("Reranker 预热失败（不影响可用性）: {}", exc)
+
     if (settings.llm_provider or "").lower() == "fake":
         return
     started = time.perf_counter()

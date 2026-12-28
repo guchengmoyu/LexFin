@@ -22,6 +22,8 @@ import type {
   NewsDraftKpResult,
   NewsFeed,
   NewsItem,
+  ArticleFavoriteItem,
+  NavBadges,
   FeedbackItem,
   UserSuggestion,
 } from '../types'
@@ -66,6 +68,7 @@ export const systemApi = {
 
 export const statsApi = {
   overview: () => request<Record<string, any>>(`${PREFIX}/stats/overview`),
+  badges: () => request<NavBadges>(`${PREFIX}/stats/badges`),
 }
 
 // ---------------------------------------------------------------- 知识库
@@ -141,6 +144,15 @@ export const qaApi = {
     request<{ deleted_count: number; deleted_session_nos: string[] }>(
       `${PREFIX}/qa/sessions/batch-delete`,
       { method: 'POST', body: { session_nos: sessionNos } },
+    ),
+  cacheStats: (topN = 10) => request<any>(`${PREFIX}/qa/cache/stats?top_n=${topN}`),
+  clearCache: (params?: { question?: string; include_frequency?: boolean }) =>
+    request<any>(
+      buildQuery(`${PREFIX}/qa/cache`, {
+        question: params?.question || undefined,
+        include_frequency: params?.include_frequency ? 'true' : undefined,
+      }),
+      { method: 'DELETE' },
     ),
   messageDetail: (messageId: number | string) => request(`${PREFIX}/qa/messages/${messageId}`),
 }
@@ -292,6 +304,46 @@ export const newsFavoriteApi = {
     }),
   remove: (newsId: string) =>
     request(`${PREFIX}/favorites/news/${encodeURIComponent(newsId)}`, { method: 'DELETE' }),
+}
+
+export const articleFavoriteApi = {
+  keys: () => request<{ keys: string[] }>(`${PREFIX}/favorites/articles/keys`),
+  list: (
+    page = 1,
+    size = 12,
+    params: { q?: string; source_type?: string } = {},
+  ) =>
+    request<{ total: number; page: number; size: number; items: ArticleFavoriteItem[] }>(
+      buildQuery(`${PREFIX}/favorites/articles`, {
+        page,
+        size,
+        q: params.q?.trim() || undefined,
+        source_type:
+          params.source_type && params.source_type !== 'all' ? params.source_type : undefined,
+      }),
+    ),
+  add: (payload: {
+    source_type: 'chunk' | 'knowledge_point'
+    source_id: number
+    document_id?: number | null
+    doc_title: string
+    doc_no?: string | null
+    article_no?: string | null
+    page_no?: number | null
+    category?: string | null
+    timeliness?: string | null
+    snippet?: string
+    note?: string
+  }) => request<ArticleFavoriteItem>(`${PREFIX}/favorites/articles`, { method: 'POST', body: payload }),
+  updateNote: (sourceType: string, sourceId: number, note: string) =>
+    request<ArticleFavoriteItem>(
+      `${PREFIX}/favorites/articles/${encodeURIComponent(sourceType)}/${sourceId}`,
+      { method: 'PUT', body: { note } },
+    ),
+  remove: (sourceType: string, sourceId: number) =>
+    request(`${PREFIX}/favorites/articles/${encodeURIComponent(sourceType)}/${sourceId}`, {
+      method: 'DELETE',
+    }),
 }
 
 // ---------------------------------------------------------------- 意见建议直通车

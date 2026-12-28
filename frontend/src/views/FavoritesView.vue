@@ -13,13 +13,15 @@ import {
   Search,
 } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { favoriteApi, newsApi, newsFavoriteApi, qaApi } from '../api'
+import { articleFavoriteApi, favoriteApi, newsApi, newsFavoriteApi, qaApi } from '../api'
+import { useAuthStore } from '../stores/auth'
 import { parseAnswer, plainAnswer } from '../utils/answerText'
-import type { FavoriteItem, NewsAnalysis, NewsItem } from '../types'
+import type { ArticleFavoriteItem, FavoriteItem, NewsAnalysis, NewsItem } from '../types'
 
 const router = useRouter()
+const auth = useAuthStore()
 
-const tab = ref<'fav' | 'news'>('fav')
+const tab = ref<'fav' | 'news' | 'article'>('fav')
 
 // ================================================================ 问答收藏
 const list = ref<FavoriteItem[]>([])
@@ -394,9 +396,117 @@ async function removeNewsFavorite(item: NewsItem): Promise<void> {
   }
 }
 
+// ================================================================ 条文 / 知识点收藏
+const articleList = ref<ArticleFavoriteItem[]>([])
+const articleTotal = ref(0)
+const articleTotalAll = ref(0)
+const articlePage = ref(1)
+const articleSize = ref(12)
+const articleLoading = ref(false)
+const articleKeyword = ref('')
+const articleTypeFilter = ref<'all' | 'chunk' | 'knowledge_point'>('all')
+const articleEditingKey = ref<string | null>(null)
+const articleNoteDraft = ref('')
+const articleNoteSaving = ref(false)
+
+const isArticleFiltering = computed(
+  () => Boolean(articleKeyword.value.trim()) || articleTypeFilter.value !== 'all',
+)
+
+async function loadArticleFavorites(): Promise<void> {
+  articleLoading.value = true
+  try {
+    const data = await articleFavoriteApi.list(articlePage.value, articleSize.value, {
+      q: articleKeyword.value,
+      source_type: articleTypeFilter.value,
+    })
+    articleList.value = data.items || []
+    articleTotal.value = data.total || 0
+    if (!isArticleFiltering.value) {
+      articleTotalAll.value = articleTotal.value
+    }
+  } catch (e: any) {
+    ElMessage.error(e.message || '加载条文收藏失败')
+  } finally {
+    articleLoading.value = false
+  }
+}
+
+function searchArticles(): void {
+  articlePage.value = 1
+  loadArticleFavorites()
+}
+
+function setArticleType(val: 'all' | 'chunk' | 'knowledge_point'): void {
+  articleTypeFilter.value = val
+  articlePage.value = 1
+  loadArticleFavorites()
+}
+
+function resetArticleFilter(): void {
+  articleKeyword.value = ''
+  articleTypeFilter.value = 'all'
+  articlePage.value = 1
+  loadArticleFavorites()
+}
+
+function openArticleSource(item: ArticleFavoriteItem): void {
+  if (item.source_type === 'knowledge_point') {
+    router.push({ name: 'knowledge-point-detail', params: { id: item.source_id } })
+  } else if (item.document_id) {
+    router.push({ name: 'document-detail', params: { id: item.document_id } })
+  }
+}
+
+function askWithArticleFavorite(item: ArticleFavoriteItem): void {
+  const art = item.article_no ? ` ${item.article_no}` : ''
+  const excerpt = (item.snippet || '').replace(/\s+/g, ' ').trim().slice(0, 140)
+  const prompt = excerpt
+    ? `请结合现行金融监管要求，解读《${item.doc_title}》${art}的核心规定与合规要点（摘录：${excerpt}）`
+    : `请结合现行金融监管要求，解读《${item.doc_title}》${art}的核心规定与合规要点。`
+  router.push({ name: 'chat', query: { q: prompt } })
+}
+
+function startEditArticleNote(item: ArticleFavoriteItem): void {
+  articleEditingKey.value = item.key
+  articleNoteDraft.value = item.note || ''
+}
+
+async function saveArticleNote(item: ArticleFavoriteItem): Promise<void> {
+  articleNoteSaving.value = true
+  try {
+    const res = await articleFavoriteApi.updateNote(item.source_type, item.source_id, articleNoteDraft.value)
+    item.note = res?.note ?? (articleNoteDraft.value.trim() || null)
+    articleEditingKey.value = null
+    ElMessage.success(item.note ? '笔记已保存' : '笔记已清空')
+  } catch (e: any) {
+    ElMessage.error(e.message || '保存失败')
+  } finally {
+    articleNoteSaving.value = false
+  }
+}
+
+async function removeArticleFavorite(item: ArticleFavoriteItem): Promise<void> {
+  const label = item.article_no ? `${item.doc_title} ${item.article_no}` : item.doc_title
+  const ok = await ElMessageBox.confirm(`取消收藏「${label}」？`, '提示', { type: 'warning' })
+    .then(() => true)
+    .catch(() => false)
+  if (!ok) return
+  try {
+    await articleFavoriteApi.remove(item.source_type, item.source_id)
+    if (articleList.value.length === 1 && articlePage.value > 1) articlePage.value -= 1
+    if (articleTotalAll.value > 0) articleTotalAll.value -= 1
+    await loadArticleFavorites()
+    ElMessage.success('已取消收藏')
+  } catch (e: any) {
+    ElMessage.error(e.message || '取消收藏失败')
+  }
+}
+
 onMounted(() => {
   load(true)
   loadNewsFavorites()
+  loadArticleFavorites()
 })
 </script>
 
@@ -411,8 +521,11 @@ onMounted(() => {
         <el-button v-if="tab === 'fav'" plain @click="router.push({ name: 'chat' })">
           去智能问答
         </el-button>
-        <el-button v-else plain @click="router.push({ name: 'news' })">
+        <el-button v-else-if="tab === 'news'" plain @click="router.push({ name: 'news' })">
           去金融资讯
+        </el-button>
+        <el-button v-else plain @click="router.push({ name: 'search' })">
+          去检索条文
         </el-button>
       </div>
     </header>
@@ -421,6 +534,10 @@ onMounted(() => {
       <button class="tab" :class="{ active: tab === 'fav' }" @click="tab = 'fav'">
         问答收藏
         <span class="tab-count">{{ qaTotalAll }}</span>
+      </button>
+      <button class="tab" :class="{ active: tab === 'article' }" @click="tab = 'article'">
+        条文收藏
+        <span class="tab-count">{{ articleTotalAll }}</span>
       </button>
       <button class="tab" :class="{ active: tab === 'news' }" @click="tab = 'news'">
         资讯收藏
@@ -598,10 +715,10 @@ onMounted(() => {
                   size="small"
                   type="info"
                 >可信度 {{ (Number(detail.confidence) * 100).toFixed(0) }}分</el-tag>
-                <span v-if="detail.latency_ms != null" class="detail-muted">
+                <span v-if="auth.isAdmin && detail.latency_ms != null" class="detail-muted">
                   {{ (detail.latency_ms / 1000).toFixed(1) }}s
                 </span>
-                <span v-if="detail.model_name" class="detail-muted">{{ detail.model_name }}</span>
+                <span v-if="auth.isAdmin && detail.model_name" class="detail-muted">{{ detail.model_name }}</span>
                 <span v-if="detail.created_at" class="detail-muted">回答于 {{ detail.created_at }}</span>
               </div>
 
@@ -640,6 +757,114 @@ onMounted(() => {
             </template>
             <div v-else class="empty-tip" style="padding: 36px 0">问答记录加载失败</div>
           </aside>
+        </div>
+      </template>
+    </template>
+
+    <!-- ==================== 条文 / 知识点收藏 ==================== -->
+    <template v-else-if="tab === 'article'">
+      <section class="panel filter-bar">
+        <el-input
+          v-model="articleKeyword"
+          clearable
+          placeholder="搜索制度名称、条号、正文摘录或笔记…"
+          class="filter-search"
+          @keyup.enter="searchArticles"
+          @clear="searchArticles"
+        >
+          <template #prefix><el-icon><Search /></el-icon></template>
+        </el-input>
+
+        <div class="pill-group">
+          <span class="pill-label">类型</span>
+          <button class="pill" :class="{ active: articleTypeFilter === 'all' }" @click="setArticleType('all')">全部</button>
+          <button class="pill" :class="{ active: articleTypeFilter === 'chunk' }" @click="setArticleType('chunk')">法规条文</button>
+          <button class="pill" :class="{ active: articleTypeFilter === 'knowledge_point' }" @click="setArticleType('knowledge_point')">知识点</button>
+        </div>
+
+        <el-button v-if="isArticleFiltering" text @click="resetArticleFilter">重置</el-button>
+        <span class="filter-summary">
+          <template v-if="isArticleFiltering">匹配 {{ articleTotal }} / 共 {{ articleTotalAll }} 条</template>
+          <template v-else>共 {{ articleTotalAll }} 条收藏</template>
+        </span>
+      </section>
+
+      <div v-if="articleLoading" class="empty-tip">加载中…</div>
+      <el-empty
+        v-else-if="!articleList.length"
+        :description="isArticleFiltering ? '没有匹配的条文收藏，试试调整筛选条件' : '暂无条文收藏，去「检索条文」点击「收藏条文」即可保存到此处'"
+      >
+        <el-button v-if="isArticleFiltering" @click="resetArticleFilter">清空筛选</el-button>
+        <el-button v-else type="primary" @click="router.push({ name: 'search' })">前往检索条文</el-button>
+      </el-empty>
+      <template v-else>
+        <div class="news-fav-grid">
+          <article v-for="a in articleList" :key="a.key" class="panel news-fav-card">
+            <div class="news-fav-meta">
+              <el-tag size="small" :type="a.source_type === 'knowledge_point' ? 'success' : 'primary'">
+                {{ a.source_type === 'knowledge_point' ? '知识点' : '法规条文' }}
+              </el-tag>
+              <span v-if="a.article_no" class="cite-article">{{ a.article_no }}</span>
+              <el-tag v-if="a.page_no != null" size="small" type="info">第 {{ a.page_no }} 页</el-tag>
+              <span v-if="a.doc_no" class="news-fav-source">{{ a.doc_no }}</span>
+              <span v-if="a.created_at" class="news-fav-time">{{ a.created_at.slice(0, 10) }} 收藏</span>
+            </div>
+
+            <div class="article-fav-title" @click="openArticleSource(a)">
+              {{ a.doc_title }}
+            </div>
+            <p v-if="a.snippet" class="news-fav-summary">{{ a.snippet }}</p>
+
+            <div v-if="articleEditingKey === a.key" class="article-note-editor">
+              <el-input
+                v-model="articleNoteDraft"
+                type="textarea"
+                :rows="2"
+                maxlength="500"
+                placeholder="记录适用业务场景或合规备注"
+              />
+              <div class="note-box-actions">
+                <el-button size="small" @click="articleEditingKey = null">取消</el-button>
+                <el-button size="small" type="primary" :loading="articleNoteSaving" @click="saveArticleNote(a)">
+                  保存
+                </el-button>
+              </div>
+            </div>
+            <div v-else-if="a.note" class="fav-note-chip" style="margin-top: 8px">
+              <span class="fav-note-label">笔记</span>
+              <span class="fav-note-text">{{ a.note }}</span>
+            </div>
+
+            <div class="news-fav-foot">
+              <div class="news-fav-actions">
+                <el-button size="small" type="primary" plain :icon="ChatDotRound" @click="askWithArticleFavorite(a)">
+                  针对此条文提问
+                </el-button>
+                <el-button size="small" plain :icon="Link" @click="openArticleSource(a)">
+                  查看原文
+                </el-button>
+              </div>
+              <div class="news-fav-right">
+                <el-button size="small" link type="primary" :icon="EditPen" @click="startEditArticleNote(a)">
+                  {{ a.note ? '改笔记' : '记笔记' }}
+                </el-button>
+                <el-button size="small" link type="danger" :icon="Delete" @click="removeArticleFavorite(a)">
+                  取消
+                </el-button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div v-if="articleTotal > articleSize" class="pagination">
+          <el-pagination
+            background
+            layout="total, prev, pager, next"
+            :total="articleTotal"
+            :page-size="articleSize"
+            v-model:current-page="articlePage"
+            @current-change="loadArticleFavorites"
+          />
         </div>
       </template>
     </template>
@@ -899,7 +1124,8 @@ onMounted(() => {
 .pill.active {
   background: var(--primary);
   border-color: var(--primary);
-  color: #fff;
+  color: var(--primary-ink);
+  font-weight: 600;
 }
 
 /* 问答收藏左右两栏 */
@@ -1261,6 +1487,23 @@ onMounted(() => {
 .news-fav-title:hover {
   color: var(--primary);
   text-decoration: underline;
+}
+
+.article-fav-title {
+  margin-top: 9px;
+  color: var(--text-1);
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.article-fav-title:hover {
+  color: var(--primary);
+}
+
+.article-note-editor {
+  margin-top: 10px;
 }
 
 .news-fav-summary {

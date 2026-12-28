@@ -124,11 +124,30 @@ class Settings(BaseSettings):
 
     # ---------------------------------------------------------------- 5. Rerank
     rerank_enabled: bool = False
+    rerank_provider: str = "local"  # local / api / race
     rerank_model: str = "BAAI/bge-reranker-base"
+    rerank_quantize: bool = True  # CPU 动态 int8 量化（加速 3~5x）
+    rerank_max_length: int = 160  # 精排截断长度（160 tokens 兼顾条文核心句与 CPU 延迟）
     rerank_min_score: float = 0.35
     rerank_top_n: int = 5
-    # 重排前先多取候选：融合排序的 Top-5 容易漏召回，而正确条文通常仍在 Top-20 中。
-    rerank_candidate_top_k: int = 20
+    # 重排前先多取候选：默认 6 条，配合 max_length=160 将 CPU 精排压至 ~0.5s
+    rerank_candidate_top_k: int = 6
+    # 条件触发重排（方案 A）：初检高置信或结构化线索精确命中时 0ms 跳过，
+    # 仅对口语问/分数焦灼的候选池触发重排
+    rerank_conditional_enabled: bool = True
+    rerank_skip_vector_sim: float = 0.68
+    rerank_skip_min_score_norm: float = 0.015
+    rerank_skip_margin_ratio: float = 0.15
+    # 并行竞速（RERANK_PROVIDER=race）本地启动延迟：0 = 本地与云端严格同时开跑；
+    # >0 = 云端超时该毫秒数后再补发本地（类似 LLM 延迟对冲，高并发时可省 CPU）
+    rerank_race_local_delay_ms: int = 0
+    rerank_api_url: str = ""
+    rerank_api_key: str = ""
+    rerank_api_model: str = "BAAI/bge-reranker-v2-m3"
+    rerank_api_timeout: int = 5
+    # 云端重排独立分数下限：bge-reranker-v2-m3 的 sigmoid 分布更尖锐，
+    # 口语提问对法规原文的相关条文得分常在 0.12~0.30（无关项通常 <0.05）
+    rerank_api_min_score: float = 0.10
 
     # ---------------------------------------------------------------- 6. 检索
     vector_top_k: int = 20
@@ -146,6 +165,9 @@ class Settings(BaseSettings):
     rrf_ref: float = 0.0164  # K=60 时单通道首名 1/(60+1)，避免正确命中被归一化为低分
     retrieval_min_score: float = 0.30
     qa_min_vector_similarity: float = Field(0.0, ge=0.0, le=1.0)
+    # 多路扩展稀释 RRF score_norm 时的语义直通保护：若候选池最高向量余弦 ≥ 该阈值，
+    # 不在前置阶段一刀切拒答，交由下游 LLM 与 coverage 覆盖度检测做精确裁决。
+    qa_pre_refuse_bypass_vector_sim: float = Field(0.58, ge=0.0, le=1.0)
 
     # -------------------------------------------------- 6.1 拒答后的「无覆盖」识别（docs/05 §5.1）
     # 模型已明确拒答时，判断「库里根本没有这个主题」还是「有相关条文但没答上」。
@@ -207,6 +229,9 @@ class Settings(BaseSettings):
     # 扩展竞速等待：3B 模型扩展实测普遍 >1s，350ms 几乎必然超时，
     # 降到 150ms 把纯等待压掉 200ms；超时后扩展仍在后台补写缓存。
     query_expansion_race_ms: int = 0
+    # 纯异步补缓存模式：先 0ms 查本地/SQLite 扩展缓存，命中即用；未命中时不阻塞当前首字，
+    # 直接在后台执行扩展并写入缓存供下次提问复用。
+    query_expansion_async_only: bool = False
 
     # P0 一致性：答案级缓存（SQLite）。同键（问题+库+参数+Prompt 版本+模型+索引指纹）
     # 直接回放答案与引用，不再调用 LLM/检索，重复提问首字≈0；只缓存自包含问题。

@@ -519,6 +519,31 @@ def clear_answers(include_frequency: bool = False) -> Dict[str, int]:
     return {"answers_deleted": int(ans), "frequency_deleted": int(freq)}
 
 
+def invalidate_on_kb_change(reason: str = "") -> Dict[str, int]:
+    """文档/知识点变更时联动清理旧问答答案缓存（保留 L0 高频问题统计）。"""
+    from app.rag import semantic_cache
+
+    exact_deleted = 0
+    semantic_deleted = 0
+    try:
+        res = clear_answers(include_frequency=False)
+        exact_deleted = int(res.get("answers_deleted", 0))
+    except Exception as exc:
+        logger.debug("知识库变更清理精确缓存失败({}): {}", reason, exc)
+    try:
+        semantic_deleted = int(semantic_cache.clear() or 0)
+    except Exception as exc:
+        logger.debug("知识库变更清理语义缓存失败({}): {}", reason, exc)
+    if exact_deleted or semantic_deleted:
+        logger.info(
+            "知识库变更触发问答缓存失效({})：exact={} semantic={}",
+            reason or "kb_change",
+            exact_deleted,
+            semantic_deleted,
+        )
+    return {"exact_deleted": exact_deleted, "semantic_deleted": semantic_deleted}
+
+
 def stats() -> Dict[str, int]:
     """缓存规模（健康检查 / 报告用）。"""
     conn = _connect()

@@ -183,6 +183,9 @@ class DocumentService:
                 setattr(doc, key, value)
         doc.updated_at = now()
         db.commit()
+        from app.rag import cache as answer_cache
+
+        answer_cache.invalidate_on_kb_change(f"document_update:{doc_id}")
         return self.detail(db, doc_id)
 
     def fulltext(self, db: Session, doc_id: int) -> dict:
@@ -290,6 +293,9 @@ class DocumentService:
             doc.status = DocStatus.archived.value
             doc.updated_at = now()
         db.commit()
+        from app.rag import cache as answer_cache
+
+        answer_cache.invalidate_on_kb_change(f"document_delete:{doc_id}")
         return {
             "document_id": doc_id,
             "deleted_chunks": int(chunk_count),

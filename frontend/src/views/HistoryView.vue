@@ -882,7 +882,8 @@ onMounted(() => load(true))
 .pill.active {
   background: var(--primary);
   border-color: var(--primary);
-  color: #fff;
+  color: var(--primary-ink);
+  font-weight: 600;
 }
 
 .date-picker {
@@ -1189,7 +1190,7 @@ onMounted(() => load(true))
 
 .user-badge {
   background: var(--primary);
-  color: #fff;
+  color: var(--primary-ink);
 }
 
 .ai-badge {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, type Component } from 'vue'
+import { computed, onMounted, reactive, ref, watch, type Component } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
@@ -21,7 +21,8 @@ import {
   SwitchButton,
   TrendCharts,
 } from '@element-plus/icons-vue'
-import { authApi } from './api'
+import { authApi, statsApi } from './api'
+import type { NavBadges } from './types'
 import { useAuthStore } from './stores/auth'
 import { useKbStore } from './stores/kb'
 
@@ -69,6 +70,70 @@ function toggleNav() {
 function isActive(n: NavItem): boolean {
   return route.path === n.base || route.path.startsWith(`${n.base}/`)
 }
+
+// ---------------------------------------------------------------- 侧边栏提醒徽标
+const badges = ref<NavBadges | null>(null)
+const feedbackSeenKey = computed(() => `lexfin_fb_seen_at_${auth.user?.id || 'anon'}`)
+const feedbackSeenAt = ref('')
+
+function syncSeenFromStorage() {
+  feedbackSeenAt.value = localStorage.getItem(feedbackSeenKey.value) || ''
+}
+
+function markMyFeedbackSeen(ts?: string | null) {
+  const stamp = ts || badges.value?.my_latest_reply_at || new Date().toISOString()
+  feedbackSeenAt.value = stamp
+  localStorage.setItem(feedbackSeenKey.value, stamp)
+}
+
+const hasNewFeedbackReply = computed(() => {
+  const latest = badges.value?.my_latest_reply_at
+  if (!latest) return false
+  if (!feedbackSeenAt.value) return true
+  return latest > feedbackSeenAt.value
+})
+
+async function loadBadges() {
+  if (!auth.isLoggedIn) {
+    badges.value = null
+    return
+  }
+  syncSeenFromStorage()
+  try {
+    badges.value = await statsApi.badges()
+    if (route.name === 'my-feedback' && badges.value?.my_latest_reply_at) {
+      markMyFeedbackSeen(badges.value.my_latest_reply_at)
+    }
+  } catch {
+    /* 徽标为非关键提示，失败静默忽略 */
+  }
+}
+
+watch(
+  () => route.fullPath,
+  () => {
+    if (!auth.isLoggedIn || route.name === 'login') return
+    if (route.name === 'my-feedback') {
+      markMyFeedbackSeen()
+    }
+    void loadBadges()
+  },
+)
+
+watch(
+  () => auth.user?.id,
+  () => {
+    syncSeenFromStorage()
+    if (auth.isLoggedIn) void loadBadges()
+    else badges.value = null
+  },
+)
+
+onMounted(() => {
+  if (auth.isLoggedIn && route.name !== 'login') {
+    void loadBadges()
+  }
+})
 
 async function handleLogout() {
   await auth.logout()
@@ -121,7 +186,7 @@ if (auth.isLoggedIn) kbStore.ensureLoaded()
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path d="M5 4.5C5 3.67 5.67 3 6.5 3H19v15.5H6.5A1.5 1.5 0 0 0 5 20V4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
             <path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H19v4H6.5A1.5 1.5 0 0 1 5 19.5v-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-            <path d="M9 8.5h6M9 12h4.2" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M9 8.5h6M9 12h4.2" stroke="#D8AE62" stroke-width="1.8" stroke-linecap="round" />
           </svg>
         </div>
         <div v-if="!collapsed" class="brand-text">
@@ -146,6 +211,16 @@ if (auth.isLoggedIn) kbStore.ensureLoaded()
           >
             <el-icon class="nav-icon"><component :is="n.icon" /></el-icon>
             <span v-if="!collapsed" class="nav-text">{{ n.label }}</span>
+            <span
+              v-if="n.name === 'feedback' && (badges?.pending_feedback_total || 0) > 0"
+              class="nav-badge warn"
+              :title="`待处理反馈 ${badges?.pending_feedback_total} 条`"
+            >{{ (badges?.pending_feedback_total || 0) > 99 ? '99+' : badges?.pending_feedback_total }}</span>
+            <span
+              v-else-if="n.name === 'my-feedback' && hasNewFeedbackReply"
+              class="nav-dot"
+              title="管理员有新的反馈回复"
+            ></span>
           </router-link>
         </template>
       </nav>
@@ -197,3 +272,45 @@ if (auth.isLoggedIn) kbStore.ensureLoaded()
     </el-dialog>
   </div>
 </template>
+
+<style scoped>
+.nav-item {
+  position: relative;
+}
+
+.nav-badge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.nav-badge.warn {
+  background: var(--primary);
+  color: var(--primary-ink);
+  border-radius: 4px;
+}
+
+.nav-dot {
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.nav-collapsed .nav-badge,
+.nav-collapsed .nav-dot {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  margin-left: 0;
+}
+</style>

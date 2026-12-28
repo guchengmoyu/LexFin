@@ -242,11 +242,21 @@ onMounted(load)
         <template v-else>
           <div class="metric-card clickable" title="查看问答历史" @click="router.push({ name: 'history' })">
             <div class="metric-num">{{ data.my_question_count }}</div>
-            <div class="metric-label">我的提问（今日 {{ data.my_question_today }}）</div>
+            <div class="metric-label">我的提问（今日 {{ data.my_question_today }} · {{ data.my_session_count ?? 0 }} 会话）</div>
           </div>
-          <div class="metric-card clickable" title="查看我的收藏" @click="router.push({ name: 'favorites' })">
+          <div class="metric-card clickable highlight" title="查看我的收藏" @click="router.push({ name: 'favorites' })">
             <div class="metric-num">{{ data.my_favorite_count }}</div>
-            <div class="metric-label">我的收藏</div>
+            <div class="metric-label">
+              我的收藏（问答 {{ data.my_favorite_qa_count ?? 0 }} · 条文 {{ data.my_favorite_article_count ?? 0 }} · 资讯 {{ data.my_favorite_news_count ?? 0 }}）
+            </div>
+          </div>
+          <div class="metric-card clickable" title="查看反馈处理进度" @click="router.push({ name: 'my-feedback' })">
+            <div class="metric-num">{{ data.my_feedback_handled ?? 0 }}</div>
+            <div class="metric-label">已回复反馈（待处理 {{ data.my_feedback_open ?? 0 }}）</div>
+          </div>
+          <div class="metric-card clickable" title="前往检索条文" @click="router.push({ name: 'search' })">
+            <div class="metric-num">{{ data.document_count ?? 0 }}</div>
+            <div class="metric-label">可查制度文档（{{ data.knowledge_point_count ?? 0 }} 知识点）</div>
           </div>
         </template>
       </div>
@@ -281,12 +291,12 @@ onMounted(load)
           >
             <defs>
               <linearGradient id="trendQaFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.24" />
-                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.02" />
+                <stop offset="0%" stop-color="#d8ae62" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#d8ae62" stop-opacity="0.02" />
               </linearGradient>
               <linearGradient id="trendFavFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.20" />
-                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.02" />
+                <stop offset="0%" stop-color="#83bfa0" stop-opacity="0.24" />
+                <stop offset="100%" stop-color="#83bfa0" stop-opacity="0.02" />
               </linearGradient>
             </defs>
 
@@ -298,7 +308,7 @@ onMounted(load)
                   :x2="CHART.width - CHART.right"
                   :y1="yAt(tick)"
                   :y2="yAt(tick)"
-                  stroke="#e8edf5"
+                  stroke="#31403a"
                   :stroke-dasharray="tick === 0 ? undefined : '3 5'"
                 />
                 <text
@@ -328,7 +338,7 @@ onMounted(load)
             <path
               :d="chartPaths.favLine"
               fill="none"
-              stroke="#f59e0b"
+              stroke="#83bfa0"
               stroke-width="2.4"
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -336,7 +346,7 @@ onMounted(load)
             <path
               :d="chartPaths.qaLine"
               fill="none"
-              stroke="#3b82f6"
+              stroke="#d8ae62"
               stroke-width="2.6"
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -360,7 +370,7 @@ onMounted(load)
                 :x2="hoverX"
                 :y1="CHART.top"
                 :y2="plotBottom"
-                stroke="#94a3b8"
+                stroke="#5a7566"
                 stroke-width="1"
                 stroke-dasharray="4 4"
               />
@@ -368,25 +378,25 @@ onMounted(load)
                 :cx="hoverX"
                 :cy="yAt(hoverPoint.favorites)"
                 r="6.5"
-                fill="#fff"
-                stroke="#f59e0b"
+                fill="#111816"
+                stroke="#83bfa0"
                 stroke-width="2.2"
               />
               <circle
                 :cx="hoverX"
                 :cy="yAt(hoverPoint.questions)"
                 r="4.5"
-                fill="#3b82f6"
-                stroke="#fff"
+                fill="#d8ae62"
+                stroke="#111816"
                 stroke-width="1.8"
               />
               <g :transform="`translate(${tooltipPosition.x}, ${tooltipPosition.y})`">
-                <rect width="178" height="80" rx="9" fill="#fff" stroke="#dbe3ef" class="trend-tip-box" />
+                <rect width="178" height="80" rx="6" fill="#22302b" stroke="#42564e" class="trend-tip-box" />
                 <text x="14" y="22" class="trend-tip-date">{{ hoverPoint.date }}</text>
-                <circle cx="17" cy="42" r="4" fill="#3b82f6" />
+                <circle cx="17" cy="42" r="4" fill="#d8ae62" />
                 <text x="28" y="46" class="trend-tip-text">问答数量</text>
                 <text x="164" y="46" text-anchor="end" class="trend-tip-value">{{ hoverPoint.questions }} 次</text>
-                <circle cx="17" cy="63" r="4" fill="#f59e0b" />
+                <circle cx="17" cy="63" r="4" fill="#83bfa0" />
                 <text x="28" y="67" class="trend-tip-text">收藏数量</text>
                 <text x="164" y="67" text-anchor="end" class="trend-tip-value">{{ hoverPoint.favorites }} 次</text>
               </g>
@@ -436,23 +446,67 @@ onMounted(load)
         </div>
       </div>
 
-      <!-- 非管理员：只展示个人学习动态，不展示全站知识库/文档/知识点规模与分布 -->
-      <div v-else class="panel">
-        <h3 class="panel-title">我的最近问答</h3>
-        <el-empty v-if="!data.recent_sessions?.length" description="还没有问答记录，去提一个问题吧" :image-size="60" />
-        <div v-for="s in data.recent_sessions" :key="s.session_no" class="recent-item">
-          <div class="recent-main">
-            <div class="recent-title">{{ s.title || '未命名会话' }}</div>
-            <div class="recent-meta">
-              <span>{{ s.last_active_at || '—' }}</span>
-              <span>{{ s.message_count }} 条消息</span>
+      <!-- 非管理员：个人学习动态双栏（最近问答 + 最近收藏与制度领域入口） -->
+      <div v-else class="split-layout">
+        <div class="panel">
+          <div class="panel-head-row">
+            <h3 class="panel-title" style="margin: 0">我的最近问答</h3>
+            <el-button link type="primary" size="small" @click="router.push({ name: 'history' })">全部历史 →</el-button>
+          </div>
+          <el-empty v-if="!data.recent_sessions?.length" description="还没有问答记录，去提一个问题吧" :image-size="60">
+            <el-button type="primary" size="small" @click="router.push({ name: 'chat' })">发起提问</el-button>
+          </el-empty>
+          <div v-for="s in data.recent_sessions" :key="s.session_no" class="recent-item">
+            <div class="recent-main">
+              <div class="recent-title">{{ s.title || '未命名会话' }}</div>
+              <div class="recent-meta">
+                <span>{{ s.last_active_at || '—' }}</span>
+                <span>{{ s.message_count }} 条消息</span>
+              </div>
+            </div>
+            <el-button
+              size="small"
+              plain
+              @click="router.push({ name: 'chat-session', params: { sessionNo: s.session_no } })"
+            >续聊</el-button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head-row">
+            <h3 class="panel-title" style="margin: 0">最近收藏与制度检索</h3>
+            <el-button link type="primary" size="small" @click="router.push({ name: 'favorites' })">我的收藏 →</el-button>
+          </div>
+          <el-empty v-if="!data.recent_favorites?.length" description="还没有收藏内容，可收藏高价值问答、条文或资讯" :image-size="56" />
+          <div v-for="(fav, idx) in data.recent_favorites" :key="idx" class="recent-item clickable" @click="router.push({ name: 'favorites' })">
+            <div class="recent-main">
+              <div class="recent-title">
+                <el-tag size="small" :type="fav.kind === 'qa' ? 'primary' : fav.kind === 'article' ? 'success' : 'warning'" style="margin-right: 6px">
+                  {{ fav.kind === 'qa' ? '问答' : fav.kind === 'article' ? '条文' : '资讯' }}
+                </el-tag>
+                {{ fav.title }}
+              </div>
+              <div class="recent-meta">
+                <span>{{ fav.created_at || '—' }}</span>
+              </div>
             </div>
           </div>
-          <el-button
-            size="small"
-            plain
-            @click="router.push({ name: 'chat-session', params: { sessionNo: s.session_no } })"
-          >查看</el-button>
+
+          <div v-if="data.category_distribution?.length" class="user-cat-box">
+            <div class="user-cat-label">按监管条线检索条文</div>
+            <div class="user-cat-pills">
+              <button
+                v-for="c in data.category_distribution"
+                :key="c.category"
+                type="button"
+                class="user-cat-pill"
+                @click="router.push({ name: 'search', query: { category: c.category } })"
+              >
+                <span>{{ CATEGORY_LABEL[c.category] || c.category }}</span>
+                <b>{{ c.kps }}</b>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </template>
@@ -577,11 +631,11 @@ onMounted(load)
 }
 
 .trend-legend-dot.qa {
-  background: #3b82f6;
+  background: #d8ae62;
 }
 
 .trend-legend-dot.fav {
-  background: #f59e0b;
+  background: #83bfa0;
 }
 
 .trend-chart {
@@ -598,28 +652,28 @@ onMounted(load)
 
 .trend-axis-label {
   font-size: 12px;
-  fill: #94a3b8;
+  fill: #7a8a80;
 }
 
 .trend-tip-box {
-  filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.12));
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
 }
 
 .trend-tip-date {
   font-size: 12px;
   font-weight: 600;
-  fill: #334155;
+  fill: #eef1ea;
 }
 
 .trend-tip-text {
   font-size: 12px;
-  fill: #64748b;
+  fill: #a3b0a8;
 }
 
 .trend-tip-value {
   font-size: 12px;
   font-weight: 600;
-  fill: #1e293b;
+  fill: #d8ae62;
 }
 
 .trend-empty {
@@ -627,5 +681,53 @@ onMounted(load)
   text-align: center;
   font-size: 12.5px;
   color: var(--text-3);
+}
+
+.panel-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.user-cat-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.user-cat-label {
+  font-size: 12px;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+
+.user-cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.user-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.user-cat-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.user-cat-pill b {
+  color: var(--primary);
 }
 </style>

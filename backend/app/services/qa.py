@@ -41,7 +41,7 @@ from app.rag.prompt import (
     build_refusal_answer,
     effective_prompt_version,
 )
-from app.rag.query_expansion import expand_queries, should_expand
+from app.rag.query_expansion import expand_queries, get_cached_expansions, should_expand
 from app.rag.query_rewriter import (
     PRONOUNS,
     analyze,
@@ -52,7 +52,7 @@ from app.rag.query_rewriter import (
 )
 from app.rag.smalltalk import detect_smalltalk
 from app.rag.retriever.hybrid_retriever import hybrid_retriever
-from app.rag.retriever.reranker import rerank
+from app.rag.retriever.reranker import arerank, rerank
 from app.rag.subcategories import RouteDecision, route_question
 from app.rag.types import Citation, RetrievedItem
 from app.services.stats import stats_service
@@ -337,6 +337,15 @@ class QaService:
         # 后台扩展会和答案生成抢同一个模型，反而把首字拖慢 0.5~1s。
         if race_ms <= 0:
             return []
+        # 纯异步非阻塞模式（方案 A）：先 0ms 读缓存，命中即用；未命中立即后台补缓存、不拖慢首字
+        if getattr(settings, "query_expansion_async_only", False):
+            cached = get_cached_expansions(question)
+            if cached is not None:
+                return cached
+            task = asyncio.ensure_future(expand_queries(question, llm))
+            task.add_done_callback(_consume_expansion_task)
+            logger.debug("检索式扩展走纯异步后台补缓存（0ms 阻塞）")
+            return None
         task = asyncio.ensure_future(expand_queries(question, llm))
         try:
             return await asyncio.wait_for(asyncio.shield(task), race_ms / 1000)
@@ -484,16 +493,17 @@ class QaService:
                     ):
                         yield event
                     return
-        # 首 token 优化 ④（预编码）：把「要检索的那条问题」的向量编码提前到扩展竞速之前，
-        # 与竞速等待重叠。encode_queries 自带 LRU 缓存，检索阶段编码同一条问题直接命中，
-        # 于是 bge 编码（实测 bge-large-zh CPU 单条约 700ms）不再串在竞速之后。
-        # 必须放在多轮改写之后：改写会换掉 query_info.effective_query，提前编码会打不中。
-        # keyword 模式不做向量检索，不预编码。
+        # 首 token 优化 ④（预编码）：若尚未在语义缓存阶段完成向量编码，则把当前查询提前放到
+        # 线程池编码（与扩展竞速重叠）；若语义缓存阶段已编过同问，encode_queries 命中归一化 LRU 直接 0ms。
         encode_task: Optional[asyncio.Future] = None
         if mode in ("hybrid", "vector"):
-            encode_task = asyncio.ensure_future(
-                asyncio.to_thread(encode_queries, [query_info.effective_query])
-            )
+            if semantic_vector is not None and not needs_rw:
+                # 语义缓存查询已编好当前问的向量且写入 LRU，跳过重复任务调度
+                encode_task = None
+            else:
+                encode_task = asyncio.ensure_future(
+                    asyncio.to_thread(encode_queries, [query_info.effective_query])
+                )
         # ②' 检索式扩展竞速（首 token 优化 ②）：竞速最多等 query_expansion_race_ms（默认
         # 200ms），超时就用原问题单路检索先把答案吐出来；扩展在后台继续跑并写进 L2 持久化
         # 缓存，下一次同问/相近问题即可命中。
@@ -568,9 +578,16 @@ class QaService:
             return
         latency["retrieve"] = int((time.perf_counter() - t_retrieve) * 1000)
 
-        # ④ 重排（一期为按分截断）
+        # ④ 重排（支持条件门控 / 本地轻量 / 云端 API / 本地+云端并行竞速）
         t_rerank = time.perf_counter()
-        items = rerank(query_info.effective_query, items, requested_top_k)
+        items, rerank_winner = await arerank(
+            query_info.effective_query,
+            items,
+            requested_top_k,
+            query_info=query_info,
+        )
+        if settings.rerank_enabled:
+            latency["rerank_winner"] = rerank_winner
         if comparison_terms(question):
             direct = [i for i in items if i.comparison_rank]
             if len({i.document_id for i in direct}) >= 2:
@@ -1211,14 +1228,22 @@ class QaService:
         threshold = settings.qa_min_vector_similarity
         if threshold > 0 and not any(item.keyword_rank is not None for item in items):
             similarities = [item.vector_similarity for item in items if item.vector_similarity is not None]
-            if not similarities or max(similarities) < threshold:
+            if similarities and max(similarities) < threshold:
                 return build_refusal_answer(question)
-        # 用归一化分（score_norm）比较：原始 score 随检索路数（检索式扩展缓存冷热）线性
-        # 放大，热问时会凭空越过拒答门槛（同 docs/05 §9 的漂移问题）。
-        normalized_top1 = (items[0].score_norm or items[0].score) / (
-            settings.rrf_ref or 0.03
-        )
+        # 用归一化分（score_norm）最大值比较：
+        # 1) 原始 score 随检索路数（检索式扩展缓存冷热）线性放大，热问时会凭空越过拒答门槛；
+        # 2) 开启 Reranker 后，语义最准但 RRF 排名靠后的条文会被提到 items[0]，
+        #    只看 items[0] 会因重排提权反而触发误拒答，故取候选池 max（与 scorer.py 一致）。
+        rrf_ref = settings.rrf_ref or 0.0164
+        best_fusion = max((it.score_norm or it.score) for it in items)
+        normalized_top1 = best_fusion / rrf_ref
         if normalized_top1 < settings.retrieval_min_score:
+            # 多路扩展查询各通道发散时，单条证据的 score_norm 会被全部权重和稀释；
+            # 若向量通道已达到强语义命中阈值，不在此硬拒答，交由下游 LLM + coverage 精确裁决。
+            bypass_sim = float(getattr(settings, "qa_pre_refuse_bypass_vector_sim", 0.58))
+            sims = [it.vector_similarity for it in items if it.vector_similarity is not None]
+            if bypass_sim > 0 and sims and max(sims) >= bypass_sim:
+                return None
             return build_refusal_answer(question)
         return None
 
@@ -1363,7 +1388,7 @@ class QaService:
         semantic_hit = None
         try:
             if semantic_cache.has_entries(cache_scope):
-                semantic_vector = encode_queries([normalized])[0]
+                semantic_vector = (await asyncio.to_thread(encode_queries, [normalized]))[0]
                 # 第一档：余弦相似度 ≥ threshold（默认 0.80）→ 高置信直接回放
                 semantic_hit = semantic_cache.lookup(cache_scope, normalized, semantic_vector)
                 # 第二档（verify 开启时）：0.72~0.80 粗筛后由 LLM 轻量复核语义等价性

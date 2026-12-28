@@ -192,7 +192,23 @@ def analyze(question: str) -> QueryInfo:
 # --------------------------------------------------------------------------- #
 #  多轮指代改写（docs/05 §2.3，P1 默认开启）
 # --------------------------------------------------------------------------- #
-PRONOUNS = ("它", "这个", "该", "上述", "这条", "那", "其", "这些", "那些")
+PRONOUNS = ("它", "这个", "该", "上述", "这条", "那", "其", "这些", "那些", "前者", "后者", "两者", "二者")
+
+# 明显承接上一轮上下文的追问线索词
+FOLLOWUP_CUES = (
+    "还有呢", "还有哪些", "除此之外", "另外呢", "具体呢", "详细说说",
+    "那如果", "那怎么", "怎么罚", "罚多少", "怎么算", "要多久",
+    "有例外吗", "有哪些例外", "为什么呢", "区别呢", "标准呢", "要求呢",
+)
+
+# 自包含问题的明确制度/主体/术语锚点：命中说明用户已自带完整主题，多轮中无需再花 0.5~1s 调 LLM 改写
+_SELF_CONTAINED_SUBJECT_RE = re.compile(
+    r"(?:银行|保险|证券|基金|私募|信托|理财|上市公司|金融机构|贷款|债券|股票|存款|"
+    r"反洗钱|资本充足率|流动性|LCR|大额风险暴露|关联交易|适当性|消费者|非法集资|"
+    r"托管|融资融券|内幕交易|净资本|偿付能力|拨备|不良贷款|杠杆率|准备金|信息披露|"
+    r"办法|条例|规定|细则|指引|通知|公告|法|第[一二三四五六七八九十百零〇\d]+条)",
+    re.IGNORECASE,
+)
 
 REWRITE_PROMPT = """下面是用户与助手的对话历史，以及用户的最新提问。
 若最新提问包含指代或省略，请改写为一个不依赖上下文、可独立用于检索的完整问题；
@@ -205,11 +221,28 @@ REWRITE_PROMPT = """下面是用户与助手的对话历史，以及用户的最
 
 
 def need_rewrite(question: str, has_history: bool) -> bool:
-    """触发条件：会话内有历史且提问 < 25 字，或包含指代词（docs/05 §2.3）。"""
+    """触发条件（首字优化）：仅对真正依赖上下文的追问触发多轮改写，避免独立提问白耗 0.5~1s。
+
+    触发情形：
+    1. 含指代词（它/该/上述/这/那/其/前者/后者等）；
+    2. 含明显承接追问词（还有哪些/除此之外/怎么罚/要多久等）或以「呢」结尾的短追问；
+    3. 去标点后 ≤10 字且不含明确制度/金融主体词（如「罚则是什么」「期限多久」）。
+    """
     if not settings.multi_turn_enabled or not has_history:
         return False
-    q = question or ""
-    return len(q) < 25 or any(p in q for p in PRONOUNS)
+    q = (question or "").strip()
+    if not q:
+        return False
+    if any(p in q for p in PRONOUNS):
+        return True
+    if any(cue in q for cue in FOLLOWUP_CUES):
+        return True
+    stripped = q.rstrip("？?。！!；;，, ")
+    if stripped.endswith("呢") and len(stripped) <= 14:
+        return True
+    if len(stripped) <= 10 and not _SELF_CONTAINED_SUBJECT_RE.search(stripped):
+        return True
+    return False
 
 
 async def rewrite(

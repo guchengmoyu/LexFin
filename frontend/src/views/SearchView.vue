@@ -2,8 +2,8 @@
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Search, Download, Document } from '@element-plus/icons-vue'
-import { retrieveApi, documentApi } from '../api'
+import { Search, Download, Document, ChatDotRound, Star, StarFilled } from '@element-plus/icons-vue'
+import { retrieveApi, documentApi, articleFavoriteApi } from '../api'
 import { useKbStore } from '../stores/kb'
 import type { DocFulltext, PdfPageView, PdfRect, SearchHit } from '../types'
 
@@ -37,6 +37,67 @@ const TIMELINESS: Record<string, { label: string; type: TagType }> = {
 // 长条文默认折叠，点「展开全文」原地渲染全文，再点收起。
 const EXPAND_CHUNK_PAGE_SIZE = 20 // 与 DocumentDetailView 默认每页切片数保持一致
 const expanded = reactive<Record<string, boolean>>({})
+const favKeys = ref<Set<string>>(new Set())
+
+function articleFavKey(it: SearchHit): string {
+  return `${it.source_type}:${it.source_id}`
+}
+
+function isArticleFavorited(it: SearchHit): boolean {
+  return favKeys.value.has(articleFavKey(it))
+}
+
+async function loadArticleFavKeys() {
+  try {
+    const res = await articleFavoriteApi.keys()
+    favKeys.value = new Set(res.keys || [])
+  } catch {
+    /* 忽略收藏态加载失败 */
+  }
+}
+
+async function toggleArticleFavorite(it: SearchHit) {
+  const key = articleFavKey(it)
+  try {
+    if (favKeys.value.has(key)) {
+      await articleFavoriteApi.remove(it.source_type, it.source_id)
+      const next = new Set(favKeys.value)
+      next.delete(key)
+      favKeys.value = next
+      ElMessage.success('已取消条文收藏')
+    } else {
+      await articleFavoriteApi.add({
+        source_type: it.source_type,
+        source_id: it.source_id,
+        document_id: it.document_id ?? null,
+        doc_title: it.doc_title || it.title || `条目 #${it.source_id}`,
+        doc_no: it.doc_no ?? null,
+        article_no: it.article_no ?? null,
+        page_no: it.page_no ?? null,
+        category: it.category ?? null,
+        timeliness: it.timeliness ?? null,
+        snippet: (it.content || it.snippet || '').slice(0, 900),
+      })
+      const next = new Set(favKeys.value)
+      next.add(key)
+      favKeys.value = next
+      ElMessage.success('已加入「我的收藏 → 条文收藏」')
+    }
+  } catch (e: any) {
+    ElMessage.error(e?.message || '操作失败')
+  }
+}
+
+function askWithArticle(it: SearchHit) {
+  const title = it.doc_title || it.title || '该金融制度'
+  const art = it.article_no ? ` ${it.article_no}` : ''
+  const excerpt = (it.snippet || '').replace(/\s+/g, ' ').trim().slice(0, 140)
+  const prompt = excerpt
+    ? `请结合现行金融监管要求，详细解读《${title}》${art}的核心规定与合规要点（条文摘录：${excerpt}）`
+    : `请结合现行金融监管要求，详细解读《${title}》${art}的核心规定与合规要点。`
+  docDlg.value = false
+  router.push({ name: 'chat', query: { q: prompt } })
+}
 
 function hitKey(it: SearchHit) {
   return `${it.source_type}-${it.source_id}`
@@ -319,6 +380,7 @@ async function openFulltext(it: SearchHit) {
 kbStore.ensureLoaded()
 
 onMounted(() => {
+  void loadArticleFavKeys()
   // 支持 ?q= 直达检索；?category= 用于从概览的分类分布跳转
   const qs = (route.query.q as string) || ''
   const cat = (route.query.category as string) || ''
@@ -398,6 +460,13 @@ onMounted(() => {
           <span v-if="it.vector_rank != null">向量 #{{ it.vector_rank }}</span>
           <span v-if="it.keyword_rank != null">关键词 #{{ it.keyword_rank }}</span>
           <span>得分 {{ it.score }}</span>
+          <el-button link type="primary" :icon="ChatDotRound" @click.stop="askWithArticle(it)">针对此条文提问</el-button>
+          <el-button
+            link
+            :type="isArticleFavorited(it) ? 'warning' : 'primary'"
+            :icon="isArticleFavorited(it) ? StarFilled : Star"
+            @click.stop="toggleArticleFavorite(it)"
+          >{{ isArticleFavorited(it) ? '已收藏' : '收藏条文' }}</el-button>
           <el-button v-if="it.document_id" link type="primary" :icon="Document" @click.stop="openFulltext(it)">查看全文</el-button>
           <el-button v-if="it.document_id" link type="primary" :icon="Download" @click.stop="download(it)">下载原文</el-button>
         </div>
@@ -425,13 +494,31 @@ onMounted(() => {
             <span class="source-dialog-title-main">原文定位</span>
             <span v-if="docHit" class="source-dialog-title-sub">[{{ docHit.rank }}] {{ sourceDocHeading }}</span>
           </div>
-          <el-button
-            v-if="isPdfDocument && docViewMode === 'text'"
-            link
-            type="primary"
-            class="source-mode-toggle"
-            @click="showPdfView"
-          >查看 PDF 原页</el-button>
+          <div class="source-dialog-actions">
+            <el-button
+              v-if="docHit"
+              size="small"
+              type="primary"
+              plain
+              :icon="ChatDotRound"
+              @click="askWithArticle(docHit)"
+            >针对此条文提问</el-button>
+            <el-button
+              v-if="docHit"
+              size="small"
+              :type="isArticleFavorited(docHit) ? 'warning' : 'default'"
+              plain
+              :icon="isArticleFavorited(docHit) ? StarFilled : Star"
+              @click="toggleArticleFavorite(docHit)"
+            >{{ isArticleFavorited(docHit) ? '已收藏' : '收藏' }}</el-button>
+            <el-button
+              v-if="isPdfDocument && docViewMode === 'text'"
+              link
+              type="primary"
+              class="source-mode-toggle"
+              @click="showPdfView"
+            >查看 PDF 原页</el-button>
+          </div>
         </div>
       </template>
       <div v-if="docLoading" class="empty-tip">正在加载文档…</div>
@@ -578,19 +665,20 @@ onMounted(() => {
 .source-dialog-title { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; flex:1; min-width:0; }
 .source-dialog-title-main { font-size:16px; font-weight:600; color:var(--text-1); }
 .source-dialog-title-sub { font-size:13px; color:var(--text-2); }
+.source-dialog-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
 .source-mode-toggle { flex:none; padding:0; }
 .source-summary { margin-bottom:12px; padding:10px 12px; border-left:3px solid var(--primary); border-radius:6px; background:var(--primary-soft); }
 .source-summary-label { margin-bottom:4px; font-size:11.5px; font-weight:600; color:var(--primary); }
 .source-summary-text { font-size:13px; line-height:1.7; color:var(--text-1); white-space:pre-wrap; word-break:break-word; }
 .source-position { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; font-size:12px; color:var(--text-2); }
 .source-position-article { padding:2px 8px; border-radius:4px; background:var(--primary-soft); color:var(--primary); font-weight:600; }
-.source-found { color:#2f9e44; font-weight:500; }
+.source-found { color:var(--success); font-weight:500; }
 .source-not-found { color:var(--text-3); }
 .source-meta { margin-bottom:8px; font-size:11.5px; color:var(--text-3); }
 .doc-dialog-body.source-paragraphs { max-height:56vh; margin-top:4px; padding:4px 8px 4px 2px; font-size:12.5px; line-height:1.7; color:var(--text-2); scroll-behavior:smooth; }
 .source-paragraphs p { margin:0 0 8px; padding:4px 8px; border-left:3px solid transparent; border-radius:6px; font-size:12.5px; line-height:1.7; color:var(--text-2); text-align:justify; word-break:break-word; transition:background .2s, border-color .2s; }
-.source-paragraphs p.source-hit { border-left-color:#e6a23c; background:#fff7d6; color:var(--text-1); box-shadow:inset 0 0 0 1px rgba(230, 162, 60, .22); }
-.source-hit-tag { display:inline-block; margin-right:8px; padding:0 6px; border-radius:4px; background:#e6a23c; color:#fff; font-size:11px; font-weight:600; line-height:1.7; user-select:none; }
+.source-paragraphs p.source-hit { border-left-color:var(--primary); background:var(--highlight-bg); color:var(--text-1); box-shadow:inset 0 0 0 1px rgba(216, 174, 98, .28); }
+.source-hit-tag { display:inline-block; margin-right:8px; padding:0 6px; border-radius:4px; background:var(--primary); color:var(--primary-ink); font-size:11px; font-weight:600; line-height:1.7; user-select:none; }
 
 .pdf-toolbar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:8px 10px; margin-bottom:10px; background:var(--surface-2, #f5f7fa); border-radius:6px; }
 .pdf-nav { display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-2); }
@@ -601,7 +689,7 @@ onMounted(() => {
 .pdf-error { min-height:240px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:var(--text-2); font-size:13px; }
 .pdf-error p { margin:0; }
 .pdf-error-actions { display:flex; gap:8px; }
-.pdf-scroll { height:68vh; max-height:720px; overflow:auto; border:1px solid var(--border); border-radius:8px; background:#e9edf3; padding:14px; box-sizing:border-box; }
+.pdf-scroll { height:68vh; max-height:720px; overflow:auto; border:1px solid var(--border); border-radius:var(--radius); background:var(--sidebar-bg); padding:14px; box-sizing:border-box; }
 .pdf-page { position:relative; width:100%; max-width:900px; margin:0 auto; line-height:0; background:#fff; box-shadow:0 2px 10px rgba(15, 23, 42, .12); }
 .pdf-page img { display:block; width:100%; height:100%; user-select:none; }
 .pdf-mark { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }

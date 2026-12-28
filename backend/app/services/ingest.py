@@ -233,6 +233,9 @@ class IngestService:
             task.done_chunks = total
             task.finished_at = now()
             task.duration_ms = int((time.perf_counter() - start_ts) * 1000)
+        from app.rag import cache as answer_cache
+
+        answer_cache.invalidate_on_kb_change(f"document_ingest:{document_id}")
 
     # ---------------------------------------------------------------- 工具
     def _update_stage(self, db, task_no: str, status: TaskStatus, message: str,

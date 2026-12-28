@@ -1004,7 +1004,7 @@ onMounted(() => {
               <!-- 错误 -->
               <div v-if="msg.error" class="answer-error">⚠ {{ msg.error }}</div>
 
-              <!-- 完成态指标 -->
+              <!-- 完成态指标（耗时明细、检索耗时、快速检索、模型名等技术细节仅对管理员展示） -->
               <div v-if="msg.done && !msg.streaming" class="metrics">
                 <el-tag
                   v-if="msg.done.confidence_level && msg.done.answer_type !== 'refused'"
@@ -1019,36 +1019,38 @@ onMounted(() => {
                 <span
                   v-if="msg.done.answer_type === 'smalltalk'"
                   class="metric-item"
-                  :title="`寒暄类问题走快速通道，未检索条文、未调用模型（${msg.done.latency_ms}ms）`"
+                  :title="auth.isAdmin ? `寒暄类问题走快速通道，未检索条文、未调用模型（${msg.done.latency_ms}ms）` : undefined"
                 >即时响应</span>
-                <span
-                  v-else-if="msg.done.latency_detail?.gen_ms != null"
-                  class="metric-item"
-                  :title="latencyTitle(msg.done)"
-                >
-                  <template v-if="msg.done.latency_detail.cache === 'hit'">热点缓存 · {{ ((msg.done.latency_ms ?? 0) / 1000).toFixed(1) }}s · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
-                  <template v-else-if="msg.done.latency_detail.cache === 'semantic'">语义缓存 · {{ ((msg.done.latency_ms ?? 0) / 1000).toFixed(1) }}s · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
-                  <template v-else>首字 {{ ((msg.done.latency_detail.llm_ttft || 0) / 1000).toFixed(1) }}s · 生成 {{ ((msg.done.latency_detail.gen_ms || 0) / 1000).toFixed(1) }}s · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
-                </span>
-                <button
-                  v-if="msg.done.latency_detail?.gen_ms != null"
-                  class="metric-toggle"
-                  :class="{ 'is-open': latOpenId === msg.id }"
-                  title="把首字耗时拆成各层级，定位到底哪一段在拖后腿"
-                  @click="toggleLatency(msg.id)"
-                >耗时明细 {{ latOpenId === msg.id ? '▴' : '▾' }}</button>
-                <span v-else-if="msg.done.latency_ms != null" class="metric-item">耗时 {{ (msg.done.latency_ms / 1000).toFixed(1) }}s</span>
-                <span v-if="msg.done.latency_detail?.retrieve != null" class="metric-item">检索 {{ msg.done.latency_detail.retrieve }}ms</span>
-                <span
-                  v-if="msg.done.latency_detail?.expansion === 'timeout'"
-                  class="metric-item metric-muted"
-                  title="检索式扩展在竞速窗口内没返回，本次先用原问题证据作答；扩展结果已进缓存，下次同问可用"
-                >快速检索</span>
-                <span v-if="msg.done.model_name" class="metric-item">{{ msg.done.model_name }}</span>
+                <template v-if="auth.isAdmin && msg.done.answer_type !== 'smalltalk'">
+                  <span
+                    v-if="msg.done.latency_detail?.gen_ms != null"
+                    class="metric-item"
+                    :title="latencyTitle(msg.done)"
+                  >
+                    <template v-if="msg.done.latency_detail.cache === 'hit'">热点缓存 · {{ ((msg.done.latency_ms ?? 0) / 1000).toFixed(1) }}s · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
+                    <template v-else-if="msg.done.latency_detail.cache === 'semantic'">语义缓存 · {{ ((msg.done.latency_ms ?? 0) / 1000).toFixed(1) }}s · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
+                    <template v-else>首字 {{ ((msg.done.latency_detail.llm_ttft || 0) / 1000).toFixed(1) }}s · 生成 {{ ((msg.done.latency_detail.gen_ms || 0) / 1000).toFixed(1) }}s · {{ msg.done.latency_detail.streamed_chars || 0 }} 字</template>
+                  </span>
+                  <button
+                    v-if="msg.done.latency_detail?.gen_ms != null"
+                    class="metric-toggle"
+                    :class="{ 'is-open': latOpenId === msg.id }"
+                    title="把首字耗时拆成各层级，定位到底哪一段在拖后腿"
+                    @click="toggleLatency(msg.id)"
+                  >耗时明细 {{ latOpenId === msg.id ? '▴' : '▾' }}</button>
+                  <span v-else-if="msg.done.latency_ms != null" class="metric-item">耗时 {{ (msg.done.latency_ms / 1000).toFixed(1) }}s</span>
+                  <span v-if="msg.done.latency_detail?.retrieve != null" class="metric-item">检索 {{ msg.done.latency_detail.retrieve }}ms</span>
+                  <span
+                    v-if="msg.done.latency_detail?.expansion === 'timeout'"
+                    class="metric-item metric-muted"
+                    title="检索式扩展在竞速窗口内没返回，本次先用原问题证据作答；扩展结果已进缓存，下次同问可用"
+                  >快速检索</span>
+                  <span v-if="msg.done.model_name" class="metric-item">{{ msg.done.model_name }}</span>
+                </template>
               </div>
 
-              <!-- 耗时明细：首字之前/之后分组，组内按耗时降序，条长 = 组内占比 -->
-              <div v-if="latOpenId === msg.id && msg.done" class="lat-panel">
+              <!-- 耗时明细：仅管理员可见；首字之前/之后分组，组内按耗时降序 -->
+              <div v-if="auth.isAdmin && latOpenId === msg.id && msg.done" class="lat-panel">
                 <div class="lat-head">首字之前 · 降序（共 {{ msg.done.latency_detail?.llm_ttft || 0 }}ms）</div>
                 <div v-for="(s, i) in splitStages(msg.done).pre" :key="s.key" class="lat-row">
                   <span class="lat-label" :title="i === 0 ? '这一段最慢' : ''">{{ s.label }}</span>
@@ -1548,12 +1550,13 @@ onMounted(() => {
 }
 
 .welcome-logo {
-  width: 58px;
-  height: 58px;
-  border-radius: 17px;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 65%, #1e3a8a 100%);
-  box-shadow: 0 12px 28px rgba(29, 78, 216, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  color: #fff;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--primary);
+  box-shadow: var(--shadow-md);
+  color: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1608,7 +1611,7 @@ onMounted(() => {
   gap: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 13px 16px;
   text-align: left;
   font-family: inherit;
@@ -1616,16 +1619,14 @@ onMounted(() => {
   line-height: 1.5;
   color: var(--text-1);
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  transition: transform 0.18s var(--ease-out), border-color 0.18s var(--ease-out),
-    box-shadow 0.18s var(--ease-out), color 0.18s var(--ease-out);
+  transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out),
+    color 0.16s var(--ease-out);
 }
 
 .example-card:hover {
-  transform: translateY(-1px);
-  border-color: #93b4f6;
-  color: var(--primary);
-  box-shadow: 0 8px 20px rgba(29, 78, 216, 0.09);
+  background: var(--surface-2);
+  border-color: var(--primary);
+  color: var(--text-1);
 }
 
 .example-text {
@@ -1659,23 +1660,25 @@ onMounted(() => {
 
 .bubble.user-bubble {
   max-width: 72%;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  color: #fff;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-top-color: var(--border-highlight);
+  color: var(--text-1);
   padding: 11px 16px;
-  border-radius: 16px 16px 4px 16px;
+  border-radius: 8px 8px 4px 8px;
   line-height: 1.65;
   white-space: pre-wrap;
   word-break: break-word;
-  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.22);
+  box-shadow: var(--shadow);
 }
 
 .assistant-avatar {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
-  box-shadow: 0 4px 10px rgba(29, 78, 216, 0.22);
-  color: #fff;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--primary);
+  color: var(--primary);
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -1691,9 +1694,8 @@ onMounted(() => {
   min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 4px 16px 16px 16px;
+  border-radius: 4px 8px 8px 8px;
   padding: 16px 20px 14px;
-  box-shadow: var(--shadow);
 }
 
 .status-line {
@@ -1732,24 +1734,27 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   margin: 0 2px;
-  border-radius: 5px;
-  background: var(--primary-soft);
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   color: var(--primary);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   user-select: none;
   vertical-align: super;
-  transition: all 0.12s;
+  transition: background-color 0.14s var(--ease-out), color 0.14s var(--ease-out),
+    border-color 0.14s var(--ease-out);
 }
 
 .cite-badge.on:hover {
   background: var(--primary);
-  color: #fff;
+  border-color: var(--primary);
+  color: var(--primary-ink);
 }
 
 .answer-error {
@@ -1773,8 +1778,9 @@ onMounted(() => {
 
 .cite-card.hl {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(26, 86, 219, 0.18);
-  background: var(--primary-soft);
+  border-top-color: var(--border-highlight);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.34);
+  background: var(--surface-3);
 }
 
 .cite-top {
@@ -1946,7 +1952,7 @@ onMounted(() => {
   align-items: center;
   gap: 10px;
   border-top: 1px solid var(--border);
-  background: var(--surface-2, #f5f7fa);
+  background: var(--surface);
   padding: 16px 8%;
   color: var(--text-2);
   font-size: 13px;
@@ -1955,8 +1961,9 @@ onMounted(() => {
 .readonly-badge {
   flex-shrink: 0;
   padding: 3px 10px;
-  border-radius: 999px;
-  background: #e8f1ff;
+  border-radius: 4px;
+  background: var(--primary-soft);
+  border: 1px solid rgba(216, 174, 98, 0.32);
   color: var(--primary);
   font-weight: 600;
 }
@@ -1969,17 +1976,16 @@ onMounted(() => {
 .composer-box {
   max-width: 920px;
   margin: 0 auto;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
-  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 10px 14px 12px;
   transition: border-color 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
 }
 
 .composer-box:focus-within {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-ring), 0 10px 30px rgba(29, 78, 216, 0.08);
+  box-shadow: 0 0 0 2px var(--primary-ring);
 }
 
 .composer-settings {
@@ -2088,10 +2094,9 @@ onMounted(() => {
 }
 
 .sug-chip:hover {
-  background: var(--primary-soft);
-  border-color: #b4cdfa;
+  background: var(--surface-3);
+  border-color: var(--primary);
   color: var(--primary);
-  transform: translateY(-1px);
 }
 
 /* ---------------- 反馈与收藏 ---------------- */
@@ -2139,10 +2144,10 @@ onMounted(() => {
 }
 
 .evidence-panel {
-  width: 380px;
+  width: 396px;
   flex-shrink: 0;
   border-left: 1px solid var(--border);
-  background: #f8fafd;
+  background: var(--surface);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -2195,18 +2200,21 @@ onMounted(() => {
 
 .evidence-card {
   position: relative;
+  background: var(--bg);
   transition: border-color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out),
-    transform 0.16s var(--ease-out);
+    background-color 0.16s var(--ease-out);
 }
 
 .evidence-card:hover {
-  border-color: #93b4f6;
-  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.08);
+  background: var(--surface-2);
+  border-color: var(--border-strong);
 }
 
 .evidence-card.hl {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary-soft), 0 6px 16px rgba(29, 78, 216, 0.1);
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+  border-top-color: var(--border-highlight);
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.34);
 }
 
 .evidence-tags {
@@ -2340,7 +2348,7 @@ onMounted(() => {
 }
 
 .source-found {
-  color: #2f9e44;
+  color: var(--success);
   font-weight: 500;
 }
 
@@ -2370,10 +2378,10 @@ onMounted(() => {
 }
 
 .doc-paragraphs p.source-hit {
-  border-left-color: #e6a23c;
-  background: #fff7d6;
+  border-left-color: var(--primary);
+  background: var(--highlight-bg);
   color: var(--text-1);
-  box-shadow: inset 0 0 0 1px rgba(230, 162, 60, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(216, 174, 98, 0.28);
 }
 
 .source-hit-tag {
@@ -2381,8 +2389,8 @@ onMounted(() => {
   margin-right: 8px;
   padding: 0 6px;
   border-radius: 4px;
-  background: #e6a23c;
-  color: #fff;
+  background: var(--primary);
+  color: var(--primary-ink);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.7;
@@ -2487,8 +2495,8 @@ onMounted(() => {
   max-height: 720px;
   overflow: auto;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #e9edf3;
+  border-radius: var(--radius);
+  background: var(--sidebar-bg);
   padding: 14px;
   box-sizing: border-box;
 }

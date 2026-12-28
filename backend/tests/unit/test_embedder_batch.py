@@ -56,3 +56,11 @@ def test_duplicate_texts_share_one_embedding(counting):
     vectors = encode_queries(["同业业务期限错配", "同业业务期限错配"])
     assert vectors[0] == vectors[1]
     assert sum(len(c) for c in counting.calls) == 1
+
+
+def test_punctuation_variants_share_cache_entry(counting):
+    """语义缓存（去问号）与检索阶段（带问号）必须命中同一个向量缓存，避免重复编码。"""
+    v1 = encode_queries(["商业银行流动性覆盖率标准是什么"])[0]
+    v2 = encode_queries(["商业银行流动性覆盖率标准是什么？"])[0]
+    assert v1 == v2
+    assert sum(len(c) for c in counting.calls) == 1
