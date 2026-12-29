@@ -74,7 +74,9 @@ class KbService:
             raise BizError(ErrorCode.NOT_FOUND, "知识库不存在")
 
         doc_count = db.scalar(
-            select(func.count()).select_from(Document).where(Document.kb_id == kb_id)
+            select(func.count())
+            .select_from(Document)
+            .where(Document.kb_id == kb_id, Document.status != "archived")
         )
         ready_doc_count = db.scalar(
             select(func.count())
@@ -163,7 +165,9 @@ class KbService:
         if kb is None:
             return
         kb.doc_count = db.scalar(
-            select(func.count()).select_from(Document).where(Document.kb_id == kb_id)
+            select(func.count())
+            .select_from(Document)
+            .where(Document.kb_id == kb_id, Document.status != "archived")
         ) or 0
         kb.chunk_count = db.scalar(
             select(func.count()).select_from(DocumentChunk).where(DocumentChunk.kb_id == kb_id)
@@ -179,7 +183,9 @@ class KbService:
     @staticmethod
     def _to_dict(db: Session, kb: KnowledgeBase) -> dict:
         doc_count = db.scalar(
-            select(func.count()).select_from(Document).where(Document.kb_id == kb.id)
+            select(func.count())
+            .select_from(Document)
+            .where(Document.kb_id == kb.id, Document.status != "archived")
         )
         chunk_count = db.scalar(
             select(func.count()).select_from(DocumentChunk).where(DocumentChunk.kb_id == kb.id)

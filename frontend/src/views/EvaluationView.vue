@@ -1,23 +1,23 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { retrieveApi, feedbackApi, documentApi } from '../api'
+import { retrieveApi, feedbackApi, documentApi, kpApi } from '../api'
 import type { RetrievalDiagnosis } from '../api'
 import type { OcrScanResult } from '../types'
+import { useKbStore } from '../stores/kb'
+import {
+  STANDARD_REGRESSION_QUESTIONS,
+  COLLOQUIAL_60_QUESTIONS,
+  type EvalPresetRow,
+} from '../data/evalPresets'
 
 /**
- * 测评（原「人工校验」页改造）：
- * 选择评测题文件（.jsonl / .json，字段 question/doc_title/article_no）→ 逐题调用 /retrieve
- * → 右侧实时返回结果，含 hit@1/3/5/10 柱状图、MRR、空召回率与逐题明细。
- * 命中判定口径与后端 scripts/eval_retrieval.py 一致：同一制度(doc_title) + 条号匹配（含合并区间）。
+ * 测评页：
+ * 1) 检索测评：支持上传题集、内置在库回归集/60题口语集、从当前知识库实时抽题，支持管理员自定义评测题数；
+ * 2) 测评报告：每次测评完成自动持久化生成结构化报告（含达标判定、按制度命中分布、未命中复盘、导出 MD/JSON）+ 人工复核准确率查询；
+ * 3) PDF 扫描识别：独立 OCR 试跑，不落库。
  */
-interface EvalRow {
-  id?: string
-  question: string
-  doc_title: string
-  article_no: string
-  kb_id?: number
-}
+type EvalRow = EvalPresetRow
 
 interface RowResult {
   row: EvalRow
@@ -31,59 +31,183 @@ interface RowResult {
   error?: string
 }
 
+interface EvalDocStat {
+  doc_title: string
+  total: number
+  hit1: number
+  hit5: number
+}
+
+interface EvalReport {
+  id: string
+  createdAt: string
+  fileName: string
+  mode: 'hybrid' | 'keyword' | 'vector'
+  requestedCount: number
+  total: number
+  errCount: number
+  hit1: number
+  hit3: number
+  hit5: number
+  hit10: number
+  mrr: number
+  docHit5: number
+  emptyRate: number
+  avgMs: number
+  pass: boolean
+  threshold: number
+  byDoc: EvalDocStat[]
+  missed: Array<{
+    question: string
+    doc_title: string
+    article_no: string
+    top1?: string
+    latency: number
+  }>
+}
+
+const REPORT_STORAGE_KEY = 'lexfin_eval_reports_v1'
+const kbStore = useKbStore()
 const tab = ref<'run' | 'report' | 'scan'>('run')
 
-// ---------------------------------------------------------------- 文件选择与解析
+// ---------------------------------------------------------------- 文件选择、内置题库与实时从知识库抽题
 const fileName = ref('')
 const rows = ref<EvalRow[]>([])
 const invalidRows = ref(0)
 const parseError = ref('')
 
-function examples() {
+// 管理员自定义本次测评题数与抽样方式
+const runLimit = ref<number>(12)
+const sampleStrategy = ref<'sequential' | 'random'>('sequential')
+
+// 从当前知识库实时抽题配置（100% 锚定真实已发布知识点）
+const dynamicKbId = ref<number | ''>('')
+const dynamicCount = ref<number>(12)
+const dynamicLoading = ref(false)
+
+function loadPreset(preset: EvalRow[], label: string) {
   resetRun()
-  fileName.value = '基础回归与双侧证据检查.json'
-  parseRows(JSON.stringify([
-  {
-    "question": "根据存款保险条例，存款保险的最高偿付限额是多少？",
-    "doc_title": "存款保险条例",
-    "article_no": "第五条"
-  },
-  {
-    "question": "存款保险最多能赔多少钱？",
-    "doc_title": "存款保险条例",
-    "article_no": "第五条"
-  },
-  {
-    "question": "商业银行流动性覆盖率的最低监管标准是多少？",
-    "doc_title": "商业银行流动性风险管理办法",
-    "article_no": "第三十八条"
-  },
-  {
-    "question": "基金份额持有人有哪些权利？",
-    "doc_title": "中华人民共和国证券投资基金法",
-    "article_no": "第四十六条"
-  },
-  {
-    "question": "证券投资基金由谁管理和托管？",
-    "doc_title": "中华人民共和国证券投资基金法",
-    "article_no": "第二条"
-  },
-  {
-    "question": "保险理赔情形复杂时，保险人应当多久作出核定？",
-    "doc_title": "中华人民共和国保险法",
-    "article_no": "第二十三条"
-  },
-  {
-    "question": "基金和股票有什么区别？",
-    "doc_title": "中华人民共和国证券投资基金法",
-    "article_no": "第四十六条"
-  },
-  {
-    "question": "基金和股票有什么区别？",
-    "doc_title": "中华人民共和国公司法",
-    "article_no": "第四条"
+  parseError.value = ''
+  invalidRows.value = 0
+  fileName.value = label
+  rows.value = preset.map((r) => ({ ...r }))
+  runLimit.value = Math.min(rows.value.length, Math.max(1, runLimit.value || rows.value.length))
+  // 载入 12 题默认全跑；载入 60 题默认先给 20 题（管理员可一键切 60/全部）
+  if (rows.value.length <= 15) runLimit.value = rows.value.length
+  else if (runLimit.value > rows.value.length) runLimit.value = 20
+}
+
+function loadStandard12() {
+  loadPreset(STANDARD_REGRESSION_QUESTIONS, '标准回归题集（全在库 · 12 题）')
+  runLimit.value = STANDARD_REGRESSION_QUESTIONS.length
+}
+
+function loadColloquial60() {
+  loadPreset(COLLOQUIAL_60_QUESTIONS, '60 题口语评测集（全在库）')
+  runLimit.value = Math.min(20, COLLOQUIAL_60_QUESTIONS.length)
+}
+
+function cleanKpQuestion(kpTitle: string, docTitle: string): string {
+  // 去掉「制度名（第X条）：」前缀，保留核心条款陈述转自然提问
+  let core = (kpTitle || '').trim()
+  core = core.replace(/^《?[^《》：:（(]{2,40}》?[（(]第[一二三四五六七八九十百千万0-9]+条[)）][：:\s]*/, '')
+  core = core.replace(/^第[一二三四五六七八九十百千万0-9]+条[\s、：:]*/, '')
+  core = core.replace(/[。；;，,]+$/, '').trim()
+  if (core.length > 46) core = core.slice(0, 46)
+  if (!core) return `《${docTitle}》中的相关核心监管规定是什么？`
+  return `关于「${core}」，现行金融制度有哪些具体规定？`
+}
+
+async function generateFromKb() {
+  const want = Math.max(1, Math.min(100, Math.floor(Number(dynamicCount.value) || 10)))
+  dynamicLoading.value = true
+  parseError.value = ''
+  try {
+    // 1) 获取当前已就绪文档映射 document_id -> title（确保 100% 在库；后端分页上限 le=100）
+    const docRes: any = await documentApi.list({
+      status: 'ready',
+      page: 1,
+      size: 100,
+      ...(dynamicKbId.value ? { kb_id: dynamicKbId.value } : {}),
+    })
+    const docMap = new Map<number, string>()
+    for (const d of docRes?.items || []) {
+      if (d?.id && d?.title) docMap.set(Number(d.id), String(d.title))
+    }
+    if (!docMap.size) {
+      ElMessage.warning('当前所选知识库暂无已就绪制度文档')
+      return
+    }
+
+    // 2) 拉取多页已发布知识点用于高覆盖随机抽样
+    const pool: EvalRow[] = []
+    const seen = new Set<string>()
+    const probe: any = await kpApi.list({
+      status: 'published',
+      page: 1,
+      size: 100,
+      ...(dynamicKbId.value ? { kb_id: dynamicKbId.value } : {}),
+    })
+    const totalKps = Number(probe?.total || 0)
+    const maxPages = Math.max(1, Math.ceil(totalKps / 100))
+    const pagesToFetch = new Set<number>([1])
+    while (pagesToFetch.size < Math.min(4, maxPages)) {
+      pagesToFetch.add(1 + Math.floor(Math.random() * maxPages))
+    }
+
+    const allItems: any[] = [...(probe?.items || [])]
+    for (const pg of pagesToFetch) {
+      if (pg === 1) continue
+      const r: any = await kpApi.list({
+        status: 'published',
+        page: pg,
+        size: 100,
+        ...(dynamicKbId.value ? { kb_id: dynamicKbId.value } : {}),
+      })
+      allItems.push(...(r?.items || []))
+    }
+
+    // Fisher-Yates 洗牌，确保均匀覆盖不同制度与条款
+    for (let i = allItems.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[allItems[i], allItems[j]] = [allItems[j], allItems[i]]
+    }
+
+    for (const kp of allItems) {
+      const docTitle = docMap.get(Number(kp.primary_document_id))
+      const art = String(kp.article_no || '').trim()
+      if (!docTitle || !art) continue
+      const key = `${docTitle}::${art}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      pool.push({
+        id: kp.code || `KP-${kp.id}`,
+        kb_id: kp.kb_id ? Number(kp.kb_id) : undefined,
+        question: cleanKpQuestion(String(kp.title || kp.content || ''), docTitle),
+        doc_title: docTitle,
+        article_no: art,
+      })
+      if (pool.length >= want) break
+    }
+
+    if (!pool.length) {
+      ElMessage.warning('未能从当前知识库抽取到带条号出处的可评测知识点')
+      return
+    }
+    const kbName = dynamicKbId.value
+      ? kbStore.list.find((k) => k.id === dynamicKbId.value)?.name || '指定知识库'
+      : '全知识库'
+    resetRun()
+    invalidRows.value = 0
+    fileName.value = `知识库实时抽题（${kbName} · ${pool.length} 题）`
+    rows.value = pool
+    runLimit.value = pool.length
+    ElMessage.success(`已从${kbName}实时抽取 ${pool.length} 道在库评测题`)
+  } catch (e: any) {
+    ElMessage.error(e?.message || '从知识库抽题失败')
+  } finally {
+    dynamicLoading.value = false
   }
-]), fileName.value)
 }
 
 async function checkResult(result: RowResult) {
@@ -146,6 +270,9 @@ function parseRows(text: string, name: string) {
     return
   }
   rows.value = out
+  if (out.length) {
+    runLimit.value = out.length
+  }
 }
 
 function onFileChange(e: Event) {
@@ -166,23 +293,183 @@ function onFileChange(e: Event) {
 
 const previewRows = computed(() => rows.value.slice(0, 3))
 
-// ---------------------------------------------------------------- 测评执行
+// ---------------------------------------------------------------- 测评执行 & 自动生成测评报告
 const running = ref(false)
 const aborted = ref(false)
 const doneCount = ref(0)
+const plannedTotal = ref(0)
 const results = ref<RowResult[]>([])
 const mode = ref<'hybrid' | 'keyword' | 'vector'>('hybrid')
 const TOP_K = 10
 
+// 历史自动生成的检索测评报告（持久化至 localStorage）
+const evalReports = ref<EvalReport[]>([])
+const activeReportId = ref<string>('')
+const latestReportId = ref<string>('')
+
+function loadSavedReports() {
+  try {
+    const raw = localStorage.getItem(REPORT_STORAGE_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    if (Array.isArray(parsed)) {
+      evalReports.value = parsed
+      if (!activeReportId.value && parsed.length) {
+        activeReportId.value = parsed[0].id
+      }
+    }
+  } catch {
+    evalReports.value = []
+  }
+}
+
+function persistReports() {
+  try {
+    localStorage.setItem(REPORT_STORAGE_KEY, JSON.stringify(evalReports.value.slice(0, 20)))
+  } catch {
+    /* 忽略存储空间满等异常 */
+  }
+}
+
+const activeReport = computed<EvalReport | null>(
+  () => evalReports.value.find((r) => r.id === activeReportId.value) || evalReports.value[0] || null,
+)
+
+function buildAndSaveReport(): EvalReport | null {
+  const m = metrics.value
+  if (!m) return null
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`
+  const id = `EVAL-${stamp}`
+
+  const docAgg = new Map<string, EvalDocStat>()
+  const missed: EvalReport['missed'] = []
+  for (const r of results.value) {
+    if (r.rank === -1) continue
+    const dt = r.row.doc_title || '未命名制度'
+    const cur = docAgg.get(dt) || { doc_title: dt, total: 0, hit1: 0, hit5: 0 }
+    cur.total += 1
+    if (r.rank === 1) cur.hit1 += 1
+    if (r.rank > 0 && r.rank <= 5) cur.hit5 += 1
+    docAgg.set(dt, cur)
+    if (r.rank === 0 || r.rank > 5) {
+      missed.push({
+        question: r.row.question,
+        doc_title: dt,
+        article_no: r.row.article_no,
+        top1: r.top1 ? `${r.top1.doc_title || ''} · ${r.top1.article_no || ''}` : '（空召回）',
+        latency: r.latency,
+      })
+    }
+  }
+
+  const threshold = 0.8
+  const report: EvalReport = {
+    id,
+    createdAt: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
+    fileName: fileName.value || '自定义测评集',
+    mode: mode.value,
+    requestedCount: plannedTotal.value || m.total,
+    total: m.total,
+    errCount: m.errCount,
+    hit1: m.hit1,
+    hit3: m.hit3,
+    hit5: m.hit5,
+    hit10: m.hit10,
+    mrr: m.mrr,
+    docHit5: m.docHit5,
+    emptyRate: m.emptyRate,
+    avgMs: m.avgMs,
+    pass: m.hit5 >= threshold,
+    threshold,
+    byDoc: [...docAgg.values()].sort((a, b) => b.total - a.total),
+    missed,
+  }
+
+  evalReports.value = [report, ...evalReports.value.filter((x) => x.id !== id)].slice(0, 20)
+  activeReportId.value = report.id
+  latestReportId.value = report.id
+  persistReports()
+  return report
+}
+
+function openLatestReport() {
+  if (latestReportId.value) activeReportId.value = latestReportId.value
+  tab.value = 'report'
+}
+
+function deleteReport(id: string) {
+  evalReports.value = evalReports.value.filter((r) => r.id !== id)
+  if (activeReportId.value === id) {
+    activeReportId.value = evalReports.value[0]?.id || ''
+  }
+  persistReports()
+}
+
+function exportReportMarkdown(rep: EvalReport) {
+  const modeLabel = rep.mode === 'hybrid' ? '混合检索' : rep.mode === 'keyword' ? '关键词检索' : '语义检索'
+  const lines = [
+    `# LexFin 检索测评报告（${rep.id}）`,
+    '',
+    `- **生成时间**：${rep.createdAt}`,
+    `- **测评题集**：${rep.fileName}`,
+    `- **检索模式**：${modeLabel}（Top-${TOP_K}）`,
+    `- **实测题数**：${rep.total} / ${rep.requestedCount} 题`,
+    `- **验收结论**：${rep.pass ? '达标 ✅' : '未达标 ⚠️'}（hit@5 = ${pct(rep.hit5)}，验收阈值 ≥ ${(rep.threshold * 100).toFixed(0)}%）`,
+    '',
+    '## 核心指标汇总',
+    '',
+    '| 指标 | 数值 |',
+    '| --- | --- |',
+    `| 首位命中率 hit@1 | ${pct(rep.hit1)} |`,
+    `| 前三命中率 hit@3 | ${pct(rep.hit3)} |`,
+    `| 前五命中率 hit@5 | ${pct(rep.hit5)} |`,
+    `| 前十命中率 hit@10 | ${pct(rep.hit10)} |`,
+    `| 制度命中率 doc hit@5 | ${pct(rep.docHit5)} |`,
+    `| MRR | ${rep.mrr.toFixed(3)} |`,
+    `| 空召回率 | ${pct(rep.emptyRate)} |`,
+    `| 平均耗时 | ${rep.avgMs.toFixed(0)} ms |`,
+    '',
+    '## 按制度命中率分布',
+    '',
+    '| 制度名称 | 题数 | hit@1 | hit@5 |',
+    '| --- | ---: | ---: | ---: |',
+    ...rep.byDoc.map(
+      (d) => `| ${d.doc_title} | ${d.total} | ${pct(d.hit1 / d.total)} | ${pct(d.hit5 / d.total)} |`,
+    ),
+  ]
+  if (rep.missed.length) {
+    lines.push('', '## 未进 Top-5 错题复盘', '', '| 问题 | 期望条文 | Top-1 实际返回 |', '| --- | --- | --- |')
+    for (const m of rep.missed) {
+      lines.push(`| ${m.question} | ${m.doc_title} · ${m.article_no} | ${m.top1 || '—'} |`)
+    }
+  }
+  const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = `${rep.id}_测评报告.md`
+  a.click()
+  URL.revokeObjectURL(a.href)
+}
+
 function resetRun() {
   results.value = []
   doneCount.value = 0
+  plannedTotal.value = 0
   aborted.value = false
+  latestReportId.value = ''
 }
 
-const progressPct = computed(() =>
-  rows.value.length ? Math.round((doneCount.value / rows.value.length) * 100) : 0,
-)
+const effectiveLimit = computed(() => {
+  if (!rows.value.length) return 0
+  const n = Math.floor(Number(runLimit.value) || rows.value.length)
+  return Math.max(1, Math.min(rows.value.length, n))
+})
+
+const progressPct = computed(() => {
+  const denom = plannedTotal.value || effectiveLimit.value
+  return denom ? Math.round((doneCount.value / denom) * 100) : 0
+})
 
 const metrics = computed(() => {
   const rs = results.value.filter((r) => r.rank !== -1)
@@ -218,14 +505,29 @@ function pct(v: number): string {
   return `${(v * 100).toFixed(1)}%`
 }
 
+function pickRunRows(): EvalRow[] {
+  const limit = effectiveLimit.value
+  if (sampleStrategy.value === 'sequential' || limit >= rows.value.length) {
+    return rows.value.slice(0, limit)
+  }
+  const copy = [...rows.value]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy.slice(0, limit)
+}
+
 async function start() {
   if (!rows.value.length) {
-    ElMessage.warning('请先选择有效的测评文件')
+    ElMessage.warning('请先载入或上传有效的测评题集')
     return
   }
+  const selectedRows = pickRunRows()
   running.value = true
   resetRun()
-  for (const row of rows.value) {
+  plannedTotal.value = selectedRows.length
+  for (const row of selectedRows) {
     if (aborted.value) break
     try {
       const res: any = await retrieveApi.retrieve({
@@ -259,9 +561,24 @@ async function start() {
     doneCount.value++
   }
   running.value = false
-  if (aborted.value) ElMessage.info(`已中止，完成 ${doneCount.value}/${rows.value.length} 题`)
-  else ElMessage.success('测评完成')
+  const report = buildAndSaveReport()
+  if (aborted.value) {
+    ElMessage.info(
+      report
+        ? `已中止（完成 ${doneCount.value}/${selectedRows.length} 题），已自动保存本次报告 ${report.id}`
+        : `已中止，完成 ${doneCount.value}/${selectedRows.length} 题`,
+    )
+  } else if (report) {
+    ElMessage.success(`测评完成！hit@5 ${pct(report.hit5)}，已自动生成测评报告 ${report.id}`)
+  } else {
+    ElMessage.success('测评完成')
+  }
 }
+
+onMounted(() => {
+  kbStore.ensureLoaded()
+  loadSavedReports()
+})
 
 function stop() {
   aborted.value = true
@@ -503,7 +820,10 @@ onBeforeUnmount(() => {
 
     <div class="tabs">
       <button class="tab" :class="{ active: tab === 'run' }" @click="tab = 'run'">检索测评</button>
-      <button class="tab" :class="{ active: tab === 'report' }" @click="tab = 'report'">准确率报告</button>
+      <button class="tab" :class="{ active: tab === 'report' }" @click="tab = 'report'">
+        测评与准确率报告
+        <span v-if="evalReports.length" class="tab-count">{{ evalReports.length }}</span>
+      </button>
       <button class="tab" :class="{ active: tab === 'scan' }" @click="tab = 'scan'">PDF 扫描识别</button>
     </div>
 
@@ -524,13 +844,44 @@ onBeforeUnmount(() => {
           <code>question</code>、<code>doc_title</code>、<code>article_no</code>（可选 <code>id</code>、<code>kb_id</code>）。
         </p>
 
-        <el-button plain size="small" :disabled="running" @click="examples">载入 8 条示例</el-button>
-        <p class="hint">最后两条分别检查基金、股票的权利依据。缺少对应制度会计为未命中。</p>
+        <div class="preset-btns">
+          <el-button plain size="small" :disabled="running" @click="loadStandard12">
+            载入标准回归题（12 题 · 全在库）
+          </el-button>
+          <el-button plain size="small" :disabled="running" @click="loadColloquial60">
+            载入 60 题口语评测集
+          </el-button>
+        </div>
+
+        <div class="kb-gen-box">
+          <div class="kb-gen-title">从当前知识库实时抽题（100% 紧贴在库条文）</div>
+          <div class="kb-gen-row">
+            <el-select v-model="dynamicKbId" size="small" clearable placeholder="全知识库" style="flex: 1" :disabled="running || dynamicLoading">
+              <el-option value="" label="全知识库" />
+              <el-option v-for="kb in kbStore.list" :key="kb.id" :value="kb.id" :label="kb.name" />
+            </el-select>
+            <el-input-number
+              v-model="dynamicCount"
+              size="small"
+              :min="1"
+              :max="100"
+              :step="1"
+              controls-position="right"
+              style="width: 96px"
+              :disabled="running || dynamicLoading"
+            />
+            <el-button type="primary" plain size="small" :loading="dynamicLoading" :disabled="running" @click="generateFromKb">
+              抽题
+            </el-button>
+          </div>
+          <p class="hint" style="margin: 6px 0 0">直接从当前已发布知识点实时抽取指定题数，知识库新增制度后可立即纳入评测。</p>
+        </div>
+
         <el-alert v-if="parseError" :title="parseError" type="error" :closable="false" show-icon />
         <template v-else-if="rows.length">
           <div class="file-summary">
             <el-tag type="success">{{ fileName }}</el-tag>
-            <span>有效 {{ rows.length }} 题</span>
+            <span>共 {{ rows.length }} 题，本次实测 {{ effectiveLimit }} 题</span>
             <span v-if="invalidRows" class="warn-text">，跳过无效 {{ invalidRows }} 行</span>
           </div>
           <div class="preview-box">
@@ -538,11 +889,53 @@ onBeforeUnmount(() => {
               <div class="preview-q">{{ r.id || `#${i + 1}` }} · {{ r.question }}</div>
               <div class="doc-no">{{ r.doc_title }} · {{ r.article_no }}</div>
             </div>
-            <div v-if="rows.length > 3" class="doc-no" style="text-align:center">… 共 {{ rows.length }} 题</div>
+            <div v-if="rows.length > 3" class="doc-no" style="text-align:center">… 题库共 {{ rows.length }} 题</div>
           </div>
         </template>
 
         <h3 class="panel-title" style="margin-top: 18px">测评配置</h3>
+        <label class="form-label">本次测评题数（可自定义）</label>
+        <div class="limit-row">
+          <el-input-number
+            v-model="runLimit"
+            :min="1"
+            :max="Math.max(1, rows.length || 100)"
+            :step="1"
+            step-strictly
+            controls-position="right"
+            style="width: 120px"
+            :disabled="running || !rows.length"
+          />
+          <div class="limit-chips">
+            <button
+              v-for="n in [5, 10, 20, 30]"
+              :key="n"
+              type="button"
+              class="limit-chip"
+              :class="{ active: rows.length >= n && runLimit === n }"
+              :disabled="running || rows.length < n"
+              @click="runLimit = n"
+            >
+              {{ n }} 题
+            </button>
+            <button
+              type="button"
+              class="limit-chip"
+              :class="{ active: rows.length > 0 && runLimit === rows.length }"
+              :disabled="running || !rows.length"
+              @click="runLimit = rows.length"
+            >
+              全部{{ rows.length ? `(${rows.length})` : '' }}
+            </button>
+          </div>
+        </div>
+
+        <label class="form-label">抽题方式</label>
+        <el-select v-model="sampleStrategy" style="width: 100%" :disabled="running">
+          <el-option value="sequential" label="顺序取前 N 题（结果可稳定复现）" />
+          <el-option value="random" label="随机抽取 N 题（泛化抽检）" />
+        </el-select>
+
         <label class="form-label">检索模式</label>
         <el-select v-model="mode" style="width: 100%" :disabled="running">
           <el-option value="hybrid" label="混合检索（默认）" />
@@ -559,7 +952,7 @@ onBeforeUnmount(() => {
             :disabled="!rows.length"
             @click="start"
           >
-            {{ running ? '测评中…' : '开始测评' }}
+            {{ running ? '测评中…' : `开始测评（${effectiveLimit || 0} 题）` }}
           </el-button>
           <el-button v-if="running" type="danger" plain @click="stop">中止</el-button>
         </div>
@@ -569,17 +962,22 @@ onBeforeUnmount(() => {
       <div class="panel">
         <h3 class="panel-title">
           <span>测评结果</span>
-          <el-button v-if="metrics && !running" link type="primary" @click="downloadResults">下载 JSON</el-button>
+          <span v-if="metrics && !running" class="result-head-actions">
+            <el-button v-if="latestReportId" size="small" type="primary" plain @click="openLatestReport">
+              查看测评报告 →
+            </el-button>
+            <el-button link type="primary" @click="downloadResults">下载 JSON</el-button>
+          </span>
         </h3>
 
-        <el-empty v-if="!results.length && !running" description="选择文件并点击「开始测评」后，此处返回结果" />
+        <el-empty v-if="!results.length && !running" description="选择或实时抽取题集并点击「开始测评」后，此处返回结果并自动生成测评报告" />
 
         <template v-else>
           <div class="run-status">
             <div class="progress-track" style="flex: 1">
               <div class="progress-bar" :class="{ done: !running && !aborted }" :style="{ width: `${progressPct}%` }"></div>
             </div>
-            <span class="doc-no">{{ doneCount }}/{{ rows.length }} 题{{ running ? '，测评中…' : aborted ? '，已中止' : '，已完成' }}</span>
+            <span class="doc-no">{{ doneCount }}/{{ plannedTotal || effectiveLimit }} 题{{ running ? '，测评中…' : aborted ? '，已中止' : '，已完成 · 已生成报告' }}</span>
           </div>
 
           <template v-if="metrics">
@@ -655,54 +1053,146 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- ==================== 准确率报告 ==================== -->
+    <!-- ==================== 测评与准确率报告 ==================== -->
     <template v-else-if="tab === 'report'">
-      <div class="page-toolbar">
-        <el-input v-model="statQuery.batch_no" class="filter-item" style="width:200px" placeholder="评测批次号" />
-        <el-select v-model="statQuery.target_type" class="filter-item" style="width:140px">
-          <el-option v-for="(label, k) in TARGET_TYPES" :key="k" :value="k" :label="label" />
-        </el-select>
-        <el-button type="primary" :loading="statsLoading" @click="loadStats">
-          {{ statsLoading ? '查询中…' : '查询报告' }}
-        </el-button>
+      <!-- 1) 自动生成的检索测评报告区 -->
+      <div class="panel" style="margin-bottom: 18px">
+        <h3 class="panel-title">
+          <span>自动生成的检索测评报告</span>
+          <div v-if="activeReport" class="result-head-actions">
+            <el-button size="small" type="primary" plain @click="exportReportMarkdown(activeReport)">
+              导出 Markdown 报告
+            </el-button>
+            <el-button size="small" type="danger" link @click="deleteReport(activeReport.id)">
+              删除本报告
+            </el-button>
+          </div>
+        </h3>
+
+        <el-empty
+          v-if="!evalReports.length"
+          description="完成任意一次「检索测评」后，系统将自动在此生成并保存结构化测评报告"
+          :image-size="68"
+        >
+          <el-button type="primary" size="small" @click="tab = 'run'">去运行一次检索测评</el-button>
+        </el-empty>
+
+        <template v-else-if="activeReport">
+          <div class="report-picker">
+            <el-select v-model="activeReportId" style="width: 360px">
+              <el-option
+                v-for="rep in evalReports"
+                :key="rep.id"
+                :value="rep.id"
+                :label="`${rep.id} · ${rep.fileName}（hit@5 ${pct(rep.hit5)} · ${rep.total}题）`"
+              />
+            </el-select>
+            <span class="doc-no">生成时间：{{ activeReport.createdAt }}</span>
+            <el-tag size="small" effect="plain">
+              {{ activeReport.mode === 'hybrid' ? '混合检索' : activeReport.mode === 'keyword' ? '关键词检索' : '语义检索' }}
+            </el-tag>
+          </div>
+
+          <div class="report-hero inner-hero">
+            <div>
+              <div class="metric-label">Top-5 命中率（hit@5）</div>
+              <div class="big-accuracy" :class="activeReport.pass ? 'pass' : 'fail'">{{ pct(activeReport.hit5) }}</div>
+              <div class="metric-label">
+                验收阈值 ≥ {{ (activeReport.threshold * 100).toFixed(0) }}% ·
+                <span :class="activeReport.pass ? 'pass-text' : 'fail-text'">
+                  {{ activeReport.pass ? '达标 ✅' : '待优化 ⚠️' }}
+                </span>
+              </div>
+            </div>
+            <div class="metric-grid" style="margin: 0; flex: 1; max-width: 680px">
+              <div class="metric-card highlight"><div class="metric-num">{{ pct(activeReport.hit1) }}</div><div class="metric-label">hit@1</div></div>
+              <div class="metric-card"><div class="metric-num">{{ pct(activeReport.hit3) }}</div><div class="metric-label">hit@3</div></div>
+              <div class="metric-card"><div class="metric-num">{{ pct(activeReport.hit10) }}</div><div class="metric-label">hit@10</div></div>
+              <div class="metric-card"><div class="metric-num">{{ activeReport.mrr.toFixed(3) }}</div><div class="metric-label">MRR</div></div>
+              <div class="metric-card"><div class="metric-num">{{ activeReport.avgMs.toFixed(0) }}ms</div><div class="metric-label">平均耗时</div></div>
+              <div class="metric-card"><div class="metric-num">{{ activeReport.total }}</div><div class="metric-label">实测题数</div></div>
+            </div>
+          </div>
+
+          <div class="report-grid-2">
+            <div class="sub-panel">
+              <div class="sub-panel-title">按制度命中率分布（hit@5）</div>
+              <div v-for="d in activeReport.byDoc" :key="d.doc_title" class="bar-row">
+                <span class="bar-label doc-bar-label" :title="d.doc_title">{{ d.doc_title }}</span>
+                <span class="bar-track">
+                  <span class="bar-fill hit-fill" :style="{ width: `${(d.hit5 / Math.max(1, d.total)) * 100}%` }"></span>
+                </span>
+                <span class="hit-val">{{ d.hit5 }}/{{ d.total }}</span>
+              </div>
+            </div>
+
+            <div class="sub-panel">
+              <div class="sub-panel-title">
+                <span>未进 Top-5 错题复盘（{{ activeReport.missed.length }} 题）</span>
+              </div>
+              <el-empty v-if="!activeReport.missed.length" description="本次测评全部命中 Top-5 🎉" :image-size="48" />
+              <div v-else class="missed-list">
+                <div v-for="(m, idx) in activeReport.missed" :key="idx" class="missed-item">
+                  <div class="q-cell">{{ m.question }}</div>
+                  <div class="doc-no">期望：{{ m.doc_title }} · {{ m.article_no }}</div>
+                  <div class="doc-no warn-text">Top-1：{{ m.top1 }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
       </div>
 
-      <el-empty v-if="!stats" description="填写批次号后查询准确率报告" />
-
-      <template v-else>
-        <div class="report-hero panel">
-          <div>
-            <div class="metric-label">答案准确率</div>
-            <div class="big-accuracy" :class="stats.pass ? 'pass' : 'fail'">{{ accuracyPct }}</div>
-            <div class="metric-label">
-              阈值 {{ (stats.threshold * 100).toFixed(0) }}% ·
-              <span :class="stats.pass ? 'pass-text' : 'fail-text'">{{ stats.pass ? '通过 ✅' : '未通过 ❌' }}</span>
-            </div>
-          </div>
-          <div class="metric-grid" style="margin: 0; flex: 1; max-width: 620px">
-            <div class="metric-card"><div class="metric-num">{{ stats.total }}</div><div class="metric-label">评测总数</div></div>
-            <div class="metric-card"><div class="metric-num">{{ stats.correct }}</div><div class="metric-label">正确</div></div>
-            <div class="metric-card"><div class="metric-num">{{ stats.incorrect }}</div><div class="metric-label">错误</div></div>
-            <div class="metric-card"><div class="metric-num">{{ stats.reviewer_count }}</div><div class="metric-label">评测人数</div></div>
-            <div class="metric-card highlight">
-              <div class="metric-num">{{ stats.cohen_kappa == null ? '—' : stats.cohen_kappa }}</div>
-              <div class="metric-label">Cohen's Kappa</div>
-            </div>
-          </div>
+      <!-- 2) 人工复核答案准确率统计（后端 qa_review 批次） -->
+      <div class="panel">
+        <h3 class="panel-title">人工复核准确率统计（对标 ≥ 85% 答案准确率验收）</h3>
+        <div class="page-toolbar" style="margin-bottom: 12px">
+          <el-input v-model="statQuery.batch_no" class="filter-item" style="width:200px" placeholder="评测批次号" />
+          <el-select v-model="statQuery.target_type" class="filter-item" style="width:140px">
+            <el-option v-for="(label, k) in TARGET_TYPES" :key="k" :value="k" :label="label" />
+          </el-select>
+          <el-button type="primary" :loading="statsLoading" @click="loadStats">
+            {{ statsLoading ? '查询中…' : '查询人工批次' }}
+          </el-button>
         </div>
 
-        <div class="panel" style="margin-top: 16px">
-          <h3 class="panel-title">错误类型分布</h3>
-          <el-empty v-if="!stats.error_type_distribution?.length" description="本批次无错误记录" :image-size="60" />
-          <div v-for="e in stats.error_type_distribution" :key="e.error_type" class="bar-row">
-            <span class="bar-label">{{ ERROR_TYPES[e.error_type] || e.error_type }}</span>
-            <span class="bar-track">
-              <span class="bar-fill" :style="{ width: `${(e.count / maxErrorCount) * 100}%` }"></span>
-            </span>
-            <span>{{ e.count }}</span>
+        <el-empty v-if="!stats" description="填写后端人工复核批次号后查询（需先在问答人工抽检写入评测记录）" :image-size="56" />
+
+        <template v-else>
+          <div class="report-hero inner-hero">
+            <div>
+              <div class="metric-label">答案准确率</div>
+              <div class="big-accuracy" :class="stats.pass ? 'pass' : 'fail'">{{ accuracyPct }}</div>
+              <div class="metric-label">
+                阈值 {{ (stats.threshold * 100).toFixed(0) }}% ·
+                <span :class="stats.pass ? 'pass-text' : 'fail-text'">{{ stats.pass ? '通过 ✅' : '未通过 ❌' }}</span>
+              </div>
+            </div>
+            <div class="metric-grid" style="margin: 0; flex: 1; max-width: 620px">
+              <div class="metric-card"><div class="metric-num">{{ stats.total }}</div><div class="metric-label">评测总数</div></div>
+              <div class="metric-card"><div class="metric-num">{{ stats.correct }}</div><div class="metric-label">正确</div></div>
+              <div class="metric-card"><div class="metric-num">{{ stats.incorrect }}</div><div class="metric-label">错误</div></div>
+              <div class="metric-card"><div class="metric-num">{{ stats.reviewer_count }}</div><div class="metric-label">评测人数</div></div>
+              <div class="metric-card highlight">
+                <div class="metric-num">{{ stats.cohen_kappa == null ? '—' : stats.cohen_kappa }}</div>
+                <div class="metric-label">Cohen's Kappa</div>
+              </div>
+            </div>
           </div>
-        </div>
-      </template>
+
+          <div style="margin-top: 14px">
+            <h4 class="sub-panel-title">错误类型分布</h4>
+            <el-empty v-if="!stats.error_type_distribution?.length" description="本批次无错误记录" :image-size="50" />
+            <div v-for="e in stats.error_type_distribution" :key="e.error_type" class="bar-row">
+              <span class="bar-label">{{ ERROR_TYPES[e.error_type] || e.error_type }}</span>
+              <span class="bar-track">
+                <span class="bar-fill" :style="{ width: `${(e.count / maxErrorCount) * 100}%` }"></span>
+              </span>
+              <span>{{ e.count }}</span>
+            </div>
+          </div>
+        </template>
+      </div>
     </template>
 
     <!-- ==================== PDF 扫描识别（OCR 试跑） ==================== -->
@@ -1362,6 +1852,179 @@ onBeforeUnmount(() => {
   line-height: 1.85;
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+/* 自定义题数、知识库实时抽题与自动测评报告样式 */
+.tab-count {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.preset-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.kb-gen-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  margin-bottom: 12px;
+}
+
+.kb-gen-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.kb-gen-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.limit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.limit-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.limit-chip {
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.limit-chip:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.limit-chip.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.limit-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.result-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.report-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.inner-hero {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.report-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+.sub-panel {
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.sub-panel-title {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.doc-bar-label {
+  width: 170px;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub-panel .bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.sub-panel .bar-track {
+  flex: 1;
+  min-width: 60px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+  display: block;
+}
+
+.sub-panel .bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--success);
+}
+
+.missed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.missed-item {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 </style>
 

@@ -97,6 +97,18 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
   },
   {
+    path: '/manual',
+    name: 'manual',
+    component: () => import('../views/ManualView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/manual/:section',
+    name: 'manual-section',
+    component: () => import('../views/ManualView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
     // 入库任务已并入知识库界面（保留旧链接跳转）
     path: '/tasks',
     redirect: (to) => ({ name: 'knowledge-base', query: { ...to.query, tab: 'tasks' } }),
